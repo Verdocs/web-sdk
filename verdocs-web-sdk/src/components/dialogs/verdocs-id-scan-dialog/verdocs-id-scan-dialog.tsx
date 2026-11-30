@@ -128,7 +128,6 @@ export class VerdocsIdScanDialog {
       });
       this.next.emit({response});
     } catch (e) {
-      console.log('handleSubmit: Error occured', e);
       const data = e.response?.data;
 
       // The API or GBG couldn't use some photos. Show what's wrong under each one so the signer can retake them.
@@ -367,7 +366,6 @@ async function normalizeIdImage(file: File, slot: TIdImageField): Promise<Blob> 
   const long = Math.max(bitmap.width, bitmap.height);
   const short = Math.min(bitmap.width, bitmap.height);
   const isSelfie = slot === 'face_image';
-  console.log({long, short});
   if (!isSelfie && (long < MIN_LONG || short < MIN_SHORT)) {
     throw new Error("That photo is too small. Please use your phone's camera.");
   }

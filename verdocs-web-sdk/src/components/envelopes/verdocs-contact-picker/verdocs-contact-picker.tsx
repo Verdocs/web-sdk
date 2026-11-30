@@ -130,7 +130,6 @@ export class VerdocsContactPicker {
     this.endpoint.loadSession();
 
     if (this.templateRole) {
-      console.log('The templateRole: ', this.templateRole)
       const fullName = formatFullName(this.templateRole);
       const nameComponents = fullName.split(' ');
       const firstName = this.templateRole.first_name || nameComponents.shift() || '';
