@@ -3,7 +3,7 @@ import {formatFullName, getActiveEntitlements, IEntitlement, IProfile, IRecipien
 import {updateScrollFade} from '../../../utils/ScrollFade';
 import {convertToE164} from '../../../utils/utils';
 import { TRecipientIdVerificationLevel } from '@verdocs/js-sdk';
-import { properNounify } from '@verdocs/js-sdk';
+import { capitalize } from '@verdocs/js-sdk';
 
 const addrBookIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-book-user"><path d="M15 13a3 3 0 1 0-6 0"/><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"/><circle cx="12" cy="8" r="2"/></svg>`;
 
@@ -318,7 +318,7 @@ export class VerdocsContactPicker {
     ];
 
     const signingOption: TSigningOption = this.delegator ? 'delegator' : this.name_locked ? 'name_locked' : 'none';
-    const idVerificationLevelOptions = idVerificationTypes.map(type => ({value: type, label: properNounify(type)}))
+    const idVerificationLevelOptions = idVerificationTypes.map(type => ({value: type, label: capitalize(type)}))
 
     return (
       <form onSubmit={e => e.preventDefault()} autocomplete="off">
