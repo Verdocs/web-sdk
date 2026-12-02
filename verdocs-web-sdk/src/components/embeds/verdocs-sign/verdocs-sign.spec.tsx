@@ -29,7 +29,6 @@ jest.mock('../../../utils/Toast', () => ({
 jest.mock('../../../utils/Qes', () => ({
   ...jest.requireActual('../../../utils/Qes'),
   getQesState: jest.fn(),
-  startQesSession: jest.fn(),
 }));
 
 jest.mock('@verdocs/js-sdk', () => {
@@ -71,13 +70,14 @@ jest.mock('@verdocs/js-sdk', () => {
     envelopeRecipientSubmit: jest.fn(),
     envelopeRecipientAgree: jest.fn(),
     envelopeRecipientDecline: jest.fn(),
+    startCertificateSession: jest.fn(),
   };
 });
 
 import {newSpecPage} from '@stencil/core/testing';
-import {envelopeRecipientAgree, envelopeRecipientDecline, envelopeRecipientSubmit, getEnvelope, ISignerTokenResponse, startSigningSession} from '@verdocs/js-sdk';
+import {envelopeRecipientAgree, envelopeRecipientDecline, envelopeRecipientSubmit, getEnvelope, ISignerTokenResponse, startSigningSession, startCertificateSession} from '@verdocs/js-sdk';
 import {VerdocsSign} from './verdocs-sign';
-import {getQesState, startQesSession} from '../../../utils/Qes';
+import {getQesState} from '../../../utils/Qes';
 import {VerdocsToast} from '../../../utils/Toast';
 
 const mockRecipient = {
@@ -737,7 +737,7 @@ describe('verdocs-sign', () => {
 
     describe('startQes', () => {
       it('starts a session returning to this page and sends the signer to eID Easy', async () => {
-        (startQesSession as jest.Mock).mockResolvedValue({signing_page_url: 'https://eideasy.example.com/sign/123'});
+        (startCertificateSession as jest.Mock).mockResolvedValue({signing_page_url: 'https://eideasy.example.com/sign/123'});
         const {page, instance} = await loadQualifiedSigner({qesState: 'ready', url: `${signingUrl}?qes_result=fail`});
         const assign = jest.spyOn(window.location, 'assign').mockImplementation(() => {});
         const expected = {
@@ -749,7 +749,7 @@ describe('verdocs-sign', () => {
         await flush();
         await page.waitForChanges();
 
-        expect(startQesSession).toHaveBeenCalledWith(instance.endpoint, expected.returnUrl);
+        expect(startCertificateSession).toHaveBeenCalledWith(instance.endpoint, expected.returnUrl);
         expect(assign).toHaveBeenCalledWith(expected.signingPageUrl);
         // Stays disabled while the browser leaves for eID Easy
         expect(instance.startingQes).toBe(true);
@@ -758,7 +758,7 @@ describe('verdocs-sign', () => {
       });
 
       it('lets an in-progress signer start again', async () => {
-        (startQesSession as jest.Mock).mockResolvedValue({signing_page_url: 'https://eideasy.example.com/sign/456'});
+        (startCertificateSession as jest.Mock).mockResolvedValue({signing_page_url: 'https://eideasy.example.com/sign/456'});
         const {page} = await loadQualifiedSigner({qesState: 'in_progress'});
         const assign = jest.spyOn(window.location, 'assign').mockImplementation(() => {});
         const expected = 'https://eideasy.example.com/sign/456';
@@ -766,14 +766,14 @@ describe('verdocs-sign', () => {
         getQesButton(page).click();
         await flush();
 
-        expect(startQesSession).toHaveBeenCalledTimes(1);
+        expect(startCertificateSession).toHaveBeenCalledTimes(1);
         expect(assign).toHaveBeenCalledWith(expected);
         assign.mockRestore();
       });
 
       it('shows the API error and re-enables the button when the session cannot start', async () => {
         jest.spyOn(console, 'log').mockImplementation(() => {});
-        (startQesSession as jest.Mock).mockRejectedValue({message: 'Request failed', response: {status: 400, data: {error: 'QES is not enabled'}}});
+        (startCertificateSession as jest.Mock).mockRejectedValue({message: 'Request failed', response: {status: 400, data: {error: 'QES is not enabled'}}});
         const {page, instance} = await loadQualifiedSigner({qesState: 'ready'});
         const sdkErrorSpy = jest.spyOn(instance.sdkError, 'emit');
         const expected = ['QES is not enabled', {style: 'error'}];
@@ -790,7 +790,7 @@ describe('verdocs-sign', () => {
 
       it('falls back to a generic error message', async () => {
         jest.spyOn(console, 'log').mockImplementation(() => {});
-        (startQesSession as jest.Mock).mockRejectedValue(new Error('Network error'));
+        (startCertificateSession as jest.Mock).mockRejectedValue(new Error('Network error'));
         const {instance} = await loadQualifiedSigner({qesState: 'ready'});
         const expected = ['Unable to start signing with your eID. Please try again.', {style: 'error'}];
 

@@ -1,11 +1,12 @@
 import {Element, Event, EventEmitter, Host, Fragment, Component, Prop, State, h} from '@stencil/core';
-import {fullNameToInitials, startSigningSession, deleteEnvelopeFieldAttachment, formatFullName} from '@verdocs/js-sdk';
-import {updateEnvelopeField, sortFields, IKBAQuestion, ISignerTokenResponse, delegateRecipient} from '@verdocs/js-sdk';
+import {fullNameToInitials, startSigningSession, deleteEnvelopeFieldAttachment, formatFullName, getCertificateReturnUrl, consumeCertificateResult} from '@verdocs/js-sdk';
+import {updateEnvelopeField, sortFields, IKBAQuestion, ISignerTokenResponse, delegateRecipient,} from '@verdocs/js-sdk';
+import {startCertificateSession} from '@verdocs/js-sdk'
 import {verifySigner, IEnvelope, IEnvelopeField, IRecipient, TAuthenticateRecipientRequest, getEnvelope} from '@verdocs/js-sdk';
 import {createInitials, createSignature, envelopeRecipientAgree, envelopeRecipientDecline, envelopeRecipientSubmit} from '@verdocs/js-sdk';
 import {askQuestion, DEFAULT_DISCLOSURES, integerSequence, isFieldFilled, isFieldValid, getCombinedEnvelopeDocumentDownloadLink, parseFieldNumber} from '@verdocs/js-sdk';
-import {uploadEnvelopeFieldAttachment, VerdocsEndpoint, TRecipientAuthMethod, getEnvelopeDocumentDownloadLink, getEnvelopesZip} from '@verdocs/js-sdk';
-import {consumeQesResult, getQesReturnUrl, getQesState, isQualifiedRecipient, startQesSession, TQesState} from '../../../utils/Qes';
+import {uploadEnvelopeFieldAttachment, VerdocsEndpoint, TRecipientAuthMethod, getEnvelopeDocumentDownloadLink, getEnvelopesZip, isCertificateRecipient} from '@verdocs/js-sdk';
+import {getQesState, TQesState} from '../../../utils/Qes';
 import {getFieldId, renderDocumentField, renderDocumentFlag, updateDocumentFieldValue, defaultHeight} from '../../../utils/utils';
 import {IDocumentPageInfo, IDownloadEvent, DownloadAction, IFieldNotVisible} from '../../../utils/Types';
 import {DocumentPageIcon, CheckCircleIcon} from '../../../utils/Icons';
@@ -288,7 +289,7 @@ export class VerdocsSign {
 
   // Asks the API where this signer stands in the QES phase. Only 'qualified' signers have one.
   async refreshQesState() {
-    if (!isQualifiedRecipient(this.recipient)) {
+    if (!isCertificateRecipient(this.recipient)) {
       this.qesState = null;
       return;
     }
@@ -302,14 +303,14 @@ export class VerdocsSign {
 
   // True while a 'qualified' recipient still owes a QES: the envelope only completes once they've all signed
   isQesPending() {
-    return this.envelope?.status !== 'complete' && (this.envelope?.recipients || []).some(isQualifiedRecipient);
+    return this.envelope?.status !== 'complete' && (this.envelope?.recipients || []).some(isCertificateRecipient);
   }
 
   async startQes() {
     this.startingQes = true;
     try {
       // eID Easy sends the signer back here, so they land in this same session wherever it's hosted
-      const {signing_page_url} = await startQesSession(this.endpoint, getQesReturnUrl());
+      const {signing_page_url} = await startCertificateSession(this.endpoint, {return_url: getCertificateReturnUrl()});
       // eID Easy's page hands off to Mobile-ID, Smart-ID and card readers, so it gets the whole window rather than a frame or popup
       window.location.assign(signing_page_url);
     } catch (e) {
@@ -556,7 +557,7 @@ export class VerdocsSign {
 
     // A 'qualified' signer who has submitted may still owe a QES. Back from eID Easy (or reopened mid-session), wait for the
     // webhook to confirm the signature. A canceled or failed session gets no webhook, so there's nothing to wait for.
-    const qesResult = consumeQesResult();
+    const qesResult = consumeCertificateResult();
     if (qesResult === 'cancel') {
       VerdocsToast('Signing with your eID was canceled. Select "Start again" when you\'re ready.');
     } else if (qesResult === 'fail') {
@@ -2074,7 +2075,7 @@ export class VerdocsSign {
             signed={this.envelope.signed}
             polling={this.polling}
             documents={this.envelope.documents}
-            qualified={(this.envelope.recipients || []).some(isQualifiedRecipient)}
+            qualified={(this.envelope.recipients || []).some(isCertificateRecipient)}
             onExit={() => {
               this.showDownloadDialog = false;
               this.stopPolling();
