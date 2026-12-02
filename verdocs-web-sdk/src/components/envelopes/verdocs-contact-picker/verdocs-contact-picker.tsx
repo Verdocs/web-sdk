@@ -378,7 +378,7 @@ export class VerdocsContactPicker {
               </div>
             )}
 
-            {this.auth_methods.includes('id') && (
+            {this.auth_methods.includes('id') || this.auth_methods.includes('kba') && (
               <div class="identification-data">
                 <div class="group">
                   <div class="group-label">Identification Data</div>
