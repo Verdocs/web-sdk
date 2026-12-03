@@ -250,8 +250,12 @@ export class VerdocsContactPicker {
     );
   }
 
+  canSelectAdvanced(){
+    return !!this.activeEntitlements.aes
+  }
+  
   canSelectQualified(){
-    return !!(this.activeEntitlements as any).qes
+    return !!this.activeEntitlements.qes
   }
 
   // The reason for the random names/IDs is to disable browser autocomplete. We set the autocomplete tags but many browsers ignore them
@@ -420,6 +424,9 @@ export class VerdocsContactPicker {
               <div class="group-label">Signature Level</div>
                 <div class="pills">
                   {this.renderPill('Simple', this.signatureLevel === 'simple', () => this.setSignatureLevel('simple'))}
+                  {this.renderPill('Advanced', this.signatureLevel === 'advanced', () => this.setSignatureLevel('advanced'), {
+                    locked: !this.canSelectAdvanced()
+                  })}
                   {this.renderPill('Qualified', this.signatureLevel === 'qualified', () => this.setSignatureLevel('qualified'), {
                     locked: !this.canSelectQualified()
                   })}
