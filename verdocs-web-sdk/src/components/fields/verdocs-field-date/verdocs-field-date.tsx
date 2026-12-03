@@ -23,7 +23,9 @@ const dateSettings = (field: IEnvelopeField | ITemplateField | null | undefined)
   const config = field?.config?.type === 'date' ? field.config : undefined;
   const {min, max} = getDateFieldLimits(config);
   const day = (iso?: string) => (iso ? new Date(`${iso}T00:00:00`) : undefined);
-  return {min: day(min), max: day(max), startsToday: !!config?.starts_today, pattern: config?.format || FORMAT_DATE};
+  const [earliest, latest] = [day(min), day(max)];
+  const startsToday = !!config?.starts_today && !(earliest && startOfToday() < earliest) && !(latest && startOfToday() > latest);
+  return {min: earliest, max: latest, startsToday, pattern: config?.format || FORMAT_DATE};
 };
 
 /**
@@ -157,9 +159,8 @@ export class VerdocsFieldDate {
       });
 
       // The signer's own empty field fills itself, and signing saves it as if they'd picked it
-      const today = startOfToday();
-      if (startsToday && !field?.value && this.source === 'envelope' && !this.disabled && !this.done && !(min && today < min) && !(max && today > max)) {
-        this.picker.selectDate(today);
+      if (startsToday && !field?.value && this.source === 'envelope' && !this.disabled && !this.done) {
+        this.picker.selectDate(startOfToday());
       }
     }
   }
@@ -288,17 +289,19 @@ export class VerdocsFieldDate {
     const signerClass = `signer-${(index % 10) + 1}`;
     const small = height < 20 || width < 74;
 
-    const {min, max, pattern} = dateSettings(field);
+    const {min, max, startsToday, pattern} = dateSettings(field);
 
-    // Template fields have no value, so the Builder and previews show the default, which can also be an ISO date
-    const shown = value || (source === 'template' ? field?.default || '' : '');
+    // Template fields have no value, so the Builder and previews show the default, which can also be an ISO date.
+    // The server fills read-only dates that start today when the signer agrees, so we show today until we reload.
+    const pending = source === 'envelope' && readonly && startsToday && !done;
+    const shown = value || (source === 'template' ? field?.default || '' : pending ? format(startOfToday(), STORED_DATE) : '');
     const [, year, month, date] = shown.match(/^(\d{4})-(\d{2})-(\d{2})/) || [];
     const day = year ? new Date(+year, +month - 1, +date) : /^\d{2}\/\d{2}\/\d{4}$/.test(shown) ? new Date(shown) : null;
     const formattedValue = day && !isNaN(+day) ? format(day, pattern) : shown;
 
     // Signing stores MM/dd/yyyy, and a prefilled date out of range is the only way to get here
     const chosen = /^\d{2}\/\d{2}\/\d{4}$/.test(value) ? new Date(value) : null;
-    const outside = !!chosen && ((!!min && chosen < min) || (!!max && chosen > max));
+    const outside = !readonly && !!chosen && ((!!min && chosen < min) || (!!max && chosen > max));
     const describe = (limit: Date) => (+limit === +startOfToday() ? 'today' : format(limit, pattern));
     const rangeMessage =
       min && max ? `Choose a date from ${describe(min)} to ${describe(max)}.` : min ? `Choose ${describe(min)} or later.` : max ? `Choose ${describe(max)} or earlier.` : '';

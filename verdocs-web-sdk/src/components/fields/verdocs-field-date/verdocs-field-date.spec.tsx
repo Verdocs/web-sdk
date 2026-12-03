@@ -51,4 +51,21 @@ describe('verdocs-field-date', () => {
     const unreadable = await render('envelope', {value: '31/12/2026'});
     expect((unreadable.root.querySelector('input') as HTMLInputElement).value).toEqual('31/12/2026');
   });
+
+  it('shows today in an empty read-only date that starts today, and never flags a read-only date', async () => {
+    const render = (field: Record<string, unknown>) =>
+      newSpecPage({
+        components: [VerdocsFieldDate],
+        template: () => <verdocs-field-date source="envelope" fieldname="start" field={{name: 'start', type: 'date', readonly: true, ...field} as any} />,
+      });
+
+    const today = new Date().toLocaleDateString('en-US', {month: '2-digit', day: '2-digit', year: 'numeric'});
+    const pending = await render({config: {type: 'date', starts_today: true}});
+    expect((pending.root.querySelector('input') as HTMLInputElement).value).toEqual(today);
+
+    const locked = await render({value: '01/01/2020', config: {type: 'date', allowed: 'future', starts_today: true}});
+    expect((locked.root.querySelector('input') as HTMLInputElement).value).toEqual('01/01/2020');
+    expect(locked.root.classList.contains('invalid')).toBe(false);
+    expect(locked.root.querySelector('.format-error')).toBeNull();
+  });
 });
