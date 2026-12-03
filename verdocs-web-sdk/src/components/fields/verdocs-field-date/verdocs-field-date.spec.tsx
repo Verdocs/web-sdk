@@ -26,4 +26,29 @@ describe('verdocs-field-date', () => {
     expect(fine.root.classList.contains('invalid')).toBe(false);
     expect(fine.root.querySelector('.format-error')).toBeNull();
   });
+
+  it('holds a date to limits relative to today', async () => {
+    const render = (value: string, config: Record<string, unknown>) =>
+      newSpecPage({
+        components: [VerdocsFieldDate],
+        template: () => <verdocs-field-date source="envelope" fieldname="start" field={{name: 'start', type: 'date', value, config: {type: 'date', ...config}} as any} />,
+      });
+
+    expect((await render('01/01/2000', {max: 'today-18y'})).root.classList.contains('invalid')).toBe(false);
+    expect((await render('01/01/2000', {min: 'today-30d'})).root.classList.contains('invalid')).toBe(true);
+  });
+
+  it("shows a template default in the field's format, and a value it can't read as typed", async () => {
+    const render = (source: string, field: Record<string, unknown>) =>
+      newSpecPage({
+        components: [VerdocsFieldDate],
+        template: () => <verdocs-field-date source={source as any} fieldname="start" field={{name: 'start', type: 'date', ...field} as any} />,
+      });
+
+    const fromDefault = await render('template', {default: '2026-12-31', config: {type: 'date', format: 'MMMM d, yyyy'}});
+    expect((fromDefault.root.querySelector('input') as HTMLInputElement).value).toEqual('December 31, 2026');
+
+    const unreadable = await render('envelope', {value: '31/12/2026'});
+    expect((unreadable.root.querySelector('input') as HTMLInputElement).value).toEqual('31/12/2026');
+  });
 });

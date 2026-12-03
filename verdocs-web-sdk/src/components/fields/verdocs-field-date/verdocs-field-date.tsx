@@ -3,7 +3,7 @@ import interact from 'interactjs';
 import AirDatepicker from 'air-datepicker';
 import localeEn from 'air-datepicker/locale/en';
 import {ResizeEvent} from '@interactjs/actions/resize/plugin';
-import {type IEnvelopeField, type ITemplate, type ITemplateField, updateField, VerdocsEndpoint} from '@verdocs/js-sdk';
+import {getDateFieldLimits, type IEnvelopeField, type ITemplate, type ITemplateField, updateField, VerdocsEndpoint} from '@verdocs/js-sdk';
 import {Component, Element, Event, EventEmitter, h, Host, Method, Prop, Fragment, State, Listen, Watch} from '@stencil/core';
 import {snapToFields} from '../../../utils/SnapToFields';
 import {SettingsIcon} from '../../../utils/Icons';
@@ -15,17 +15,15 @@ const startOfToday = () => {
   return new Date(now.getFullYear(), now.getMonth(), now.getDate());
 };
 
-// The earliest and latest dates a field allows. Today counts as both past and future, as in js-sdk's isFieldValid.
-const dateLimits = (field: IEnvelopeField | ITemplateField | null | undefined) => {
+// Signing stores MM/dd/yyyy whatever format the field shows
+const STORED_DATE = 'MM/dd/yyyy';
+
+// The earliest and latest dates a field allows, worked out the way js-sdk's isFieldValid checks them
+const dateSettings = (field: IEnvelopeField | ITemplateField | null | undefined) => {
   const config = field?.config?.type === 'date' ? field.config : undefined;
+  const {min, max} = getDateFieldLimits(config);
   const day = (iso?: string) => (iso ? new Date(`${iso}T00:00:00`) : undefined);
-  const later = (a?: Date, b?: Date) => (a && b ? (a > b ? a : b) : a || b);
-  const sooner = (a?: Date, b?: Date) => (a && b ? (a < b ? a : b) : a || b);
-  return {
-    min: later(config?.allowed === 'future' ? startOfToday() : undefined, day(config?.min)),
-    max: sooner(config?.allowed === 'past' ? startOfToday() : undefined, day(config?.max)),
-    startsToday: !!config?.starts_today,
-  };
+  return {min: day(min), max: day(max), startsToday: !!config?.starts_today, pattern: config?.format || FORMAT_DATE};
 };
 
 /**
@@ -139,7 +137,7 @@ export class VerdocsFieldDate {
     const {source, sourceid, fieldname} = this;
     const {field} = Store.getField(source, sourceid, fieldname, this.field);
     const {readonly = false} = field || {};
-    const {min, max, startsToday} = dateLimits(field);
+    const {min, max, startsToday, pattern} = dateSettings(field);
 
     if (!readonly) {
       this.picker = new AirDatepicker<HTMLElement>(`#${this.containerId}`, {
@@ -148,10 +146,12 @@ export class VerdocsFieldDate {
         autoClose: true,
         minDate: min,
         maxDate: max,
+        dateFormat: (date: Date) => format(date, pattern),
         onShow: () => (this.focused = true),
         onHide: () => (this.focused = false),
-        onSelect: ({date, formattedDate}) => {
-          const event = new CustomEvent('fieldChange', {detail: {date, formattedDate}});
+        onSelect: ({date}) => {
+          const picked = Array.isArray(date) ? date[0] : date;
+          const event = new CustomEvent('fieldChange', {detail: {date, formattedDate: picked ? format(picked, STORED_DATE) : ''}});
           this.el.dispatchEvent(event);
         },
       });
@@ -288,16 +288,23 @@ export class VerdocsFieldDate {
     const signerClass = `signer-${(index % 10) + 1}`;
     const small = height < 20 || width < 74;
 
-    const formattedValue = value ? format(new Date(value), FORMAT_DATE) : '';
-    const {min, max} = dateLimits(field);
+    const {min, max, pattern} = dateSettings(field);
+
+    // Template fields have no value, so the Builder and previews show the default, which can also be an ISO date
+    const shown = value || (source === 'template' ? field?.default || '' : '');
+    const [, year, month, date] = shown.match(/^(\d{4})-(\d{2})-(\d{2})/) || [];
+    const day = year ? new Date(+year, +month - 1, +date) : /^\d{2}\/\d{2}\/\d{4}$/.test(shown) ? new Date(shown) : null;
+    const formattedValue = day && !isNaN(+day) ? format(day, pattern) : shown;
+
     // Signing stores MM/dd/yyyy, and a prefilled date out of range is the only way to get here
     const chosen = /^\d{2}\/\d{2}\/\d{4}$/.test(value) ? new Date(value) : null;
     const outside = !!chosen && ((!!min && chosen < min) || (!!max && chosen > max));
-    const describe = (date: Date) => (+date === +startOfToday() ? 'today' : format(date, FORMAT_DATE));
-    const rangeMessage = min && max ? `Choose a date from ${describe(min)} to ${describe(max)}.` : min ? `Choose ${describe(min)} or later.` : max ? `Choose ${describe(max)} or earlier.` : '';
+    const describe = (limit: Date) => (+limit === +startOfToday() ? 'today' : format(limit, pattern));
+    const rangeMessage =
+      min && max ? `Choose a date from ${describe(min)} to ${describe(max)}.` : min ? `Choose ${describe(min)} or later.` : max ? `Choose ${describe(max)} or earlier.` : '';
 
     if (this.done) {
-      return <Host class={{'verdocs-field': true,done}}>{formattedValue}</Host>;
+      return <Host class={{'verdocs-field': true, done}}>{formattedValue}</Host>;
     }
 
     return (
