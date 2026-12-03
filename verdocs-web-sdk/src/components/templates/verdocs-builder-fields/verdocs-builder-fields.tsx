@@ -2868,7 +2868,7 @@ export class VerdocsBuilderFields {
       return (
         <div class="insp-label">
           {label}
-          <div class="insp-two">
+          <div class={{'insp-two': kind === 'date'}}>
             <select name={`${which}_kind`} class="insp-input" onChange={(e: any) => pickKind(e.target.value)}>
               {LIMIT_KINDS.map(([value, text]) => (
                 <option value={value} selected={value === kind}>
