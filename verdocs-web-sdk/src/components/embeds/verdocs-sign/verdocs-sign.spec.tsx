@@ -25,12 +25,6 @@ jest.mock('../../../utils/Toast', () => ({
   VerdocsToast: jest.fn(),
 }));
 
-// The QES API calls are mocked; the URL helpers stay real so qes_result is read from window.location
-jest.mock('../../../utils/Qes', () => ({
-  ...jest.requireActual('../../../utils/Qes'),
-  getQesState: jest.fn(),
-}));
-
 jest.mock('@verdocs/js-sdk', () => {
   const actualSdk = jest.requireActual('@verdocs/js-sdk');
 
@@ -71,13 +65,14 @@ jest.mock('@verdocs/js-sdk', () => {
     envelopeRecipientAgree: jest.fn(),
     envelopeRecipientDecline: jest.fn(),
     startCertificateSession: jest.fn(),
+    getCertificateState: jest.fn()
   };
 });
 
 import {newSpecPage} from '@stencil/core/testing';
+import {getCertificateState} from '@verdocs/js-sdk'
 import {envelopeRecipientAgree, envelopeRecipientDecline, envelopeRecipientSubmit, getEnvelope, ISignerTokenResponse, startSigningSession, startCertificateSession} from '@verdocs/js-sdk';
 import {VerdocsSign} from './verdocs-sign';
-import {getQesState} from '../../../utils/Qes';
 import {VerdocsToast} from '../../../utils/Toast';
 
 const mockRecipient = {
@@ -180,7 +175,7 @@ describe('verdocs-sign', () => {
     (startSigningSession as jest.Mock).mockResolvedValue(mockSessionResponse);
     (getEnvelope as jest.Mock).mockResolvedValue(mockEnvelope);
     (envelopeRecipientSubmit as jest.Mock).mockResolvedValue({});
-    (getQesState as jest.Mock).mockResolvedValue({qes_state: null});
+    (getCertificateState as jest.Mock).mockResolvedValue({certificate_state: null});
 
     global.IntersectionObserver = class {
       observe() {}
@@ -586,7 +581,7 @@ describe('verdocs-sign', () => {
 
     // A qualified signer arriving at the signing view, optionally back from eID Easy with a qes_result in the URL
     const loadQualifiedSigner = async (options: {status?: string; qesState?: string | null; url?: string; recipient?: any} = {}) => {
-      (getQesState as jest.Mock).mockResolvedValue({qes_state: options.qesState === undefined ? null : options.qesState});
+      (getCertificateState as jest.Mock).mockResolvedValue({certificate_state: options.qesState === undefined ? null : options.qesState});
       const page = await createPage({envelopeId: 'env-1', roleId: 'role-1', inviteCode: 'invite-1'});
       await page.waitForChanges();
       const instance = page.rootInstance as VerdocsSign;
@@ -616,7 +611,7 @@ describe('verdocs-sign', () => {
         const {page, instance} = await loadQualifiedSigner({qesState: 'waiting'});
         const expected = "This document also needs your qualified electronic signature. We'll email you when it's your turn to sign with your eID.";
 
-        expect(getQesState).toHaveBeenCalledTimes(1);
+        expect(getCertificateState).toHaveBeenCalledTimes(1);
         expect(instance.qesState).toBe('waiting');
         expect(page.root.querySelector('.qes-step .qes-message')?.textContent).toBe(expected);
         expect(getQesButton(page)).toBeNull();
@@ -668,7 +663,7 @@ describe('verdocs-sign', () => {
       it('does not ask for the QES state of a non-qualified signer', async () => {
         const {page, instance} = await loadQualifiedSigner({recipient: mockRecipient});
 
-        expect(getQesState).not.toHaveBeenCalled();
+        expect(getCertificateState).not.toHaveBeenCalled();
         expect(instance.qesState).toBeNull();
         expect(page.root.querySelector('.qes-step')).toBeNull();
       });
@@ -676,13 +671,13 @@ describe('verdocs-sign', () => {
       it('does not ask for the QES state before the signer has submitted', async () => {
         const {instance} = await loadQualifiedSigner({status: 'opened', qesState: 'ready'});
 
-        expect(getQesState).not.toHaveBeenCalled();
+        expect(getCertificateState).not.toHaveBeenCalled();
         expect(instance.qesState).toBeNull();
       });
 
       it('shows no QES step when the state cannot be loaded', async () => {
         jest.spyOn(console, 'warn').mockImplementation(() => {});
-        (getQesState as jest.Mock).mockRejectedValue(new Error('Network error'));
+        (getCertificateState as jest.Mock).mockRejectedValue(new Error('Network error'));
         const page = await createPage({envelopeId: 'env-1', roleId: 'role-1', inviteCode: 'invite-1'});
         await page.waitForChanges();
         const instance = page.rootInstance as VerdocsSign;
@@ -803,7 +798,7 @@ describe('verdocs-sign', () => {
 
     describe('handleSubmitSuccess', () => {
       const submitQualified = async (qesState: string) => {
-        (getQesState as jest.Mock).mockResolvedValue({qes_state: qesState});
+        (getCertificateState as jest.Mock).mockResolvedValue({certificate_state: qesState});
         (getEnvelope as jest.Mock).mockResolvedValue(qualifiedEnvelope);
         const {page, instance} = await loadInstance({agreed: true, signature_level: 'qualified'} as any);
         const startQesPolling = jest.spyOn(instance, 'startQesPolling').mockImplementation(() => {});
@@ -881,7 +876,7 @@ describe('verdocs-sign', () => {
         const {instance} = await loadInstance({signature_level: 'qualified'} as any);
         instance.qesState = 'waiting';
         const tick = startPolling(instance);
-        (getQesState as jest.Mock).mockResolvedValue({qes_state: 'ready'});
+        (getCertificateState as jest.Mock).mockResolvedValue({certificate_state: 'ready'});
 
         await tick();
 
@@ -894,7 +889,7 @@ describe('verdocs-sign', () => {
         const {instance} = await loadInstance({signature_level: 'qualified'} as any);
         instance.qesState = 'in_progress';
         const tick = startPolling(instance);
-        (getQesState as jest.Mock).mockResolvedValue({qes_state: 'signed'});
+        (getCertificateState as jest.Mock).mockResolvedValue({certificate_state: 'signed'});
 
         await tick();
 
@@ -906,7 +901,7 @@ describe('verdocs-sign', () => {
         const {instance} = await loadInstance({signature_level: 'qualified'} as any);
         instance.qesState = 'in_progress';
         const tick = startPolling(instance);
-        (getQesState as jest.Mock).mockResolvedValue({qes_state: 'in_progress'});
+        (getCertificateState as jest.Mock).mockResolvedValue({certificate_state: 'in_progress'});
 
         await tick();
 
@@ -918,7 +913,7 @@ describe('verdocs-sign', () => {
         const {instance} = await loadInstance({signature_level: 'qualified'} as any);
         instance.qesState = 'in_progress';
         const tick = startPolling(instance);
-        (getQesState as jest.Mock).mockResolvedValue({qes_state: 'ready'});
+        (getCertificateState as jest.Mock).mockResolvedValue({certificate_state: 'ready'});
         const expected = ["We couldn't accept your eID signature as a qualified signature. Please sign with your eID again.", {style: 'error'}];
 
         await tick();
@@ -933,7 +928,7 @@ describe('verdocs-sign', () => {
         const {instance} = await loadInstance({signature_level: 'qualified'} as any);
         instance.qesState = 'in_progress';
         const tick = startPolling(instance);
-        (getQesState as jest.Mock).mockRejectedValue(new Error('Network error'));
+        (getCertificateState as jest.Mock).mockRejectedValue(new Error('Network error'));
 
         await tick();
 

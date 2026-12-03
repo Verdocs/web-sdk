@@ -1,8 +1,8 @@
 import {Component, Element, h, Event, EventEmitter, Listen, Prop, State} from '@stencil/core';
 import {formatFullName, getActiveEntitlements, IEntitlement, IProfile, IRecipient, isValidEmail, TEntitlement, TRecipientAuthMethod, VerdocsEndpoint} from '@verdocs/js-sdk';
+import {TRecipientSignatureLevel} from '@verdocs/js-sdk'
 import {updateScrollFade} from '../../../utils/ScrollFade';
 import {convertToE164} from '../../../utils/utils';
-import { ERecipientSignatureLevel } from '../../../utils/Qes';
 
 const addrBookIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-book-user"><path d="M15 13a3 3 0 1 0-6 0"/><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"/><circle cx="12" cy="8" r="2"/></svg>`;
 
@@ -107,7 +107,7 @@ export class VerdocsContactPicker {
   @State() showMessage: boolean = false;
   @State() delegator: boolean = false;
   @State() name_locked: boolean = false;
-  @State() signatureLevel: ERecipientSignatureLevel = 'simple';
+  @State() signatureLevel: TRecipientSignatureLevel = 'simple';
   @State() auth_methods: TRecipientAuthMethod[] = [];
   @State() passcode: string = '';
 
@@ -230,7 +230,7 @@ export class VerdocsContactPicker {
     this.name_locked = option === 'name_locked';
   }
 
-  setSignatureLevel(level: ERecipientSignatureLevel){
+  setSignatureLevel(level: TRecipientSignatureLevel){
     this.signatureLevel = level
   }
 

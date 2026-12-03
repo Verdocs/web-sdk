@@ -1,12 +1,11 @@
 import {Element, Event, EventEmitter, Host, Fragment, Component, Prop, State, h} from '@stencil/core';
 import {fullNameToInitials, startSigningSession, deleteEnvelopeFieldAttachment, formatFullName, getCertificateReturnUrl, consumeCertificateResult} from '@verdocs/js-sdk';
-import {updateEnvelopeField, sortFields, IKBAQuestion, ISignerTokenResponse, delegateRecipient,} from '@verdocs/js-sdk';
+import {updateEnvelopeField, sortFields, IKBAQuestion, ISignerTokenResponse, delegateRecipient,TCertificateState, getCertificateState} from '@verdocs/js-sdk';
 import {startCertificateSession} from '@verdocs/js-sdk'
 import {verifySigner, IEnvelope, IEnvelopeField, IRecipient, TAuthenticateRecipientRequest, getEnvelope} from '@verdocs/js-sdk';
 import {createInitials, createSignature, envelopeRecipientAgree, envelopeRecipientDecline, envelopeRecipientSubmit} from '@verdocs/js-sdk';
 import {askQuestion, DEFAULT_DISCLOSURES, integerSequence, isFieldFilled, isFieldValid, getCombinedEnvelopeDocumentDownloadLink, parseFieldNumber} from '@verdocs/js-sdk';
 import {uploadEnvelopeFieldAttachment, VerdocsEndpoint, TRecipientAuthMethod, getEnvelopeDocumentDownloadLink, getEnvelopesZip, isCertificateRecipient} from '@verdocs/js-sdk';
-import {getQesState, TQesState} from '../../../utils/Qes';
 import {getFieldId, renderDocumentField, renderDocumentFlag, updateDocumentFieldValue, defaultHeight} from '../../../utils/utils';
 import {IDocumentPageInfo, IDownloadEvent, DownloadAction, IFieldNotVisible} from '../../../utils/Types';
 import {DocumentPageIcon, CheckCircleIcon} from '../../../utils/Icons';
@@ -159,7 +158,7 @@ export class VerdocsSign {
   @State() signingProgressMode: 'start' | 'signing' | 'completed' = 'start';
   @State() polling = true;
   @State() startingQes = false;
-  @State() qesState: TQesState | null = null;
+  @State() qesState: TCertificateState | null = null;
 
   private renderedPages: Record<string, IDocumentPageInfo> = {};
   private missingFieldsTimer: any = null;
@@ -295,7 +294,7 @@ export class VerdocsSign {
     }
 
     try {
-      this.qesState = (await getQesState(this.endpoint)).qes_state;
+      this.qesState = (await getCertificateState(this.endpoint)).certificate_state;
     } catch (e) {
       console.warn('[SIGN] Unable to get the QES state', e);
     }
@@ -329,14 +328,14 @@ export class VerdocsSign {
 
     this.qesPollingInterval = setInterval(async () => {
       try {
-        const {qes_state} = await getQesState(this.endpoint);
+        const {certificate_state} = await getCertificateState(this.endpoint);
         // The API failed the attempt (recipient:qes_error), e.g. the signer chose a method that isn't a qualified signature
-        if (this.qesState === 'in_progress' && qes_state === 'ready') {
+        if (this.qesState === 'in_progress' && certificate_state === 'ready') {
           VerdocsToast("We couldn't accept your eID signature as a qualified signature. Please sign with your eID again.", {style: 'error'});
         }
-        this.qesState = qes_state;
+        this.qesState = certificate_state;
 
-        if (qes_state === 'ready' || qes_state === 'signed' || Date.now() - started > 2 * 60 * 1000) {
+        if (certificate_state === 'ready' || certificate_state === 'signed' || Date.now() - started > 2 * 60 * 1000) {
           this.stopQesPolling();
         }
       } catch (e) {
@@ -1456,8 +1455,8 @@ export class VerdocsSign {
   }
 
   // Shown above the finished document while this 'qualified' recipient still owes a QES
-  renderQesStep(state: Exclude<TQesState, 'signed'>) {
-    const messages: Record<Exclude<TQesState, 'signed'>, string> = {
+  renderQesStep(state: Exclude<TCertificateState, 'signed'>) {
+    const messages: Record<Exclude<TCertificateState, 'signed'>, string> = {
       waiting: "This document also needs your qualified electronic signature. We'll email you when it's your turn to sign with your eID.",
       ready: "It's your turn to add your qualified electronic signature. You'll sign with your eID on eID Easy's secure page.",
       in_progress: "We're confirming your eID signature. If you didn't finish signing, you can start again.",
