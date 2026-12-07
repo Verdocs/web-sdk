@@ -83,6 +83,28 @@ describe('verdocs-envelope-sidebar', () => {
 
         expect(await getHistoryEntry('recipient:qes_error', detail)).toMatchObject(expected);
       });
+
+      it.each([
+        ['invited', 'recipient:aes_invited', '', {icon: 'mail', message: 'Ada Lovelace has been invited to sign with an advanced electronic signature.'}],
+        ['started', 'recipient:aes_started', '', {icon: 'send', message: 'AES session started by Ada Lovelace.'}],
+        ['signed', 'recipient:aes_signed', '', {icon: 'verified_user', message: 'AES signature successful for Ada Lovelace.'}],
+        [
+          'a not_qualified error',
+          'recipient:aes_error',
+          JSON.stringify({reason: 'not_qualified', signature_level: 'simple'}),
+          {icon: 'cancel', message: 'AES session failed for Ada Lovelace: the signature was not an advanced electronic signature (simple).'},
+        ],
+        ['an error without detail', 'recipient:aes_error', '', {icon: 'cancel', message: 'AES session failed for Ada Lovelace.'}],
+      ])('describes an AES event: %s', async (_label, event, detail, expected) => {
+        expect(await getHistoryEntry(event, detail)).toMatchObject(expected);
+      });
+
+      // The error's signature_level is what eID Easy reported, so it must not change which service the message names
+      it('names QES for a qualified recipient who signed at the advanced level', async () => {
+        const expected = 'QES session failed for Ada Lovelace: the signature was not a qualified electronic signature (advanced).';
+
+        expect(await getHistoryEntry('recipient:qes_error', JSON.stringify({reason: 'not_qualified', signature_level: 'advanced'}))).toMatchObject({message: expected});
+      });
     });
   });
 });

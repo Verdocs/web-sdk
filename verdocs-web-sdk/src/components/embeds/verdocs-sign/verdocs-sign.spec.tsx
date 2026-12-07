@@ -579,7 +579,7 @@ describe('verdocs-sign', () => {
 
     const flush = () => new Promise(resolve => setTimeout(resolve, 0));
 
-    // A qualified signer arriving at the signing view, optionally back from eID Easy with a qes_result in the URL
+    // A qualified signer arriving at the signing view, optionally back from eID Easy with a certificate_result in the URL
     const loadQualifiedSigner = async (options: {status?: string; qesState?: string | null; url?: string; recipient?: any} = {}) => {
       (getCertificateState as jest.Mock).mockResolvedValue({certificate_state: options.qesState === undefined ? null : options.qesState});
       const page = await createPage({envelopeId: 'env-1', roleId: 'role-1', inviteCode: 'invite-1'});
@@ -644,6 +644,19 @@ describe('verdocs-sign', () => {
         expect(startQesPolling).toHaveBeenCalledTimes(1);
       });
 
+      it('words the step for an advanced signer', async () => {
+        const advancedRecipient = {...qualifiedRecipient, signature_level: 'advanced'};
+        const waiting = await loadQualifiedSigner({qesState: 'waiting', recipient: advancedRecipient});
+        const ready = await loadQualifiedSigner({qesState: 'ready', recipient: advancedRecipient});
+        const expected = {
+          waiting: "This document also needs your advanced electronic signature. We'll email you when it's your turn to sign with your eID.",
+          ready: "It's your turn to add your advanced electronic signature. You'll sign with your eID on eID Easy's secure page.",
+        };
+
+        expect(waiting.page.root.querySelector('.qes-step .qes-message')?.textContent).toBe(expected.waiting);
+        expect(ready.page.root.querySelector('.qes-step .qes-message')?.textContent).toBe(expected.ready);
+      });
+
       it('shows no QES step once the signer has signed', async () => {
         const {page, startQesPolling} = await loadQualifiedSigner({qesState: 'signed'});
         const expected = "You're Done!";
@@ -692,9 +705,9 @@ describe('verdocs-sign', () => {
       });
     });
 
-    describe('qes_result', () => {
+    describe('certificate_result', () => {
       it('explains a canceled session and does not wait for a signature', async () => {
-        const {startQesPolling} = await loadQualifiedSigner({qesState: 'in_progress', url: `${signingUrl}?qes_result=cancel`});
+        const {startQesPolling} = await loadQualifiedSigner({qesState: 'in_progress', url: `${signingUrl}?certificate_result=cancel`});
         const expected = 'Signing with your eID was canceled. Select "Start again" when you\'re ready.';
 
         expect(VerdocsToast).toHaveBeenCalledTimes(1);
@@ -703,7 +716,7 @@ describe('verdocs-sign', () => {
       });
 
       it('reports a failed session as an error and does not wait for a signature', async () => {
-        const {startQesPolling} = await loadQualifiedSigner({qesState: 'in_progress', url: `${signingUrl}?qes_result=fail`});
+        const {startQesPolling} = await loadQualifiedSigner({qesState: 'in_progress', url: `${signingUrl}?certificate_result=fail`});
         const expected = ['Signing with your eID did not complete. Please try again.', {style: 'error'}];
 
         expect(VerdocsToast).toHaveBeenCalledTimes(1);
@@ -712,16 +725,16 @@ describe('verdocs-sign', () => {
       });
 
       it('waits for the signature after a signed session without a toast', async () => {
-        const {startQesPolling} = await loadQualifiedSigner({qesState: 'in_progress', url: `${signingUrl}?qes_result=signed`});
+        const {startQesPolling} = await loadQualifiedSigner({qesState: 'in_progress', url: `${signingUrl}?certificate_result=signed`});
 
         expect(VerdocsToast).not.toHaveBeenCalled();
         expect(startQesPolling).toHaveBeenCalledTimes(1);
       });
 
-      it('removes qes_result from the address bar', async () => {
+      it('removes certificate_result from the address bar', async () => {
         // Each spec page gets its own history, so spy on the shared prototype
         const replaceState = jest.spyOn(Object.getPrototypeOf(window.history), 'replaceState');
-        await loadQualifiedSigner({qesState: 'ready', url: `${signingUrl}?qes_result=cancel`});
+        await loadQualifiedSigner({qesState: 'ready', url: `${signingUrl}?certificate_result=cancel`});
         const expected = signingUrl;
 
         expect(replaceState).toHaveBeenCalledTimes(1);
@@ -733,7 +746,7 @@ describe('verdocs-sign', () => {
     describe('startQes', () => {
       it('starts a session returning to this page and sends the signer to eID Easy', async () => {
         (startCertificateSession as jest.Mock).mockResolvedValue({signing_page_url: 'https://eideasy.example.com/sign/123'});
-        const {page, instance} = await loadQualifiedSigner({qesState: 'ready', url: `${signingUrl}?qes_result=fail`});
+        const {page, instance} = await loadQualifiedSigner({qesState: 'ready', url: `${signingUrl}?certificate_result=fail`});
         const assign = jest.spyOn(window.location, 'assign').mockImplementation(() => {});
         const expected = {
           returnUrl: signingUrl,
@@ -744,7 +757,7 @@ describe('verdocs-sign', () => {
         await flush();
         await page.waitForChanges();
 
-        expect(startCertificateSession).toHaveBeenCalledWith(instance.endpoint, expected.returnUrl);
+        expect(startCertificateSession).toHaveBeenCalledWith(instance.endpoint, {return_url: expected.returnUrl});
         expect(assign).toHaveBeenCalledWith(expected.signingPageUrl);
         // Stays disabled while the browser leaves for eID Easy
         expect(instance.startingQes).toBe(true);
@@ -921,6 +934,18 @@ describe('verdocs-sign', () => {
         expect(VerdocsToast).toHaveBeenCalledWith(...expected);
         expect(instance.qesState).toBe('ready');
         expect(clearIntervals).toHaveBeenCalledWith(pollingId);
+      });
+
+      it('tells an advanced signer when the API rejected their eID signature', async () => {
+        const {instance} = await loadInstance({signature_level: 'advanced'} as any);
+        instance.qesState = 'in_progress';
+        const tick = startPolling(instance);
+        (getCertificateState as jest.Mock).mockResolvedValue({certificate_state: 'ready'});
+        const expected = ["We couldn't accept your eID signature as an advanced signature. Please sign with your eID again.", {style: 'error'}];
+
+        await tick();
+
+        expect(VerdocsToast).toHaveBeenCalledWith(...expected);
       });
 
       it('stops when a check fails', async () => {

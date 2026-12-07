@@ -6,6 +6,7 @@ import {verifySigner, IEnvelope, IEnvelopeField, IRecipient, TAuthenticateRecipi
 import {createInitials, createSignature, envelopeRecipientAgree, envelopeRecipientDecline, envelopeRecipientSubmit} from '@verdocs/js-sdk';
 import {askQuestion, DEFAULT_DISCLOSURES, integerSequence, isFieldFilled, isFieldValid, getCombinedEnvelopeDocumentDownloadLink, parseFieldNumber} from '@verdocs/js-sdk';
 import {uploadEnvelopeFieldAttachment, VerdocsEndpoint, TRecipientAuthMethod, getEnvelopeDocumentDownloadLink, getEnvelopesZip, isCertificateRecipient} from '@verdocs/js-sdk';
+import {isAdvancedRecipient, isQualifiedRecipient} from '@verdocs/js-sdk';
 import {getFieldId, renderDocumentField, renderDocumentFlag, updateDocumentFieldValue, defaultHeight} from '../../../utils/utils';
 import {IDocumentPageInfo, IDownloadEvent, DownloadAction, IFieldNotVisible} from '../../../utils/Types';
 import {DocumentPageIcon, CheckCircleIcon} from '../../../utils/Icons';
@@ -277,7 +278,7 @@ export class VerdocsSign {
       console.warn('[SIGN] Error refreshing envelope after submit', e);
     }
 
-    // The last recipient to fill is often the next QES signer too, and becomes 'ready' a moment after submitting
+    // The last recipient to fill is often the next AES/QES signer too, and becomes 'ready' a moment after submitting
     await this.refreshQesState();
     if (this.qesState === 'waiting') {
       this.startQesPolling();
@@ -286,7 +287,7 @@ export class VerdocsSign {
     this.showDone = true;
   }
 
-  // Asks the API where this signer stands in the QES phase. Only 'qualified' signers have one.
+  // Asks the API where this signer stands in the AES/QES phase. Only 'advanced'/'qualified' signers have one.
   async refreshQesState() {
     if (!isCertificateRecipient(this.recipient)) {
       this.qesState = null;
@@ -296,11 +297,11 @@ export class VerdocsSign {
     try {
       this.qesState = (await getCertificateState(this.endpoint)).certificate_state;
     } catch (e) {
-      console.warn('[SIGN] Unable to get the QES state', e);
+      console.warn('[SIGN] Unable to get the certificate state', e);
     }
   }
 
-  // True while a 'qualified' recipient still owes a QES: the envelope only completes once they've all signed
+  // True while an 'advanced'/'qualified' recipient still owes an AES/QES: the envelope only completes once they've all signed
   isQesPending() {
     return this.envelope?.status !== 'complete' && (this.envelope?.recipients || []).some(isCertificateRecipient);
   }
@@ -313,14 +314,14 @@ export class VerdocsSign {
       // eID Easy's page hands off to Mobile-ID, Smart-ID and card readers, so it gets the whole window rather than a frame or popup
       window.location.assign(signing_page_url);
     } catch (e) {
-      console.log('[SIGN] Unable to start the QES session', e);
+      console.log('[SIGN] Unable to start the certificate session', e);
       this.sdkError?.emit(new SDKError(e.message, e.response?.status, e.response?.data));
       this.startingQes = false;
       VerdocsToast(e.response?.data?.error || 'Unable to start signing with your eID. Please try again.', {style: 'error'});
     }
   }
 
-  // Watches for the next QES step: 'waiting' turning 'ready' right after submit, or 'in_progress' turning 'signed' once eID Easy's
+  // Watches for the next AES/QES step: 'waiting' turning 'ready' right after submit, or 'in_progress' turning 'signed' once eID Easy's
   // webhook is processed. Gives up after two minutes; the signer is emailed either way.
   startQesPolling() {
     this.stopQesPolling();
@@ -329,9 +330,11 @@ export class VerdocsSign {
     this.qesPollingInterval = setInterval(async () => {
       try {
         const {certificate_state} = await getCertificateState(this.endpoint);
-        // The API failed the attempt (recipient:qes_error), e.g. the signer chose a method that isn't a qualified signature
+        // The API failed the attempt (recipient:aes_error/qes_error), e.g. the signer chose a method below their level
         if (this.qesState === 'in_progress' && certificate_state === 'ready') {
-          VerdocsToast("We couldn't accept your eID signature as a qualified signature. Please sign with your eID again.", {style: 'error'});
+          VerdocsToast(`We couldn't accept your eID signature as ${this.certificateLevel() === 'advanced' ? 'an advanced' : 'a qualified'} signature. Please sign with your eID again.`, {
+            style: 'error',
+          });
         }
         this.qesState = certificate_state;
 
@@ -339,7 +342,7 @@ export class VerdocsSign {
           this.stopQesPolling();
         }
       } catch (e) {
-        console.error('[SIGN] QES polling error', e);
+        console.error('[SIGN] Certificate state polling error', e);
         this.stopQesPolling();
       }
     }, 5000);
@@ -554,7 +557,7 @@ export class VerdocsSign {
     clearInterval(this.missingFieldsTimer);
     this.missingFieldsTimer = setInterval(() => this.checkForMissingFields(), 5000);
 
-    // A 'qualified' signer who has submitted may still owe a QES. Back from eID Easy (or reopened mid-session), wait for the
+    // An 'advanced'/'qualified' signer who has submitted may still owe an AES/QES. Back from eID Easy (or reopened mid-session), wait for the
     // webhook to confirm the signature. A canceled or failed session gets no webhook, so there's nothing to wait for.
     const qesResult = consumeCertificateResult();
     if (qesResult === 'cancel') {
@@ -705,7 +708,7 @@ export class VerdocsSign {
 
       if (isSigned && hasCertificate) return false;
       if (!allRecipientsSubmitted) return false;
-      // Everyone has submitted before the QES phase starts, but finalizing waits on people signing with their eID, possibly for days
+      // Everyone has submitted before the AES/QES phase starts, but finalizing waits on people signing with their eID, possibly for days
       if (this.isQesPending()) return false;
 
       return true;
@@ -1454,11 +1457,17 @@ export class VerdocsSign {
     }
   }
 
-  // Shown above the finished document while this 'qualified' recipient still owes a QES
+  // 'advanced' or 'qualified': the electronic signature this signer owes once everyone has submitted
+  certificateLevel() {
+    return this.recipient?.signature_level === 'advanced' ? 'advanced' : 'qualified';
+  }
+
+  // Shown above the finished document while this 'advanced'/'qualified' recipient still owes an AES/QES
   renderQesStep(state: Exclude<TCertificateState, 'signed'>) {
+    const level = this.certificateLevel();
     const messages: Record<Exclude<TCertificateState, 'signed'>, string> = {
-      waiting: "This document also needs your qualified electronic signature. We'll email you when it's your turn to sign with your eID.",
-      ready: "It's your turn to add your qualified electronic signature. You'll sign with your eID on eID Easy's secure page.",
+      waiting: `This document also needs your ${level} electronic signature. We'll email you when it's your turn to sign with your eID.`,
+      ready: `It's your turn to add your ${level} electronic signature. You'll sign with your eID on eID Easy's secure page.`,
       in_progress: "We're confirming your eID signature. If you didn't finish signing, you can start again.",
     };
 
@@ -2074,7 +2083,8 @@ export class VerdocsSign {
             signed={this.envelope.signed}
             polling={this.polling}
             documents={this.envelope.documents}
-            qualified={(this.envelope.recipients || []).some(isCertificateRecipient)}
+            advanced={(this.envelope.recipients || []).some(isAdvancedRecipient)}
+            qualified={(this.envelope.recipients || []).some(isQualifiedRecipient)}
             onExit={() => {
               this.showDownloadDialog = false;
               this.stopPolling();

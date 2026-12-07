@@ -26,7 +26,7 @@ export interface IContactSelectEvent {
   passcode: string;
   address: string;
   zip: string;
-  signature_level: string
+  signature_level: TRecipientSignatureLevel;
 }
 
 export type TPickerContact = Partial<IProfile>;
@@ -230,8 +230,8 @@ export class VerdocsContactPicker {
     this.name_locked = option === 'name_locked';
   }
 
-  setSignatureLevel(level: TRecipientSignatureLevel){
-    this.signatureLevel = level
+  setSignatureLevel(level: TRecipientSignatureLevel) {
+    this.signatureLevel = level;
   }
 
   renderPill(label: string, selected: boolean, onClick: () => void, opts: {locked?: boolean; title?: string} = {}) {
@@ -250,12 +250,13 @@ export class VerdocsContactPicker {
     );
   }
 
-  canSelectAdvanced(){
-    return !!this.activeEntitlements.aes
+  // Matches the API: 'aes' unlocks Advanced, and 'qes' or 'qes_sandbox' unlocks Qualified
+  canSelectAdvanced() {
+    return !!this.activeEntitlements.aes;
   }
-  
-  canSelectQualified(){
-    return !!this.activeEntitlements.qes
+
+  canSelectQualified() {
+    return !!this.activeEntitlements.qes || !!this.activeEntitlements.qes_sandbox;
   }
 
   // The reason for the random names/IDs is to disable browser autocomplete. We set the autocomplete tags but many browsers ignore them

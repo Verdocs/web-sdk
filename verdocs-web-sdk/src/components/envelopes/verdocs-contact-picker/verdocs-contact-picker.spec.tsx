@@ -53,8 +53,10 @@ const getLevelPills = (page: any) => {
   const group = Array.from(page.root.querySelectorAll('.group') as NodeListOf<HTMLElement>).find(
     el => el.querySelector('.group-label')?.textContent === 'Signature Level',
   );
-  const [simple, qualified] = Array.from(group.querySelectorAll('button.pill') as NodeListOf<HTMLButtonElement>);
-  return {simple, qualified};
+  // Found by label, so adding a level doesn't shift the others
+  const pills = Array.from(group.querySelectorAll('button.pill') as NodeListOf<HTMLButtonElement>);
+  const byLabel = (label: string) => pills.find(pill => pill.textContent === label);
+  return {simple: byLabel('Simple'), advanced: byLabel('Advanced'), qualified: byLabel('Qualified')};
 };
 
 const listenForNext = (page: any) => {
@@ -169,6 +171,39 @@ describe('verdocs-contact-picker', () => {
       expect(qualified.hasAttribute('disabled')).toBe(false);
     });
 
+    it('unlocks the Qualified pill with only the qes_sandbox entitlement', async () => {
+      (getActiveEntitlements as jest.Mock).mockResolvedValue({qes_sandbox: qesEntitlement});
+      const page = await createPage();
+      const {qualified} = getLevelPills(page);
+
+      expect(qualified.classList.contains('locked')).toBe(false);
+    });
+
+    it('locks the Advanced pill without the aes entitlement', async () => {
+      const page = await createPage();
+      const {advanced} = getLevelPills(page);
+
+      expect(advanced.classList.contains('locked')).toBe(true);
+      expect(advanced.hasAttribute('disabled')).toBe(true);
+    });
+
+    it('unlocks the Advanced pill with the aes entitlement', async () => {
+      (getActiveEntitlements as jest.Mock).mockResolvedValue({aes: qesEntitlement});
+      const page = await createPage();
+      const {advanced, qualified} = getLevelPills(page);
+
+      expect(advanced.classList.contains('locked')).toBe(false);
+      expect(qualified.classList.contains('locked')).toBe(true);
+    });
+
+    it('starts on an advanced role signature level', async () => {
+      const page = await createPage({...signerRole, signature_level: 'advanced'});
+      const {advanced, simple} = getLevelPills(page);
+
+      expect(advanced.getAttribute('aria-pressed')).toBe('true');
+      expect(simple.getAttribute('aria-pressed')).toBe('false');
+    });
+
     it('selects Qualified when its pill is clicked', async () => {
       const page = await createPage();
 
@@ -220,6 +255,19 @@ describe('verdocs-contact-picker', () => {
       const expected = 'qualified';
 
       getLevelPills(page).qualified.click();
+      await page.waitForChanges();
+      await clickDone(page);
+
+      expect(nextSpy.mock.calls[0][0].detail.signature_level).toBe(expected);
+    });
+
+    it('includes the signature level after switching to Advanced', async () => {
+      (getActiveEntitlements as jest.Mock).mockResolvedValue({aes: qesEntitlement});
+      const page = await createPage();
+      const nextSpy = listenForNext(page);
+      const expected = 'advanced';
+
+      getLevelPills(page).advanced.click();
       await page.waitForChanges();
       await clickDone(page);
 

@@ -45,6 +45,9 @@ jest.mock('@verdocs/js-sdk', () => ({
     return sequence;
   }),
   userCanCancelEnvelope: jest.fn(() => false),
+  isAdvancedRecipient: jest.fn((recipient: any) => recipient?.signature_level === 'advanced'),
+  isQualifiedRecipient: jest.fn((recipient: any) => recipient?.signature_level === 'qualified'),
+  isCertificateRecipient: jest.fn((recipient: any) => ['advanced', 'qualified'].includes(recipient?.signature_level)),
   VerdocsEndpoint: {
     getDefault: jest.fn(() => ({
       loadSession: jest.fn(),
@@ -508,6 +511,21 @@ describe('verdocs-view', () => {
       expect(instance.polling).toBe(expected);
     });
 
+    it('does not start polling while an advanced recipient still owes an AES', async () => {
+      const {instance} = await loadEnvelopeView({}, {
+        ...mockEnvelope,
+        status: 'pending',
+        signed: false,
+        documents: [attachmentDocument],
+        recipients: [{status: 'submitted'}, {status: 'submitted', signature_level: 'advanced'}] as any,
+      });
+      const expected = false;
+
+      instance.startPolling();
+
+      expect(instance.polling).toBe(expected);
+    });
+
     it('does not start polling while a qualified recipient still owes a QES', async () => {
       const {instance} = await loadEnvelopeView({}, {
         ...mockEnvelope,
@@ -721,6 +739,21 @@ describe('verdocs-view', () => {
 
       // verdocs-download-dialog isn't registered here, so the boolean prop lands as an attribute
       expect(page.root.querySelector('verdocs-download-dialog').hasAttribute('qualified')).toBe(expected);
+    });
+
+    it('marks the download dialog advanced, not qualified, when a recipient is advanced', async () => {
+      const {page, instance} = await loadEnvelopeView({}, {
+        ...mockEnvelope,
+        recipients: [{status: 'submitted'}, {status: 'submitted', signature_level: 'advanced'}] as any,
+      });
+      const expected = {advanced: true, qualified: false};
+
+      instance.showDownloadDialog = true;
+      await page.waitForChanges();
+
+      // verdocs-download-dialog isn't registered here, so the boolean props land as attributes
+      const dialog = page.root.querySelector('verdocs-download-dialog');
+      expect({advanced: dialog.hasAttribute('advanced'), qualified: dialog.hasAttribute('qualified')}).toEqual(expected);
     });
 
     it('does not mark the download dialog qualified without qualified recipients', async () => {

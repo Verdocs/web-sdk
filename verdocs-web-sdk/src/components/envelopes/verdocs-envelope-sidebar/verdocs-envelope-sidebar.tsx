@@ -1,5 +1,5 @@
 import {format} from 'date-fns';
-import {getRecipientsWithActions, IEnvelope, IRecipient, recipientCanAct, updateRecipient} from '@verdocs/js-sdk';
+import {getRecipientsWithActions, IEnvelope, IRecipient, recipientCanAct, TCertificateErrorReason, updateRecipient} from '@verdocs/js-sdk';
 import {Component, h, Event, EventEmitter, Fragment, Host, Prop, State} from '@stencil/core';
 import {cancelEnvelope, capitalize, formatFullName, getEnvelope, resetRecipient, remindRecipient, updateEnvelope, userIsEnvelopeOwner, VerdocsEndpoint} from '@verdocs/js-sdk';
 import {FORMAT_TIMESTAMP} from '../../../utils/Types';
@@ -50,28 +50,33 @@ interface IHistoryEntry {
   date: Date;
 }
 
-const QES_ERROR_REASONS: Record<string, string> = {
-  prepare_failed: 'the signing session could not be started',
-  not_qualified: 'the signature was not a qualified electronic signature',
-  download_failed: 'the signed documents could not be retrieved',
+type TCertificateLevel = 'advanced' | 'qualified';
+
+// not_qualified means the signature fell short of the recipient's level, so its text names that level
+const CERTIFICATE_ERROR_REASONS: Record<TCertificateErrorReason, (level: TCertificateLevel) => string> = {
+  prepare_failed: () => 'the signing session could not be started',
+  not_qualified: (level) => `the signature was not ${level === 'qualified' ? 'a qualified' : 'an advanced'} electronic signature`,
+  download_failed: () => 'the signed documents could not be retrieved',
 };
 
-// recipient:qes_error's event_detail is JSON: {reason, signature_level?}
-const formatQesErrorMessage = (fullName: string, event_detail: string | null | undefined) => {
-  let detail: {reason?: string; signature_level?: string} = {};
+// recipient:aes_error/qes_error's event_detail is JSON: {reason, signature_level?}. Its signature_level is what eID Easy
+// reported, not what the recipient required, so the level comes from the event instead.
+const formatCertificateErrorMessage = (fullName: string, event_detail: string | null | undefined, level: TCertificateLevel) => {
+  let detail: {reason?: TCertificateErrorReason; signature_level?: string} = {};
   try {
     detail = JSON.parse(event_detail || '{}');
   } catch (e) {
     // Older entries have no detail
   }
 
-  const reason = QES_ERROR_REASONS[detail.reason || ''];
+  const service = level === 'qualified' ? 'QES' : 'AES';
+  const reason = detail.reason ? CERTIFICATE_ERROR_REASONS[detail.reason]?.(level) : null;
   if (!reason) {
-    return `QES session failed for ${fullName}.`;
+    return `${service} session failed for ${fullName}.`;
   }
 
-  const level = detail.reason === 'not_qualified' && detail.signature_level ? ` (${detail.signature_level})` : '';
-  return `QES session failed for ${fullName}: ${reason}${level}.`;
+  const reported = detail.reason === 'not_qualified' && detail.signature_level ? ` (${detail.signature_level})` : '';
+  return `${service} session failed for ${fullName}: ${reason}${reported}.`;
 };
 
 /**
@@ -447,7 +452,19 @@ export class VerdocsEnvelopeSidebar {
           entries.push({icon: 'verified_user', message: `QES signature successful for ${fullName}.`, date: new Date(history.created_at)});
           break;
         case 'recipient:qes_error':
-          entries.push({icon: 'cancel', message: formatQesErrorMessage(fullName, history.event_detail), date: new Date(history.created_at)});
+          entries.push({icon: 'cancel', message: formatCertificateErrorMessage(fullName, history.event_detail, 'qualified'), date: new Date(history.created_at)});
+          break;
+        case 'recipient:aes_invited':
+          entries.push({icon: 'mail', message: `${fullName} has been invited to sign with an advanced electronic signature.`, date: new Date(history.created_at)});
+          break;
+        case 'recipient:aes_started':
+          entries.push({icon: 'send', message: `AES session started by ${fullName}.`, date: new Date(history.created_at)});
+          break;
+        case 'recipient:aes_signed':
+          entries.push({icon: 'verified_user', message: `AES signature successful for ${fullName}.`, date: new Date(history.created_at)});
+          break;
+        case 'recipient:aes_error':
+          entries.push({icon: 'cancel', message: formatCertificateErrorMessage(fullName, history.event_detail, 'advanced'), date: new Date(history.created_at)});
           break;
         case 'created':
           entries.push({icon: 'create', message: `Envelope was created.`, date: new Date(history.created_at)});

@@ -1,5 +1,5 @@
 import {Component, h, Element, Event, Host, Prop, EventEmitter, Fragment, State} from '@stencil/core';
-import {getCombinedEnvelopeDocumentDownloadLink, getEnvelopeDocumentDownloadLink, isCertificateRecipient} from '@verdocs/js-sdk';
+import {getCombinedEnvelopeDocumentDownloadLink, getEnvelopeDocumentDownloadLink, isAdvancedRecipient, isCertificateRecipient, isQualifiedRecipient} from '@verdocs/js-sdk';
 import {cancelEnvelope, getEnvelope, IEnvelope, integerSequence, VerdocsEndpoint, getEnvelopesZip, getMyRecipient} from '@verdocs/js-sdk';
 import {VerdocsDownloadDialogCustomEvent} from '../../../components';
 import {IDownloadEvent, DownloadAction} from '../../../utils/Types';
@@ -264,12 +264,12 @@ export class VerdocsView {
       const hasCertificate = this.envelope?.documents?.some(d => d.type === 'certificate');
       const allRecipientsSubmitted = this.envelope?.recipients?.every(r => r.status === 'submitted');
 
-      // A 'qualified' recipient still owes a QES: the envelope only completes once they've all signed
+      // An 'advanced'/'qualified' recipient still owes an AES/QES: the envelope only completes once they've all signed
       const isSignatureCertPending = this.envelope?.status !== 'complete' && this.envelope?.recipients?.some(isCertificateRecipient);
 
       if (isSigned && hasCertificate) return false;
       if (!allRecipientsSubmitted) return false;
-      // Everyone has submitted before the QES phase starts, but finalizing waits on people signing with their eID, possibly for days
+      // Everyone has submitted before the AES/QES phase starts, but finalizing waits on people signing through eID Easy, possibly for days
       if (isSignatureCertPending) return false;
 
       return true;
@@ -481,7 +481,8 @@ export class VerdocsView {
             signed={this.envelope.status === 'complete' || this.envelope.signed}
             polling={this.polling}
             documents={this.envelope.documents}
-            qualified={(this.envelope.recipients || []).some(isCertificateRecipient)}
+            advanced={(this.envelope.recipients || []).some(isAdvancedRecipient)}
+            qualified={(this.envelope.recipients || []).some(isQualifiedRecipient)}
             onExit={() => {
               this.showDownloadDialog = false;
               this.stopPolling();

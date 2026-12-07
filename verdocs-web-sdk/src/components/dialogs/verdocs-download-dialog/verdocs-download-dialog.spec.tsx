@@ -34,6 +34,7 @@ const createPage = async (
     polling?: boolean;
     documents?: any[];
     hasCertificate?: boolean;
+    advanced?: boolean;
     qualified?: boolean;
   } = {},
 ) => {
@@ -45,11 +46,16 @@ const createPage = async (
         polling={props.polling ?? false}
         documents={props.documents ?? []}
         hasCertificate={props.hasCertificate ?? false}
+        advanced={props.advanced ?? false}
         qualified={props.qualified ?? false}
       ></verdocs-download-dialog>
     ),
   });
 };
+
+// Options found by label, since their positions move with the Combined option
+const getOption = (page: Awaited<ReturnType<typeof createPage>>, label: string) =>
+  Array.from(page.root.querySelectorAll('.content > .download-option')).find(el => el.querySelector('.label')?.textContent === label);
 
 describe('verdocs-download-dialog', () => {
   describe('render', () => {
@@ -63,7 +69,7 @@ describe('verdocs-download-dialog', () => {
 
     it('renders individual attachment options when two or fewer attachments exist', async () => {
       const page = await createPage({documents: [attachmentOne, attachmentTwo]});
-      const expected = [attachmentOne.name, attachmentTwo.name, 'Certificate', 'All Files'];
+      const expected = [attachmentOne.name, attachmentTwo.name, 'Certificate', 'Combined', 'All Files'];
 
       const labels = Array.from(page.root.querySelectorAll('.download-option .label')).map(label => label.textContent);
 
@@ -151,7 +157,7 @@ describe('verdocs-download-dialog', () => {
       });
       const expected = 'Waiting for all documents to be ready';
 
-      const zipOption = page.root.querySelectorAll('.content > .download-option')[2];
+      const zipOption = getOption(page, 'All Files');
       expect(zipOption?.classList.contains('disabled')).toBe(true);
       expect(zipOption?.getAttribute('title')).toBe(expected);
       expect(zipOption?.querySelector('.spinner-inline')).toBeTruthy();
@@ -165,7 +171,7 @@ describe('verdocs-download-dialog', () => {
       });
       const expected = 'Ready';
 
-      const zipOption = page.root.querySelectorAll('.content > .download-option')[2];
+      const zipOption = getOption(page, 'All Files');
       expect(zipOption?.classList.contains('disabled')).toBe(false);
       expect(zipOption?.querySelector('.signed')).toBeTruthy();
       expect(zipOption?.querySelector('.status-indicator span')?.textContent).toBe(expected);
@@ -177,6 +183,28 @@ describe('verdocs-download-dialog', () => {
 
       const labels = Array.from(page.root.querySelectorAll('.content > .download-option .label')).map(el => el.textContent);
       expect(labels).toEqual(expected);
+    });
+
+    it('hides the combined option for advanced envelopes', async () => {
+      const page = await createPage({signed: true, advanced: true, documents: [attachmentOne, certificateDocument]});
+      const expected = ['Contract.pdf', 'Certificate', 'All Files'];
+
+      const labels = Array.from(page.root.querySelectorAll('.content > .download-option .label')).map(el => el.textContent);
+      expect(labels).toEqual(expected);
+    });
+
+    it('labels attachments as advanced signatures for advanced envelopes', async () => {
+      const page = await createPage({signed: true, advanced: true, documents: [attachmentOne]});
+      const expected = 'Advanced signature';
+
+      expect(page.root.querySelector('.download-option .status-indicator span')?.textContent).toBe(expected);
+    });
+
+    it('labels attachments as qualified signatures when an envelope has both levels', async () => {
+      const page = await createPage({signed: true, advanced: true, qualified: true, documents: [attachmentOne]});
+      const expected = 'Qualified signature';
+
+      expect(page.root.querySelector('.download-option .status-indicator span')?.textContent).toBe(expected);
     });
 
     it('labels attachments as qualified signatures for qualified envelopes', async () => {
@@ -420,7 +448,7 @@ describe('verdocs-download-dialog', () => {
       page.root.addEventListener('download', downloadSpy);
       const expected = {action: DownloadAction.zip, documentId: undefined};
 
-      page.root.querySelectorAll('.content > .download-option')[2]?.dispatchEvent(new MouseEvent('click', {bubbles: true}));
+      getOption(page, 'All Files')?.dispatchEvent(new MouseEvent('click', {bubbles: true}));
       await page.waitForChanges();
 
       expect(downloadSpy).toHaveBeenCalledTimes(1);
@@ -437,7 +465,7 @@ describe('verdocs-download-dialog', () => {
       page.root.addEventListener('download', downloadSpy);
       const expected = 0;
 
-      page.root.querySelectorAll('.content > .download-option')[2]?.dispatchEvent(new MouseEvent('click', {bubbles: true}));
+      getOption(page, 'All Files')?.dispatchEvent(new MouseEvent('click', {bubbles: true}));
       await page.waitForChanges();
 
       expect(downloadSpy).toHaveBeenCalledTimes(expected);
