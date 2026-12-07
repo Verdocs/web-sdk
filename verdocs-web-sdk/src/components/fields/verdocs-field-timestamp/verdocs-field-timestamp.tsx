@@ -142,15 +142,17 @@ export class VerdocsFieldTimestamp {
     const {required = false, placeholder = '', value = '', label = ''} = field || {};
     const signerClass = `signer-${(index % 10) + 1}`;
 
-    const dateOnly = field?.config?.type === 'timestamp' && field.config.include_time === false;
-    const formatted = format(new Date(value || new Date().toISOString()), dateOnly ? FORMAT_DATE : FORMAT_TIMESTAMP);
+    const config = field?.config?.type === 'timestamp' ? field.config : undefined;
+    const dateOnly = config?.include_time === false;
+    const pattern = config?.format ? `${config.format}${dateOnly ? '' : ' pp'}` : dateOnly ? FORMAT_DATE : FORMAT_TIMESTAMP;
+    const formatted = format(new Date(value || new Date().toISOString()), pattern);
 
     if (done) {
-      return <Host class={{'verdocs-field': true,done}}>{formatted}</Host>;
+      return <Host class={{'verdocs-field': true, done}}>{formatted}</Host>;
     }
 
     return (
-      <Host class={{'verdocs-field': true,required, disabled, done, focused, [signerClass]: true}}>
+      <Host class={{'verdocs-field': true, required, disabled, done, focused, [signerClass]: true}}>
         {label && <label>{label}</label>}
         <input type="text" placeholder={placeholder} value={formatted} disabled={true} ref={el => (this.el = el)} onFocus={() => (this.focused = true)} />
 
