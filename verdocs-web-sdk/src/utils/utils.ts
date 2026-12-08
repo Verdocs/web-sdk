@@ -359,6 +359,7 @@ export const getFieldLabel = (field: IEnvelopeField | ITemplateField) => {
     signature: 'Signature',
     initial: 'Initials',
     date: 'Date',
+    timestamp: 'Date signed',
     textbox: 'Text Field',
     checkbox: 'Checkbox',
     radio: 'Radio Button',

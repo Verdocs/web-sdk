@@ -224,8 +224,7 @@ describe('verdocs-builder-fields', () => {
       await page.waitForChanges();
 
       const select = page.root.querySelector('select[name="validator"]') as any;
-      const formatValues = () =>
-        [...page.root.querySelectorAll('select[name="validator"] option')].map((option: any) => option.getAttribute('value') ?? option.value);
+      const formatValues = () => [...page.root.querySelectorAll('select[name="validator"] option')].map((option: any) => option.getAttribute('value') ?? option.value);
       const known = ['', 'email', 'phone', 'url', 'postal_code', 'number', 'date', 'ssn', 'pattern'];
       expect(formatValues()).toEqual(known);
       select.value = 'email';
@@ -369,8 +368,10 @@ describe('verdocs-builder-fields', () => {
       expect(saveField).toHaveBeenLastCalledWith('start', {config: {type: 'date', allowed: 'future'}});
       pick('allowed', 3);
       await page.waitForChanges();
-      change('input[name="max"]', '2026-12-31');
-      expect(saveField).toHaveBeenLastCalledWith('start', {config: {type: 'date', max: '2026-12-31'}});
+      change('select[name="max_kind"]', 'today');
+      expect(saveField).toHaveBeenLastCalledWith('start', {config: {type: 'date', allowed: 'past'}});
+      change('select[name="min_kind"]', 'relative');
+      expect(saveField).toHaveBeenLastCalledWith('start', {config: {type: 'date', min: 'today-30d'}});
 
       builder.selectedFieldName = 'proof';
       await page.waitForChanges();
@@ -382,6 +383,47 @@ describe('verdocs-builder-fields', () => {
       expect(saveField).toHaveBeenLastCalledWith('proof', {config: {type: 'attachment', accept: ['.pdf', 'image/*']}});
       change('input[name="max_size_mb"]', '40');
       expect(saveField).toHaveBeenLastCalledWith('proof', {config: {type: 'attachment', max_size_mb: 25}});
+    });
+
+    it('edits date limits, the starting date, and formats', async () => {
+      const {page, builder, saveField} = await renderBuilder();
+      const configure = async (config: Record<string, unknown>) => {
+        builder.template = {...builder.template, fields: builder.template.fields.map(f => (f.name === 'start' ? {...f, config: {type: 'date', ...config}} : f))} as any;
+        await page.waitForChanges();
+      };
+      const change = (selector: string, value: string) => {
+        const el = page.root.querySelector(selector) as any;
+        el.value = value;
+        el.dispatchEvent(new (page.win as any).Event('change'));
+      };
+      builder.inspectorOpen = true;
+      builder.selectedFieldName = 'start';
+
+      // Older SDKs only understand today as allowed past or future
+      await configure({allowed: 'past', min: '2026-01-01'});
+      change('input[name="min"]', '2025-01-01');
+      expect(saveField).toHaveBeenLastCalledWith('start', {config: {type: 'date', allowed: 'past', min: '2025-01-01'}});
+      change('select[name="max_kind"]', 'relative');
+      expect(saveField).toHaveBeenLastCalledWith('start', {config: {type: 'date', min: '2026-01-01', max: 'today+30d'}});
+
+      await configure({max: 'today-18y'});
+      expect((page.root.querySelector('input[name="max_amount"]') as any).value).toEqual('18');
+      change('input[name="max_amount"]', '21');
+      expect(saveField).toHaveBeenLastCalledWith('start', {config: {type: 'date', max: 'today-21y'}});
+      change('select[name="max_unit"]', 'm');
+      expect(saveField).toHaveBeenLastCalledWith('start', {config: {type: 'date', max: 'today-18m'}});
+      change('select[name="max_direction"]', '+');
+      expect(saveField).toHaveBeenLastCalledWith('start', {config: {type: 'date', max: 'today+18y'}});
+
+      (page.root.querySelectorAll('.insp-seg[data-name="starts_today"] button')[2] as any).click();
+      expect(saveField).toHaveBeenLastCalledWith('start', {default: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/), config: {type: 'date', max: 'today-18y'}});
+      change('select[name="format"]', 'MMMM d, yyyy');
+      expect(saveField).toHaveBeenLastCalledWith('start', {config: {type: 'date', max: 'today-18y', format: 'MMMM d, yyyy'}});
+
+      builder.selectedFieldName = 'when';
+      await page.waitForChanges();
+      change('select[name="format"]', 'MM/dd/yyyy');
+      expect(saveField).toHaveBeenLastCalledWith('when', {config: {type: 'timestamp', format: 'MM/dd/yyyy'}});
     });
 
     it('keeps typed positions on the page and sizes no smaller than dragging allows', async () => {
@@ -415,7 +457,12 @@ describe('verdocs-builder-fields', () => {
         {id: '', label: 'New York'},
         {id: '', label: ''},
       ]);
-      expect(saveField).toHaveBeenCalledWith('state', {options: [{id: 'oh', label: 'Ohio'}, {id: 'new-york', label: 'New York'}]});
+      expect(saveField).toHaveBeenCalledWith('state', {
+        options: [
+          {id: 'oh', label: 'Ohio'},
+          {id: 'new-york', label: 'New York'},
+        ],
+      });
     });
 
     it('puts corner handles on a selected field that resizes', async () => {
