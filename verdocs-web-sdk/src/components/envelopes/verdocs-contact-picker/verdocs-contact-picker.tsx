@@ -266,7 +266,7 @@ export class VerdocsContactPicker {
         case 'passcode':
           return !!this.passcode;
         case 'kba':
-          return !!this.first_name && !!this.last_name;
+          return !!this.first_name && !!this.last_name && this.dob && this.ssn_last_4
         case 'email':
           return !!this.email;
         case 'sms':
@@ -285,7 +285,7 @@ export class VerdocsContactPicker {
       {label: 'Passcode', value: 'passcode'},
       {label: 'SMS OTP', value: 'sms', locked: !hasSMSAuth},
       {label: 'KBA', value: 'kba', locked: !this.activeEntitlements.kba_auth},
-      {label: 'ID check', value: 'id', locked: !this.activeEntitlements.id_auth},
+      // {label: 'ID check', value: 'id', locked: !this.activeEntitlements.id_auth}, // TODO: Uncomment with ID Verification
     ];
 
     const signingOption: TSigningOption = this.delegator ? 'delegator' : this.name_locked ? 'name_locked' : 'none';
