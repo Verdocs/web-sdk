@@ -9,6 +9,9 @@ const lockIcon = `<svg focusable="false" aria-hidden="true" viewBox="0 0 24 24" 
 
 type TSigningOption = 'none' | 'delegator' | 'name_locked';
 
+// TODO: Drop once the published js-sdk's IRecipient includes match_identifiers
+type TMatchableRole = Partial<IRecipient> & {match_identifiers?: boolean};
+
 export interface IContactSearchEvent {
   query: string;
 }
@@ -25,6 +28,9 @@ export interface IContactSelectEvent {
   passcode: string;
   address: string;
   zip: string;
+  dob: string;
+  ssn_last_4: string;
+  match_identifiers: boolean;
 }
 
 export type TPickerContact = Partial<IProfile>;
@@ -107,11 +113,16 @@ export class VerdocsContactPicker {
   @State() name_locked: boolean = false;
   @State() auth_methods: TRecipientAuthMethod[] = [];
   @State() passcode: string = '';
+  @State() dob: string;
+  @State() ssn_last_4: string;
+  @State() match_identifiers: boolean = false;
 
   @State() firstNameFieldId = `verdocs-contact-picker-firstname-${Math.random().toString(36).substring(2, 11)}`;
   @State() lastNameFieldId = `verdocs-contact-picker-lastname-${Math.random().toString(36).substring(2, 11)}`;
   @State() emailFieldId = `verdocs-contact-picker-email-${Math.random().toString(36).substring(2, 11)}`;
   @State() phoneFieldId = `verdocs-contact-picker-phone-${Math.random().toString(36).substring(2, 11)}`;
+  @State() dobFieldId = `verdocs-contact-picker-dob-${Math.random().toString(36).substring(2, 11)}`;
+  @State() ssnLast4FieldId = `verdocs-contact-picker-ssn-${Math.random().toString(36).substring(2, 11)}`;
 
   @State() activeEntitlements: Partial<Record<TEntitlement, IEntitlement>> = {};
   @State() authMethodsLoading: boolean = true;
@@ -136,6 +147,10 @@ export class VerdocsContactPicker {
       this.showMessage = this.message !== '';
       this.auth_methods = this.templateRole.auth_methods || [];
       this.passcode = this.templateRole.passcode || '';
+      // We do not want these values to persist
+      this.dob = this.templateRole.dob || '';
+      this.ssn_last_4 = this.templateRole.ssn_last_4 || '';
+      this.match_identifiers = !!(this.templateRole as TMatchableRole).match_identifiers;
     }
 
     // Entitlements only gate optional methods like KBA. We need error handling here in case the getActiveEntitlements
@@ -185,6 +200,8 @@ export class VerdocsContactPicker {
     e.stopPropagation();
 
     this.showSuggestions = false;
+    // The DOB and SSN last 4 are only used for matching, so they aren't sent when matching is off
+    const matching = this.match_identifiers && this.auth_methods.includes('kba');
     this.next?.emit({
       first_name: this.first_name,
       last_name: this.last_name,
@@ -197,6 +214,9 @@ export class VerdocsContactPicker {
       passcode: this.passcode,
       address: this.address,
       zip: this.zip,
+      dob: matching ? this.dob : '',
+      ssn_last_4: matching ? this.ssn_last_4 : '',
+      match_identifiers: matching,
     });
   }
 
@@ -255,7 +275,7 @@ export class VerdocsContactPicker {
         case 'passcode':
           return !!this.passcode;
         case 'kba':
-          return !!this.first_name && !!this.last_name;
+          return !!this.first_name && !!this.last_name && (!this.match_identifiers || (!!this.dob && !!this.ssn_last_4));
         case 'email':
           return !!this.email;
         case 'sms':
@@ -274,7 +294,7 @@ export class VerdocsContactPicker {
       {label: 'Passcode', value: 'passcode'},
       {label: 'SMS OTP', value: 'sms', locked: !hasSMSAuth},
       {label: 'KBA', value: 'kba', locked: !this.activeEntitlements.kba_auth},
-      {label: 'ID check', value: 'id', locked: !this.activeEntitlements.id_auth},
+      {label: 'ID check', value: 'id', locked: !this.activeEntitlements.id_auth}, // TODO: Uncomment with ID Verification
     ];
 
     const signingOption: TSigningOption = this.delegator ? 'delegator' : this.name_locked ? 'name_locked' : 'none';
@@ -402,6 +422,55 @@ export class VerdocsContactPicker {
               )}
             </div>
 
+            {(this.auth_methods.includes('id') || this.auth_methods.includes('kba')) && (
+              <div class="identification-data">
+                <div class="group">
+                  <div class="group-label">Identification Data</div>
+                  <verdocs-checkbox
+                    name="match-identifiers"
+                    label="Recipient must match"
+                    size="small"
+                    value="on"
+                    checked={this.match_identifiers}
+                    onInput={(e: any) => (this.match_identifiers = e.target.checked)}
+                  />
+                  {this.match_identifiers && (
+                    <div class="field">
+                      <label htmlFor={this.dobFieldId}>DOB</label>
+                      <input
+                        id={this.dobFieldId}
+                        name={this.dobFieldId}
+                        type="date"
+                        data-lpignore="true"
+                        autoComplete="blocked"
+                        aria-autocomplete="none"
+                        value={this.dob}
+                        onFocus={() => (this.showSuggestions = false)}
+                        onInput={(e: any) => (this.dob = e.target.value)}
+                      />
+                    </div>
+                  )}
+                  {this.match_identifiers && (
+                    <div class="field">
+                      <label htmlFor={this.ssnLast4FieldId}>SSN Last Four</label>
+                      <input
+                        id={this.ssnLast4FieldId}
+                        name={this.ssnLast4FieldId}
+                        type="password"
+                        data-lpignore="true"
+                        autoComplete="blocked"
+                        aria-autocomplete="none"
+                        value={this.ssn_last_4}
+                        onFocus={() => (this.showSuggestions = false)}
+                        onInput={(e: any) => (this.ssn_last_4 = e.target.value)}
+                        maxLength={4}
+                      />
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+
             <div class="group">
               <div class="group-label">Signing options</div>
               <div class="pills">
@@ -432,15 +501,15 @@ export class VerdocsContactPicker {
           {this.showSuggestions && visibleSuggestions.length > 0 && (
             <div class="suggestions" role="listbox" ref={el => (this.suggestionsEl = el)}>
               {visibleSuggestions.map(suggestion => (
-                  <div key={suggestion.id ?? suggestion.email} class="suggestion" onClick={e => this.handleSelectSuggestion(e, suggestion)}>
-                    {suggestion.picture ? <img alt="Avatar" class="avatar" src={suggestion.picture} /> : <div class="avatar" innerHTML={addrBookIcon} />}
-                    <div class="details">
-                      <div class="name">{formatFullName(suggestion)}</div>
-                      {suggestion.email && <div class="destination">{suggestion.email}</div>}
-                      {suggestion.phone && <div class="destination">{suggestion.phone}</div>}
-                    </div>
+                <div key={suggestion.id ?? suggestion.email} class="suggestion" onClick={e => this.handleSelectSuggestion(e, suggestion)}>
+                  {suggestion.picture ? <img alt="Avatar" class="avatar" src={suggestion.picture} /> : <div class="avatar" innerHTML={addrBookIcon} />}
+                  <div class="details">
+                    <div class="name">{formatFullName(suggestion)}</div>
+                    {suggestion.email && <div class="destination">{suggestion.email}</div>}
+                    {suggestion.phone && <div class="destination">{suggestion.phone}</div>}
                   </div>
-                ))}
+                </div>
+              ))}
             </div>
           )}
         </div>
