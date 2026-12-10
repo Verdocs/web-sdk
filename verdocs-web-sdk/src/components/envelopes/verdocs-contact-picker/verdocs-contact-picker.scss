@@ -281,9 +281,8 @@ verdocs-contact-picker {
   }
 
   .identification-data {
-    padding-top: 3px;
-    .field {
-      width: 100% !important;
+    verdocs-checkbox {
+      padding-bottom: 8px !important;
     }
   }
 
