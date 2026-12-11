@@ -185,6 +185,8 @@ export const VerdocsDownloadDialog: StencilVueComponent<JSX.VerdocsDownloadDialo
   'polling',
   'documents',
   'hasCertificate',
+  'advanced',
+  'qualified',
   'download',
   'exit'
 ], [

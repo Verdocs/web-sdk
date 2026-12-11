@@ -1,5 +1,6 @@
 import {Component, Element, h, Event, EventEmitter, Listen, Prop, State} from '@stencil/core';
 import {formatFullName, getActiveEntitlements, IEntitlement, IProfile, IRecipient, isValidEmail, TEntitlement, TRecipientAuthMethod, VerdocsEndpoint} from '@verdocs/js-sdk';
+import {TRecipientSignatureLevel} from '@verdocs/js-sdk'
 import {updateScrollFade} from '../../../utils/ScrollFade';
 import {convertToE164} from '../../../utils/utils';
 
@@ -25,6 +26,7 @@ export interface IContactSelectEvent {
   passcode: string;
   address: string;
   zip: string;
+  signature_level: TRecipientSignatureLevel;
 }
 
 export type TPickerContact = Partial<IProfile>;
@@ -105,6 +107,7 @@ export class VerdocsContactPicker {
   @State() showMessage: boolean = false;
   @State() delegator: boolean = false;
   @State() name_locked: boolean = false;
+  @State() signatureLevel: TRecipientSignatureLevel = 'simple';
   @State() auth_methods: TRecipientAuthMethod[] = [];
   @State() passcode: string = '';
 
@@ -136,6 +139,8 @@ export class VerdocsContactPicker {
       this.showMessage = this.message !== '';
       this.auth_methods = this.templateRole.auth_methods || [];
       this.passcode = this.templateRole.passcode || '';
+      // Kept even without the signature_level entitlement, so the API rejects it loudly instead of us silently downgrading it
+      this.signatureLevel = (this.templateRole as any).signature_level || 'simple';
     }
 
     // Entitlements only gate optional methods like KBA. We need error handling here in case the getActiveEntitlements
@@ -197,6 +202,7 @@ export class VerdocsContactPicker {
       passcode: this.passcode,
       address: this.address,
       zip: this.zip,
+      signature_level: this.signatureLevel
     });
   }
 
@@ -224,6 +230,10 @@ export class VerdocsContactPicker {
     this.name_locked = option === 'name_locked';
   }
 
+  setSignatureLevel(level: TRecipientSignatureLevel) {
+    this.signatureLevel = level;
+  }
+
   renderPill(label: string, selected: boolean, onClick: () => void, opts: {locked?: boolean; title?: string} = {}) {
     return (
       <button
@@ -238,6 +248,15 @@ export class VerdocsContactPicker {
         {label}
       </button>
     );
+  }
+
+  // Matches the API: 'signature_level' unlocks Advanced and Qualified, and 'qes_sandbox' unlocks Qualified
+  canSelectAdvanced() {
+    return !!this.activeEntitlements.signature_level;
+  }
+
+  canSelectQualified() {
+    return !!this.activeEntitlements.signature_level || !!this.activeEntitlements.qes_sandbox;
   }
 
   // The reason for the random names/IDs is to disable browser autocomplete. We set the autocomplete tags but many browsers ignore them
@@ -400,6 +419,19 @@ export class VerdocsContactPicker {
                   <span class="passcode-hint">PIN or passcode shared separately with the recipient ahead of time</span>
                 </div>
               )}
+            </div>
+
+            <div class="group">
+              <div class="group-label">Signature Level</div>
+                <div class="pills">
+                  {this.renderPill('Simple', this.signatureLevel === 'simple', () => this.setSignatureLevel('simple'))}
+                  {this.renderPill('Advanced', this.signatureLevel === 'advanced', () => this.setSignatureLevel('advanced'), {
+                    locked: !this.canSelectAdvanced()
+                  })}
+                  {this.renderPill('Qualified', this.signatureLevel === 'qualified', () => this.setSignatureLevel('qualified'), {
+                    locked: !this.canSelectQualified()
+                  })}
+                </div>
             </div>
 
             <div class="group">

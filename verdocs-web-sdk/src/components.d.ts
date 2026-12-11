@@ -441,6 +441,11 @@ export namespace Components {
     }
     interface VerdocsDownloadDialog {
         /**
+          * If true, the envelope has 'advanced' (AES) recipients. Its documents carry their advanced signatures, and there is no combined PDF: merging the documents would strip those signatures.
+          * @default false
+         */
+        "advanced": boolean;
+        /**
           * The list of documents in the envelope.
           * @default []
          */
@@ -455,6 +460,11 @@ export namespace Components {
           * @default false
          */
         "polling": boolean;
+        /**
+          * If true, the envelope has 'qualified' (QES) recipients. Its documents carry their qualified signatures, and there is no combined PDF: merging the documents would strip those signatures.
+          * @default false
+         */
+        "qualified": boolean;
         /**
           * If true, the envelope is considered signed.
           * @default false
@@ -5439,6 +5449,11 @@ declare namespace LocalJSX {
     }
     interface VerdocsDownloadDialog {
         /**
+          * If true, the envelope has 'advanced' (AES) recipients. Its documents carry their advanced signatures, and there is no combined PDF: merging the documents would strip those signatures.
+          * @default false
+         */
+        "advanced"?: boolean;
+        /**
           * The list of documents in the envelope.
           * @default []
          */
@@ -5461,6 +5476,11 @@ declare namespace LocalJSX {
           * @default false
          */
         "polling"?: boolean;
+        /**
+          * If true, the envelope has 'qualified' (QES) recipients. Its documents carry their qualified signatures, and there is no combined PDF: merging the documents would strip those signatures.
+          * @default false
+         */
+        "qualified"?: boolean;
         /**
           * If true, the envelope is considered signed.
           * @default false
@@ -8330,6 +8350,8 @@ declare namespace LocalJSX {
         "signed": boolean;
         "polling": boolean;
         "hasCertificate": boolean;
+        "advanced": boolean;
+        "qualified": boolean;
     }
     interface VerdocsEnvelopeDocumentPageAttributes {
         "envelopeId": string;
