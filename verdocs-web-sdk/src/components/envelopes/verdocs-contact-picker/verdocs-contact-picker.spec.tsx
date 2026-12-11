@@ -33,7 +33,7 @@ import {newSpecPage} from '@stencil/core/testing';
 import {getActiveEntitlements} from '@verdocs/js-sdk';
 import {VerdocsContactPicker} from './verdocs-contact-picker';
 
-const qesEntitlement = {id: 'ent-1', feature: 'qes'};
+const signatureLevelEntitlement = {id: 'ent-1', feature: 'signature_level'};
 
 const signerRole = {
   role_name: 'Signer',
@@ -75,7 +75,7 @@ describe('verdocs-contact-picker', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     jest.spyOn(console, 'log').mockImplementation(() => {});
-    (getActiveEntitlements as jest.Mock).mockResolvedValue({qes: qesEntitlement});
+    (getActiveEntitlements as jest.Mock).mockResolvedValue({signature_level: signatureLevelEntitlement});
   });
 
   afterEach(() => {
@@ -118,7 +118,7 @@ describe('verdocs-contact-picker', () => {
       expect(simple.getAttribute('aria-pressed')).toBe('false');
     });
 
-    it('keeps a qualified role qualified when the entitlements lack qes', async () => {
+    it('keeps a qualified role qualified when the entitlements lack signature_level', async () => {
       (getActiveEntitlements as jest.Mock).mockResolvedValue({});
       const page = await createPage({...signerRole, signature_level: 'qualified'});
       const {qualified} = getLevelPills(page);
@@ -142,7 +142,7 @@ describe('verdocs-contact-picker', () => {
       expect(qualified.getAttribute('aria-pressed')).toBe('true');
     });
 
-    it('locks the Qualified pill without the qes entitlement', async () => {
+    it('locks the Qualified pill without the signature_level entitlement', async () => {
       (getActiveEntitlements as jest.Mock).mockResolvedValue({});
       const page = await createPage();
       const {simple, qualified} = getLevelPills(page);
@@ -163,7 +163,7 @@ describe('verdocs-contact-picker', () => {
       expect(qualified.hasAttribute('disabled')).toBe(true);
     });
 
-    it('unlocks the Qualified pill with the qes entitlement', async () => {
+    it('unlocks the Qualified pill with the signature_level entitlement', async () => {
       const page = await createPage();
       const {qualified} = getLevelPills(page);
 
@@ -172,14 +172,15 @@ describe('verdocs-contact-picker', () => {
     });
 
     it('unlocks the Qualified pill with only the qes_sandbox entitlement', async () => {
-      (getActiveEntitlements as jest.Mock).mockResolvedValue({qes_sandbox: qesEntitlement});
+      (getActiveEntitlements as jest.Mock).mockResolvedValue({qes_sandbox: signatureLevelEntitlement});
       const page = await createPage();
       const {qualified} = getLevelPills(page);
 
       expect(qualified.classList.contains('locked')).toBe(false);
     });
 
-    it('locks the Advanced pill without the aes entitlement', async () => {
+    it('locks the Advanced pill with only the qes_sandbox entitlement', async () => {
+      (getActiveEntitlements as jest.Mock).mockResolvedValue({qes_sandbox: signatureLevelEntitlement});
       const page = await createPage();
       const {advanced} = getLevelPills(page);
 
@@ -187,13 +188,12 @@ describe('verdocs-contact-picker', () => {
       expect(advanced.hasAttribute('disabled')).toBe(true);
     });
 
-    it('unlocks the Advanced pill with the aes entitlement', async () => {
-      (getActiveEntitlements as jest.Mock).mockResolvedValue({aes: qesEntitlement});
+    it('unlocks the Advanced and Qualified pills with the signature_level entitlement', async () => {
       const page = await createPage();
       const {advanced, qualified} = getLevelPills(page);
 
       expect(advanced.classList.contains('locked')).toBe(false);
-      expect(qualified.classList.contains('locked')).toBe(true);
+      expect(qualified.classList.contains('locked')).toBe(false);
     });
 
     it('starts on an advanced role signature level', async () => {
@@ -238,7 +238,7 @@ describe('verdocs-contact-picker', () => {
       expect(nextSpy.mock.calls[0][0].detail.signature_level).toBe(expected);
     });
 
-    it('includes a qualified role signature level without the qes entitlement', async () => {
+    it('includes a qualified role signature level without the signature_level entitlement', async () => {
       (getActiveEntitlements as jest.Mock).mockResolvedValue({});
       const page = await createPage({...signerRole, signature_level: 'qualified'});
       const nextSpy = listenForNext(page);
@@ -262,7 +262,6 @@ describe('verdocs-contact-picker', () => {
     });
 
     it('includes the signature level after switching to Advanced', async () => {
-      (getActiveEntitlements as jest.Mock).mockResolvedValue({aes: qesEntitlement});
       const page = await createPage();
       const nextSpy = listenForNext(page);
       const expected = 'advanced';

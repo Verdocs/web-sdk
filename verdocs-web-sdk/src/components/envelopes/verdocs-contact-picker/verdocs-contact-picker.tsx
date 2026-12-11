@@ -139,7 +139,7 @@ export class VerdocsContactPicker {
       this.showMessage = this.message !== '';
       this.auth_methods = this.templateRole.auth_methods || [];
       this.passcode = this.templateRole.passcode || '';
-      // Kept even without the qes entitlement, so the API rejects it loudly instead of us silently downgrading it
+      // Kept even without the signature_level entitlement, so the API rejects it loudly instead of us silently downgrading it
       this.signatureLevel = (this.templateRole as any).signature_level || 'simple';
     }
 
@@ -250,13 +250,13 @@ export class VerdocsContactPicker {
     );
   }
 
-  // Matches the API: 'aes' unlocks Advanced, and 'qes' or 'qes_sandbox' unlocks Qualified
+  // Matches the API: 'signature_level' unlocks Advanced and Qualified, and 'qes_sandbox' unlocks Qualified
   canSelectAdvanced() {
-    return !!this.activeEntitlements.aes;
+    return !!this.activeEntitlements.signature_level;
   }
 
   canSelectQualified() {
-    return !!this.activeEntitlements.qes || !!this.activeEntitlements.qes_sandbox;
+    return !!this.activeEntitlements.signature_level || !!this.activeEntitlements.qes_sandbox;
   }
 
   // The reason for the random names/IDs is to disable browser autocomplete. We set the autocomplete tags but many browsers ignore them
