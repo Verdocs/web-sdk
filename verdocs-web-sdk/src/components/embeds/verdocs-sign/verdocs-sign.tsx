@@ -663,6 +663,18 @@ export class VerdocsSign {
 
   updateRecipientFieldValue(fieldName: string, updateResult: any) {
     console.log('[SIGN] updateRecipientFieldValue', fieldName, updateResult);
+
+    // The server keeps one pick among a signer's radios in the same group, and counts ungrouped ones as a group
+    const saved = this.getRecipientFields().find(field => field.name === fieldName);
+    if (saved?.type === 'radio' && updateResult.value === 'true') {
+      this.getRecipientFields()
+        .filter(other => other !== saved && other.type === 'radio' && other.group === saved.group && other.value === 'true')
+        .forEach(other => {
+          other.value = null;
+          updateDocumentFieldValue(other);
+        });
+    }
+
     this.getRecipientFields().forEach(oldField => {
       if (oldField.name === fieldName) {
         oldField.value = updateResult.value;
@@ -941,7 +953,7 @@ export class VerdocsSign {
       return;
     }
 
-    const invalidFields = this.getRecipientFields().filter(field => !isFieldValid(field, this.getRecipientFields()));
+    const invalidFields = this.getInvalidFields();
     if (invalidFields.length < 1) {
       this.nextButtonLabel = this.recipient?.type === 'approver' ? 'Approve' : 'Finish';
       if (!this.nextSubmits) {
@@ -976,9 +988,15 @@ export class VerdocsSign {
     }
   }
 
+  // js-sdk wants each required ungrouped radio picked, but one pick is all the server keeps between them
+  getInvalidFields() {
+    const fields = this.getRecipientFields();
+    return fields.filter(field => !isFieldValid(field, fields) && !(field.type === 'radio' && this.isFieldActuallyFilled(field)));
+  }
+
   isFieldActuallyFilled(field: IEnvelopeField) {
-    if (field.type === 'radio' && field.group) {
-      const groupFilled = this.getRecipientFields().some(f => f.group === field.group && f.value === 'true');
+    if (field.type === 'radio') {
+      const groupFilled = this.getRecipientFields().some(f => f.type === 'radio' && f.group === field.group && f.value === 'true');
       if (groupFilled) {
         return true;
       }
@@ -1681,7 +1699,7 @@ export class VerdocsSign {
       inProgressMenuOptions.unshift({id: 'delegate', label: 'Delegate'});
     }
 
-    const invalidFields = this.getRecipientFields().filter(field => !isFieldValid(field, this.getRecipientFields()));
+    const invalidFields = this.getInvalidFields();
     invalidFields.length > 0
       ? console.log(
           '[SIGN] Invalid fields remaining',

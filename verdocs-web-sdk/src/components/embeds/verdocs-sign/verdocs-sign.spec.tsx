@@ -240,9 +240,7 @@ describe('verdocs-sign', () => {
 
   describe('retrySigningSession', () => {
     it('retries session initialization after a load error', async () => {
-      (startSigningSession as jest.Mock)
-        .mockRejectedValueOnce(new Error('Invalid invite'))
-        .mockResolvedValueOnce(mockSessionResponse);
+      (startSigningSession as jest.Mock).mockRejectedValueOnce(new Error('Invalid invite')).mockResolvedValueOnce(mockSessionResponse);
 
       const page = await createPage({
         envelopeId: 'env-1',
@@ -381,6 +379,57 @@ describe('verdocs-sign', () => {
 
       expect(instance.nextSubmits).toBe(expected.nextSubmits);
       expect(instance.nextButtonLabel).toBe(expected.nextButtonLabel);
+    });
+  });
+
+  describe('radios in the same group', () => {
+    const radio = (name: string, value: string | null, group = '') => ({
+      name,
+      type: 'radio',
+      role_name: 'Recipient 1',
+      document_id: 'doc-1',
+      page: 1,
+      required: true,
+      readonly: false,
+      value,
+      group,
+    });
+    const loadWith = async (fields: ReturnType<typeof radio>[]) => {
+      const page = await createPage({envelopeId: 'env-1', roleId: 'role-1', inviteCode: 'invite-1'});
+      const instance = page.rootInstance as VerdocsSign;
+      instance.processAuthResponse({...mockSessionResponse, envelope: {...mockEnvelope, fields}} as unknown as ISignerTokenResponse);
+      return instance;
+    };
+    const valueOf = (instance: VerdocsSign, name: string) => instance.getRecipientFields().find(field => field.name === name)?.value;
+
+    it('keeps one pick among ungrouped radios and lets the signer finish', async () => {
+      const instance = await loadWith([radio('no_loss', 'true'), radio('existing_loss', null)]);
+
+      instance.updateRecipientFieldValue('existing_loss', {value: 'true', settings: {}});
+
+      expect(valueOf(instance, 'no_loss')).toBeNull();
+      expect(valueOf(instance, 'existing_loss')).toBe('true');
+      expect(instance.nextSubmits).toBe(true);
+    });
+
+    it('waits for a pick before the signer can finish', async () => {
+      const instance = await loadWith([radio('no_loss', null), radio('existing_loss', null)]);
+
+      instance.checkRecipientFields();
+
+      expect(instance.nextSubmits).toBe(false);
+    });
+
+    it('leaves a pick in another group alone and still wants one from each', async () => {
+      const instance = await loadWith([radio('no_loss', 'true'), radio('pay_by_card', null, 'payment'), radio('pay_by_cash', null, 'payment')]);
+
+      instance.checkRecipientFields();
+      expect(instance.nextSubmits).toBe(false);
+
+      instance.updateRecipientFieldValue('pay_by_card', {value: 'true', settings: {}});
+
+      expect(valueOf(instance, 'no_loss')).toBe('true');
+      expect(instance.nextSubmits).toBe(true);
     });
   });
 
