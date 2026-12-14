@@ -1624,6 +1624,7 @@ export class VerdocsSign {
                     state: recipDetails.state,
                     zip: recipDetails.zip,
                     dob: recipDetails.dob,
+                    ssn_last_4: recipDetails.ssn_last_4
                   });
                 }}
               />

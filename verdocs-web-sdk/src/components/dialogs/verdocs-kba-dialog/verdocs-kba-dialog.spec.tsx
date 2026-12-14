@@ -1,4 +1,5 @@
 import IMask from 'imask';
+import { h } from '@stencil/core';
 import { newSpecPage } from '@stencil/core/testing';
 import { VerdocsKbaDialog } from './verdocs-kba-dialog';
 
@@ -26,6 +27,16 @@ describe('verdocs-kba-dialog', () => {
     await page.waitForChanges();
 
     expect(mockIMask).toHaveBeenCalledTimes(1);
+  });
+
+  it("doesn't carry the sender's date of birth or SSN last 4 into what the signer submits", async () => {
+    const recipient = { first_name: 'Pat', last_name: 'Signer', dob: '01/13/1982', ssn_last_4: '1234' } as any;
+    const page = await newSpecPage({
+      components: [VerdocsKbaDialog],
+      template: () => <verdocs-kba-dialog mode="identity" recipient={recipient}></verdocs-kba-dialog>,
+    });
+
+    expect(page.rootInstance.updatedRecipient).toMatchObject({ first_name: 'Pat', last_name: 'Signer', dob: '', ssn_last_4: '' });
   });
 
   it('removes the mask when the date of birth input goes away', async () => {
