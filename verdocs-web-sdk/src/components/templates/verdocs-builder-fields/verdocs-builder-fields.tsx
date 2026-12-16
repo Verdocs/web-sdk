@@ -1,6 +1,7 @@
 import interact from 'interactjs';
+import {format as formatDate} from 'date-fns';
 import {createTemplateAnalysis, getOrganizationPipelineSettings, getTemplateAnalysis} from '@verdocs/js-sdk';
-import type {IAttachmentFieldConfig, IDateFieldConfig, IProfile, ITemplateAnalysisPlacement, TDataCatalogEntryType} from '@verdocs/js-sdk';
+import type {IAttachmentFieldConfig, IDateFieldConfig, IProfile, ITemplateAnalysisPlacement, TDataCatalogEntryType, TFieldDateFormat} from '@verdocs/js-sdk';
 import {Component, h, Element, Event, EventEmitter, forceUpdate, Fragment, Host, Listen, Prop, State, Watch} from '@stencil/core';
 import {formatFieldNumber, getDataCatalog, getDataCatalogs, IDataCatalog, IDataCatalogEntry, ITextFieldConfig, saveDataCatalogEntries} from '@verdocs/js-sdk';
 import {createField, deleteField, getTemplate, IDropdownOption, integerSequence, ITemplate, ITemplateField, TFieldType, updateField, VerdocsEndpoint} from '@verdocs/js-sdk';
@@ -41,7 +42,7 @@ const MAX_UNDO = 50;
 
 const isTypingTarget = (el: Element | null) => !!el && (['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName) || (el as HTMLElement).isContentEditable);
 
-const defaultRequired = (type: TFieldType) => !['radio', 'attachment', 'checkbox'].includes(type);
+const defaultRequired = (type: TFieldType) => !['radio', 'attachment', 'checkbox', 'timestamp'].includes(type);
 
 const SUGGEST_POLL_MS = 3000;
 
@@ -187,6 +188,42 @@ const FILE_TYPE = /^(\.[a-z0-9]+|[a-z]+\/[a-z0-9.+*-]+)$/i;
 // 2026-12-31 as 12/31/2026
 const usDate = (iso: string) => iso.replace(/^(\d{4})-(\d{2})-(\d{2})$/, '$2/$3/$1');
 
+// A date default can be ISO or the 12/31/2026 that signing stores, and a date input needs ISO
+const isoDefault = (value: string | null | undefined) =>
+  value?.match(/^\d{4}-\d{2}-\d{2}/)?.[0] || value?.replace(/^(\d{2})\/(\d{2})\/(\d{4})$/, '$3-$1-$2').match(/^\d{4}-\d{2}-\d{2}$/)?.[0] || '';
+
+// Each format is shown with a day that tells month-first and day-first apart
+const SAMPLE_DAY = new Date(2026, 11, 31);
+const DATE_FORMATS: TFieldDateFormat[] = ['MM/dd/yyyy', 'dd/MM/yyyy', 'yyyy-MM-dd', 'MMMM d, yyyy', 'd MMMM yyyy'];
+
+const RELATIVE_LIMIT = /^today([+-])(\d+)([dwmy])$/;
+const LIMIT_KINDS: ['none' | 'today' | 'date' | 'relative', string][] = [
+  ['none', 'No limit'],
+  ['today', 'Today'],
+  ['date', 'A date'],
+  ['relative', 'Before or after today'],
+];
+const LIMIT_UNITS: [string, string][] = [
+  ['d', 'days'],
+  ['w', 'weeks'],
+  ['m', 'months'],
+  ['y', 'years'],
+];
+
+const limitKind = (limit: string | undefined) => (!limit ? 'none' : limit === 'today' ? 'today' : RELATIVE_LIMIT.test(limit) ? 'relative' : 'date');
+
+// "today", "12/31/2026", "18 years ago", or "30 days from now"
+const describeLimit = (limit: string) => {
+  const [, sign, amount = '', unit] = limit.match(RELATIVE_LIMIT) || [];
+  if (!sign) {
+    return limit === 'today' ? 'today' : usDate(limit);
+  }
+
+  const units = LIMIT_UNITS.find(([code]) => code === unit)?.[1] || '';
+  const span = `${amount} ${amount === '1' ? units.slice(0, -1) : units}`;
+  return sign === '-' ? `${span} ago` : `${span} from now`;
+};
+
 const SHOW_HIDE: ['show' | 'hide', string][] = [
   ['show', 'Show'],
   ['hide', 'Hide'],
@@ -309,7 +346,7 @@ export class VerdocsBuilderFields {
   @State() patternField = '';
   @State() optionsDraft: {name: string; options: IDropdownOption[]} | null = null;
   @State() fitDraft: {name: string; min: number; max: number} | null = null;
-  @State() dateBetween = '';
+  @State() dateCustom = '';
   @State() acceptError = '';
   @State() catalog: IDataCatalog | null = null;
   @State() fillMenuOpen = false;
@@ -770,7 +807,7 @@ export class VerdocsBuilderFields {
       this.groupError = '';
       this.formatError = '';
       this.patternField = '';
-      this.dateBetween = '';
+      this.dateCustom = '';
       this.acceptError = '';
       this.optionsDraft = null;
     }
@@ -2754,6 +2791,7 @@ export class VerdocsBuilderFields {
             ? 'Date only'
             : `${signer.charAt(0).toUpperCase()}${signer.slice(1)} only`;
     const includeTime = settings<ITimestampFieldConfig>().include_time !== false;
+    const signedFormat = settings<ITimestampFieldConfig>().format;
     const checkbox = settings<ICheckboxFieldConfig>();
 
     const geometry = this.currentGeometry(field);
@@ -2794,23 +2832,101 @@ export class VerdocsBuilderFields {
     };
 
     const date = settings<IDateFieldConfig>();
-    const allowed = this.dateBetween === field.name || date.min || date.max ? 'between' : date.allowed || 'any';
+    const allowed = this.dateCustom === field.name || date.min || date.max ? 'custom' : date.allowed || 'any';
+    const earliest = date.min ?? (date.allowed === 'future' ? 'today' : undefined);
+    const latest = date.max ?? (date.allowed === 'past' ? 'today' : undefined);
+    const startDate = isoDefault(field.default);
+    const range =
+      earliest && latest
+        ? `${describeLimit(earliest)} to ${describeLimit(latest)}`
+        : earliest
+          ? `From ${describeLimit(earliest)}`
+          : latest
+            ? `Until ${describeLimit(latest)}`
+            : 'Any date';
     const dateSummary = [
-      allowed === 'past'
-        ? 'Past dates'
-        : allowed === 'future'
-          ? 'Future dates'
-          : date.min && date.max
-            ? `${usDate(date.min)} to ${usDate(date.max)}`
-            : date.min
-              ? `From ${usDate(date.min)}`
-              : date.max
-                ? `Until ${usDate(date.max)}`
-                : 'Any date',
-      date.starts_today && 'Starts today',
+      allowed === 'past' ? 'Past dates' : allowed === 'future' ? 'Future dates' : `${range.charAt(0).toUpperCase()}${range.slice(1)}`,
+      startDate ? `Starts ${usDate(startDate)}` : date.starts_today && 'Starts today',
+      date.format && formatDate(SAMPLE_DAY, date.format),
     ]
       .filter(Boolean)
       .join(' · ');
+
+    // Older SDKs only know "today" as allowed past or future, so a limit of today is saved that way
+    const saveLimits = (min: string | undefined, max: string | undefined) => {
+      const kept = min === 'today' ? 'future' : max === 'today' ? 'past' : undefined;
+      saveSettings<IDateFieldConfig>({allowed: kept, min: min === 'today' ? undefined : min, max: max === 'today' && kept === 'past' ? undefined : max});
+    };
+
+    const limitRow = (label: string, which: 'min' | 'max', limit: string | undefined, other: string | undefined) => {
+      const kind = limitKind(limit);
+      const [, sign = which === 'min' ? '-' : '+', amount = '30', unit = 'd'] = limit?.match(RELATIVE_LIMIT) || [];
+      const save = (next: string | undefined) => (which === 'min' ? saveLimits(next, other) : saveLimits(other, next));
+      const pickKind = (choice: string) =>
+        save(choice === 'today' ? 'today' : choice === 'date' ? formatDate(new Date(), 'yyyy-MM-dd') : choice === 'relative' ? `today${sign}30d` : undefined);
+
+      return (
+        <div class="insp-label">
+          {label}
+          <div class={{'insp-two': kind === 'date'}}>
+            <select name={`${which}_kind`} class="insp-input" onChange={(e: any) => pickKind(e.target.value)}>
+              {LIMIT_KINDS.map(([value, text]) => (
+                <option value={value} selected={value === kind}>
+                  {text}
+                </option>
+              ))}
+            </select>
+            {kind === 'date' && <input name={which} type="date" class="insp-input" value={limit} onChange={(e: any) => e.target.value && save(e.target.value)} />}
+          </div>
+          {kind === 'relative' && (
+            <div class="insp-three">
+              <input
+                name={`${which}_amount`}
+                type="number"
+                min="1"
+                max="9999"
+                class="insp-input"
+                value={amount}
+                onChange={(e: any) => {
+                  const count = parseInt(e.target.value, 10);
+                  if (count > 0 && count < 10000) {
+                    save(`today${sign}${count}${unit}`);
+                  }
+                }}
+              />
+              <select name={`${which}_unit`} class="insp-input" onChange={(e: any) => save(`today${sign}${amount}${e.target.value}`)}>
+                {LIMIT_UNITS.map(([value, text]) => (
+                  <option value={value} selected={value === unit}>
+                    {text}
+                  </option>
+                ))}
+              </select>
+              <select name={`${which}_direction`} class="insp-input" onChange={(e: any) => save(`today${e.target.value}${amount}${unit}`)}>
+                <option value="-" selected={sign === '-'}>
+                  before today
+                </option>
+                <option value="+" selected={sign === '+'}>
+                  after today
+                </option>
+              </select>
+            </div>
+          )}
+        </div>
+      );
+    };
+
+    const formatPicker = (current: string | undefined, standard: TFieldDateFormat, save: (format: TFieldDateFormat | undefined) => void) => (
+      <label class="insp-label">
+        Format
+        <select name="format" class="insp-input" onChange={(e: any) => save(e.target.value === standard ? undefined : e.target.value)}>
+          {DATE_FORMATS.map(value => (
+            <option value={value} selected={(current || standard) === value}>
+              {formatDate(SAMPLE_DAY, value)}
+            </option>
+          ))}
+        </select>
+      </label>
+    );
 
     const attachment = settings<IAttachmentFieldConfig>();
     const attachmentSummary = [
@@ -3373,21 +3489,30 @@ export class VerdocsBuilderFields {
             ))}
 
           {field.type === 'timestamp' &&
-            this.renderSection('timestamp', 'Timestamp', includeTime ? 'Date and time' : 'Date only', !includeTime, () =>
-              segmented(
-                'Shows',
-                'include_time',
-                includeTime ? 'time' : 'date',
-                [
-                  ['time', 'Date and time'],
-                  ['date', 'Date only'],
-                ],
-                choice => saveSettings<ITimestampFieldConfig>({include_time: choice === 'date' ? false : undefined}),
+            this.renderSection(
+              'timestamp',
+              'Date signed',
+              [includeTime ? 'Date and time' : 'Date only', signedFormat && formatDate(SAMPLE_DAY, signedFormat)].filter(Boolean).join(' · '),
+              !includeTime || !!signedFormat,
+              () => (
+                <Fragment>
+                  {segmented(
+                    'Shows',
+                    'include_time',
+                    includeTime ? 'time' : 'date',
+                    [
+                      ['time', 'Date and time'],
+                      ['date', 'Date only'],
+                    ],
+                    choice => saveSettings<ITimestampFieldConfig>({include_time: choice === 'date' ? false : undefined}),
+                  )}
+                  {formatPicker(signedFormat, 'yyyy-MM-dd', format => saveSettings<ITimestampFieldConfig>({format}))}
+                </Fragment>
               ),
             )}
 
           {field.type === 'date' &&
-            this.renderSection('date', 'Date', dateSummary, allowed !== 'any' || !!date.starts_today, () => (
+            this.renderSection('date', 'Date', dateSummary, allowed !== 'any' || !!date.starts_today || !!startDate || !!date.format, () => (
               <Fragment>
                 {segmented(
                   'Allowed dates',
@@ -3397,51 +3522,49 @@ export class VerdocsBuilderFields {
                     ['any', 'Any'],
                     ['past', 'Past'],
                     ['future', 'Future'],
-                    ['between', 'Between'],
+                    ['custom', 'Custom'],
                   ],
                   choice => {
-                    this.dateBetween = choice === 'between' ? field.name : '';
-                    if (choice !== 'between') {
+                    this.dateCustom = choice === 'custom' ? field.name : '';
+                    if (choice !== 'custom') {
                       saveSettings<IDateFieldConfig>({allowed: choice === 'any' ? undefined : choice, min: undefined, max: undefined});
                     }
                   },
                 )}
-                {allowed === 'between' && (
-                  <div class="insp-two">
-                    <label class="insp-label">
-                      From
-                      <input
-                        name="min"
-                        type="date"
-                        class="insp-input"
-                        value={date.min || ''}
-                        max={date.max}
-                        onChange={(e: any) => saveSettings<IDateFieldConfig>({allowed: undefined, min: e.target.value || undefined})}
-                      />
-                    </label>
-                    <label class="insp-label">
-                      To
-                      <input
-                        name="max"
-                        type="date"
-                        class="insp-input"
-                        value={date.max || ''}
-                        min={date.min}
-                        onChange={(e: any) => saveSettings<IDateFieldConfig>({allowed: undefined, max: e.target.value || undefined})}
-                      />
-                    </label>
-                  </div>
+                {allowed === 'custom' && (
+                  <Fragment>
+                    {limitRow('Earliest', 'min', earliest, latest)}
+                    {limitRow('Latest', 'max', latest, earliest)}
+                  </Fragment>
                 )}
                 {segmented(
                   'Starts as',
                   'starts_today',
-                  date.starts_today ? 'today' : 'empty',
+                  startDate ? 'date' : date.starts_today ? 'today' : 'empty',
                   [
                     ['empty', 'Empty'],
                     ['today', 'Today'],
+                    ['date', 'A date'],
                   ],
-                  choice => saveSettings<IDateFieldConfig>({starts_today: choice === 'today' || undefined}),
+                  choice =>
+                    this.saveField(field.name, {
+                      default: choice === 'date' ? formatDate(new Date(), 'yyyy-MM-dd') : null,
+                      config: tidyConfig({...date, starts_today: choice === 'today' || undefined}),
+                    }),
                 )}
+                {startDate && (
+                  <label class="insp-label">
+                    Starting date
+                    <input
+                      name="default"
+                      type="date"
+                      class="insp-input"
+                      value={startDate}
+                      onChange={(e: any) => e.target.value && this.saveField(field.name, {default: e.target.value})}
+                    />
+                  </label>
+                )}
+                {formatPicker(date.format, 'MM/dd/yyyy', format => saveSettings<IDateFieldConfig>({format}))}
               </Fragment>
             ))}
 
