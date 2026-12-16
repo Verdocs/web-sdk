@@ -1,4 +1,4 @@
-import {Component, Element, Event, EventEmitter, Host, Prop, State, h} from '@stencil/core';
+import {Component, Element, Event, EventEmitter, Host, Prop, State, Watch, h} from '@stencil/core';
 import {
   acceptClickwrap,
   declineClickwrap,
@@ -114,20 +114,45 @@ export class VerdocsClickwrap {
   private scrollDepth = 0;
   private reportedScrollEnd = false;
   private reportedShown = false;
+  private pendingEvents = new Set<Promise<unknown>>();
 
   async componentWillLoad() {
     this.api = this.endpoint || VerdocsEndpoint.getDefault();
+    await this.loadSession();
+  }
 
-    if (!this.token) {
+  // Pages often render before their server call returns the token
+  @Watch('token')
+  async handleTokenChange() {
+    this.session = null;
+    this.checked = {};
+    this.scrolled = {};
+    this.openVersionId = null;
+    this.finished = false;
+    this.errorMessage = '';
+    this.scrollDepth = 0;
+    this.reportedScrollEnd = false;
+    this.reportedShown = false;
+    await this.loadSession();
+  }
+
+  private async loadSession() {
+    const {token} = this;
+    if (!token) {
       this.current?.emit();
       return;
     }
 
     try {
-      this.session = await getClickwrapSession(this.api, this.token);
-      this.applyBrand();
+      const session = await getClickwrapSession(this.api, token);
+      // A newer token wins
+      if (token === this.token) {
+        this.session = session;
+        this.applyBrand();
+      }
     } catch (e) {
-      console.log('[CLICKWRAP] Unable to load session', e);
+      // The error's request headers include the token, so we log only its message
+      console.log('[CLICKWRAP] Unable to load session', e.message);
       this.sdkError?.emit(new SDKError(e.message, e.response?.status, e.response?.data));
     }
   }
@@ -170,15 +195,16 @@ export class VerdocsClickwrap {
     apply('--verdocs-primary-color-hover', brand.secondary_color);
   }
 
-  // Events are fire-and-forget: a lost event shouldn't stop someone from accepting
+  // A lost event shouldn't block an accept, but finish waits for these since the api checks that each box was reported
   private report(event: ISendClickwrapEventRequest) {
-    sendClickwrapEvent(this.api, this.token, {...event, client_at: new Date().toISOString()}).catch(e =>
-      console.warn('[CLICKWRAP] Unable to record event', event.event, e),
-    );
+    const request = sendClickwrapEvent(this.api, this.token, {...event, client_at: new Date().toISOString()})
+      .catch(e => console.warn('[CLICKWRAP] Unable to record event', event.event, e.message))
+      .finally(() => this.pendingEvents.delete(request));
+    this.pendingEvents.add(request);
   }
 
   private labelFor(agreement: IClickwrapSessionAgreement) {
-    return this.checkboxLabel.replace('{name}', agreement.name);
+    return this.checkboxLabel.replace('{name}', () => agreement.name);
   }
 
   private versionsIn(box: HTMLElement) {
@@ -225,6 +251,11 @@ export class VerdocsClickwrap {
   }
 
   private async finish(outcome: 'accept' | 'decline') {
+    // Tolerate double clicks
+    if (this.submitting) {
+      return;
+    }
+
     const {session} = this;
     const linkedTerms = session.mode === 'inline' ? session.agreements.map(a => ({name: a.name, content: a.content})) : [];
     const params = {
@@ -243,6 +274,7 @@ export class VerdocsClickwrap {
     this.submitting = true;
     this.errorMessage = '';
     try {
+      await Promise.all(this.pendingEvents);
       if (outcome === 'accept') {
         const result = await acceptClickwrap(this.api, this.token, params);
         this.finished = true;
@@ -253,7 +285,7 @@ export class VerdocsClickwrap {
         this.declined?.emit(result);
       }
     } catch (e) {
-      console.log('[CLICKWRAP] Unable to record outcome', outcome, e);
+      console.log('[CLICKWRAP] Unable to record outcome', outcome, e.message);
       this.errorMessage = this.extractErrorText(e);
       this.sdkError?.emit(new SDKError(e.message, e.response?.status, e.response?.data));
     } finally {
@@ -298,7 +330,8 @@ export class VerdocsClickwrap {
             e.preventDefault();
             e.stopPropagation();
             this.openVersionId = agreement.version_id;
-          }}>
+          }}
+        >
           {label.slice(start)}
         </a>
       </span>
@@ -309,7 +342,7 @@ export class VerdocsClickwrap {
     return (
       <div class="cw-checks" data-cw-notice>
         {this.session.agreements.map(agreement => (
-          <label class={{'cw-check': true, locked: this.isLocked(agreement)}} key={agreement.version_id}>
+          <label class={{'cw-check': true, 'locked': this.isLocked(agreement)}} key={agreement.version_id}>
             <input
               type="checkbox"
               checked={!!this.checked[agreement.version_id]}
@@ -329,12 +362,7 @@ export class VerdocsClickwrap {
         <button type="button" class="cw-decline" disabled={this.submitting} onClick={() => this.finish('decline')}>
           {this.declineLabel}
         </button>
-        <button
-          type="button"
-          class="cw-accept"
-          data-cw-accept
-          disabled={!this.allChecked || this.submitting}
-          onClick={() => this.finish('accept')}>
+        <button type="button" class="cw-accept" data-cw-accept disabled={!this.allChecked || this.submitting} onClick={() => this.finish('accept')}>
           {this.acceptLabel}
         </button>
       </div>
@@ -344,11 +372,7 @@ export class VerdocsClickwrap {
   private renderScrollHint(inline = false) {
     const unread = this.session.require_scroll && this.session.agreements.some(a => !this.scrolled[a.version_id]);
     return unread ? (
-      <p class="cw-scroll-hint">
-        {inline
-          ? 'Open each agreement and scroll to the end before checking its box.'
-          : 'Scroll to the end of the terms to enable the checkboxes.'}
-      </p>
+      <p class="cw-scroll-hint">{inline ? 'Open each agreement and scroll to the end before checking its box.' : 'Scroll to the end of the terms to enable the checkboxes.'}</p>
     ) : null;
   }
 
@@ -359,13 +383,7 @@ export class VerdocsClickwrap {
         <div class="cw-dialog" role="dialog" aria-modal="true" aria-label={this.heading}>
           <div class="cw-body">
             <h1 class="cw-heading">{this.heading}</h1>
-            <div
-              class="cw-terms"
-              data-versions={versions}
-              role="region"
-              aria-label="Agreement text"
-              tabindex="0"
-              onScroll={e => this.checkScroll(e.target as HTMLElement)}>
+            <div class="cw-terms" data-versions={versions} role="region" aria-label="Agreement text" tabindex="0" onScroll={e => this.checkScroll(e.target as HTMLElement)}>
               {this.session.agreements.map(agreement => (
                 <section class="cw-agreement" key={agreement.version_id}>
                   <h2 class="cw-agreement-name">{agreement.name}</h2>
@@ -401,7 +419,8 @@ export class VerdocsClickwrap {
                 role="region"
                 aria-label="Agreement text"
                 tabindex="0"
-                onScroll={e => this.checkScroll(e.target as HTMLElement)}>
+                onScroll={e => this.checkScroll(e.target as HTMLElement)}
+              >
                 <div class="cw-agreement-content" innerHTML={open.content} />
               </div>
             </div>

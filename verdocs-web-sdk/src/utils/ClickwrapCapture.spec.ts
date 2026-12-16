@@ -33,6 +33,22 @@ describe('ClickwrapCapture', () => {
     expect(collectRules(['verdocs-clickwrap'])).toContain('verdocs-clickwrap { color: red; }');
   });
 
+  it('keeps only class and style on the captured host', () => {
+    useStyleSheets([]);
+    const host = document.createElement('verdocs-clickwrap');
+    host.setAttribute('token', 'vd_cw_secret');
+    host.setAttribute('class', 'modal hydrated');
+    host.setAttribute('style', '--verdocs-primary-color: red;');
+    host.innerHTML = '<label><input type="checkbox"></label>';
+
+    const html = capturePresentation(host);
+
+    expect(html).not.toContain('vd_cw_secret');
+    expect(html).toContain('class="modal hydrated"');
+    expect(html).toContain('style="--verdocs-primary-color: red;"');
+    expect(host.getAttribute('token')).toBe('vd_cw_secret');
+  });
+
   it('copies live checkbox state and adds hidden linked terms when given', () => {
     useStyleSheets([{cssRules: [rule('verdocs-clickwrap .cw-check')]}]);
     const host = document.createElement('verdocs-clickwrap');

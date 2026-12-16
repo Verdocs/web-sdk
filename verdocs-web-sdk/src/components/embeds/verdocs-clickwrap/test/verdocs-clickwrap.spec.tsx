@@ -114,10 +114,7 @@ describe('verdocs-clickwrap', () => {
     expect(acceptDisabled(page)).toBe(false);
 
     expect(sentEvents()).toEqual(
-      expect.arrayContaining([
-        expect.objectContaining({event: 'checked', version_id: 'v-tos'}),
-        expect.objectContaining({event: 'checked', version_id: 'v-privacy'}),
-      ]),
+      expect.arrayContaining([expect.objectContaining({event: 'checked', version_id: 'v-tos'}), expect.objectContaining({event: 'checked', version_id: 'v-privacy'})]),
     );
   });
 
@@ -201,6 +198,82 @@ describe('verdocs-clickwrap', () => {
     expect(handlers.sdkError).toHaveBeenCalledTimes(1);
     expect(handlers.shown).not.toHaveBeenCalled();
     expect(page.root.querySelector('.cw-check')).toBeNull();
+  });
+
+  it('loads the session when the token arrives after the first render', async () => {
+    const {page, handlers} = await render({token: ''});
+    expect(mocked.getSession).not.toHaveBeenCalled();
+
+    page.root.token = TOKEN;
+    await page.waitForChanges();
+    await page.waitForChanges();
+
+    expect(mocked.getSession).toHaveBeenCalledWith(expect.anything(), TOKEN);
+    expect(handlers.shown).toHaveBeenCalledTimes(1);
+    expect(boxes(page)).toHaveLength(2);
+  });
+
+  it('waits for checkbox events still in flight before accepting', async () => {
+    mocked.accept.mockResolvedValue(RESULT);
+    const {page} = await render();
+    await check(page, 0);
+
+    let release: () => void;
+    mocked.sendEvent.mockReturnValueOnce(new Promise<void>(resolve => (release = resolve)));
+    await check(page, 1);
+
+    acceptButton(page).click();
+    await page.waitForChanges();
+    expect(mocked.accept).not.toHaveBeenCalled();
+
+    release();
+    await page.waitForChanges();
+    expect(mocked.accept).toHaveBeenCalledTimes(1);
+  });
+
+  it('records one acceptance for a double click', async () => {
+    mocked.accept.mockResolvedValue(RESULT);
+    const {page} = await render();
+    await check(page, 0);
+    await check(page, 1);
+
+    acceptButton(page).click();
+    acceptButton(page).click();
+    await page.waitForChanges();
+
+    expect(mocked.accept).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps replacement patterns in an agreement name as typed', async () => {
+    mocked.accept.mockResolvedValue(RESULT);
+    mocked.getSession.mockResolvedValue(session({agreements: [agreement('tos', 'Terms $& Conditions')]}));
+    const {page} = await render({checkboxLabel: 'I agree to the {name}'});
+    await check(page, 0);
+
+    acceptButton(page).click();
+    await page.waitForChanges();
+
+    expect(mocked.accept.mock.calls[0][2].labels.agreements[0].label).toBe('I agree to the Terms $& Conditions');
+  });
+
+  it('keeps the token out of the console and the presentation', async () => {
+    const log = jest.spyOn(console, 'log').mockImplementation(() => {});
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    const withToken = (message: string) => Object.assign(new Error(message), {config: {headers: {Authorization: `Bearer ${TOKEN}`}}, response: {status: 500, data: {}}});
+    mocked.sendEvent.mockRejectedValue(withToken('Event failed'));
+    mocked.accept.mockRejectedValue(withToken('Accept failed'));
+    const {page} = await render();
+    await check(page, 0);
+    await check(page, 1);
+
+    acceptButton(page).click();
+    await page.waitForChanges();
+
+    expect(mocked.accept.mock.calls[0][2].presentation).not.toContain(TOKEN);
+    const printed = JSON.stringify([...log.mock.calls, ...warn.mock.calls]);
+    expect(printed).not.toContain(TOKEN);
+    log.mockRestore();
+    warn.mockRestore();
   });
 
   describe('inline mode', () => {

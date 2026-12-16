@@ -78,6 +78,11 @@ export const collectRules = (tags: string[]) => {
 export const capturePresentation = (host: HTMLElement, linkedTerms: ILinkedTerms[] = []) => {
   const clone = host.cloneNode(true) as HTMLElement;
 
+  // The host's attributes can include the session token, so we keep only the ones that style it
+  Array.from(clone.attributes)
+    .filter(({name}) => name !== 'class' && name !== 'style')
+    .forEach(({name}) => clone.removeAttribute(name));
+
   // Status messages (like a failed save's error) aren't part of what the person agreed to
   clone.querySelectorAll('[data-cw-transient]').forEach(element => element.remove());
 
