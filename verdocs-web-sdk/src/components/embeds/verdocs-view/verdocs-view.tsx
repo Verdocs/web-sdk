@@ -55,6 +55,11 @@ export class VerdocsView {
   @Prop() headerTargetId: string | null = null;
 
   /**
+   * The envelope's brand, if any.
+   */
+  @Prop() brand: Record<string, any> | null = null;
+
+  /**
    * Event fired if an error occurs. The event details will contain information about the error. Most errors will
    * terminate the process, and the calling application should correct the condition and re-render the component.
    */
@@ -485,7 +490,15 @@ export class VerdocsView {
         )}
 
         {!!showFooter && (
-          <verdocs-sign-footer endpoint={this.endpoint} envelopeId={this.envelopeId} isDone={true} onAskQuestion={() => {}} onDecline={() => {}} onFinishLater={() => {}} />
+          <verdocs-sign-footer
+            endpoint={this.endpoint}
+            envelopeId={this.envelopeId}
+            brand={this.brand}
+            isDone={true}
+            onAskQuestion={() => {}}
+            onDecline={() => {}}
+            onFinishLater={() => {}}
+          />
         )}
       </Host>
     );

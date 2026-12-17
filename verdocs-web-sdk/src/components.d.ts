@@ -2729,6 +2729,11 @@ export namespace Components {
      */
     interface VerdocsView {
         /**
+          * The envelope's brand, if any.
+          * @default null
+         */
+        "brand": Record<string, any> | null;
+        /**
           * The endpoint to use to communicate with Verdocs. If not set, the default endpoint will be used.
           * @default null
          */
@@ -8379,6 +8384,11 @@ declare namespace LocalJSX {
      * ```
      */
     interface VerdocsView {
+        /**
+          * The envelope's brand, if any.
+          * @default null
+         */
+        "brand"?: Record<string, any> | null;
         /**
           * The endpoint to use to communicate with Verdocs. If not set, the default endpoint will be used.
           * @default null

@@ -1186,6 +1186,7 @@ export const VerdocsView: StencilVueComponent<JSX.VerdocsView> = /*@__PURE__*/ d
   'endpoint',
   'envelopeId',
   'headerTargetId',
+  'brand',
   'sdkError',
   'envelopeUpdated',
   'another',

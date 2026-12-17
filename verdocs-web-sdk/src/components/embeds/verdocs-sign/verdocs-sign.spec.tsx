@@ -287,6 +287,21 @@ describe('verdocs-sign', () => {
       expect(instance.showDone).toBe(expected.showDone);
       expect(page.root.querySelector('verdocs-view')).toBeTruthy();
     });
+
+    it('keeps the envelope brand in the done view', async () => {
+      const page = await createPage();
+      const instance = page.rootInstance as VerdocsSign;
+      const expected = {key: 'acme', powered_by_label: 'Acme'};
+
+      instance.processAuthResponse({
+        ...mockSessionResponse,
+        brand: expected,
+        recipient: {...mockRecipient, status: 'submitted'} as ISignerTokenResponse['recipient'],
+      } as unknown as ISignerTokenResponse);
+      await page.waitForChanges();
+
+      expect((page.root.querySelector('verdocs-view') as any).brand).toEqual(expected);
+    });
   });
 
   describe('handleSubmitSuccess', () => {

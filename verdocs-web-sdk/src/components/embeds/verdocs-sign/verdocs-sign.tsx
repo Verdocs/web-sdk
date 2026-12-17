@@ -1445,7 +1445,7 @@ export class VerdocsSign {
     if (this.isDone) {
       return (
         <Host class={{agreed: this.agreed}}>
-          <verdocs-view endpoint={this.endpoint} envelopeId={this.envelopeId} onSdkError={e => this.sdkError?.emit(e.detail)} />
+          <verdocs-view endpoint={this.endpoint} envelopeId={this.envelopeId} brand={this.brand} onSdkError={e => this.sdkError?.emit(e.detail)} />
 
           {this.showDone && (
             <verdocs-ok-dialog

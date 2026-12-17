@@ -3385,14 +3385,14 @@ responsible for the actual removal.
 
 @ProxyCmp({
   defineCustomElementFn: defineVerdocsView,
-  inputs: ['endpoint', 'envelopeId', 'headerTargetId']
+  inputs: ['brand', 'endpoint', 'envelopeId', 'headerTargetId']
 })
 @Component({
   selector: 'verdocs-view',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: '<ng-content></ng-content>',
   // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
-  inputs: ['endpoint', 'envelopeId', 'headerTargetId'],
+  inputs: ['brand', 'endpoint', 'envelopeId', 'headerTargetId'],
   outputs: ['sdkError', 'envelopeUpdated', 'another', 'view', 'next'],
 })
 export class VerdocsView {
