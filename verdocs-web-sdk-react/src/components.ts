@@ -47,6 +47,7 @@ import { VerdocsFieldTimestamp as VerdocsFieldTimestampElement, defineCustomElem
 import { VerdocsFileChooser as VerdocsFileChooserElement, defineCustomElement as defineVerdocsFileChooser } from '@verdocs/web-sdk/dist/components/verdocs-file-chooser.js';
 import { VerdocsFlag as VerdocsFlagElement, defineCustomElement as defineVerdocsFlag } from '@verdocs/web-sdk/dist/components/verdocs-flag.js';
 import { VerdocsHelpIcon as VerdocsHelpIconElement, defineCustomElement as defineVerdocsHelpIcon } from '@verdocs/web-sdk/dist/components/verdocs-help-icon.js';
+import { VerdocsIdScanDialog as VerdocsIdScanDialogElement, defineCustomElement as defineVerdocsIdScanDialog } from '@verdocs/web-sdk/dist/components/verdocs-id-scan-dialog.js';
 import { VerdocsInitialDialog as VerdocsInitialDialogElement, defineCustomElement as defineVerdocsInitialDialog } from '@verdocs/web-sdk/dist/components/verdocs-initial-dialog.js';
 import { VerdocsKbaDialog as VerdocsKbaDialogElement, defineCustomElement as defineVerdocsKbaDialog } from '@verdocs/web-sdk/dist/components/verdocs-kba-dialog.js';
 import { VerdocsLoader as VerdocsLoaderElement, defineCustomElement as defineVerdocsLoader } from '@verdocs/web-sdk/dist/components/verdocs-loader.js';
@@ -96,7 +97,7 @@ import { VerdocsToggleButton as VerdocsToggleButtonElement, defineCustomElement 
 import { VerdocsToolbarIcon as VerdocsToolbarIconElement, defineCustomElement as defineVerdocsToolbarIcon } from '@verdocs/web-sdk/dist/components/verdocs-toolbar-icon.js';
 import { VerdocsUploadDialog as VerdocsUploadDialogElement, defineCustomElement as defineVerdocsUploadDialog } from '@verdocs/web-sdk/dist/components/verdocs-upload-dialog.js';
 import { VerdocsView as VerdocsViewElement, defineCustomElement as defineVerdocsView } from '@verdocs/web-sdk/dist/components/verdocs-view.js';
-import type { VerdocsAdoptSignatureDialogCustomEvent, IAuthStatus, SDKError, VerdocsAuthCustomEvent, TVerdocsBuildStep, ICreateEnvelopeRecipientFromTemplate, VerdocsEndpoint, ITemplate, IRole, VerdocsBuildCustomEvent, VerdocsBuilderCustomEvent, VerdocsBuilderFieldsCustomEvent, IClickwrapPublicSession, IClickwrapOutcomeResult, VerdocsClickwrapCustomEvent, IContactSearchEvent, IContactSelectEvent, VerdocsContactPickerCustomEvent, VerdocsDelegateDialogCustomEvent, VerdocsDialogCustomEvent, VerdocsDisclosureDialogCustomEvent, DownloadAction, VerdocsDownloadDialogCustomEvent, IMenuOption, VerdocsDropdownCustomEvent, IDocumentPageInfo, VerdocsEnvelopeDocumentPageCustomEvent, IEnvelope, VerdocsEnvelopeRecipientLinkCustomEvent, VerdocsEnvelopeRecipientSummaryCustomEvent, VerdocsEnvelopeSidebarCustomEvent, IRecipient, VerdocsEnvelopeUpdateRecipientCustomEvent, TEnvelopeStatus, VerdocsEnvelopesListCustomEvent, ITemplateField, ISelectedFile, VerdocsFieldAttachmentCustomEvent, VerdocsFieldCheckboxCustomEvent, VerdocsFieldDateCustomEvent, VerdocsFieldDropdownCustomEvent, VerdocsFieldInitialCustomEvent, VerdocsFieldPaymentCustomEvent, VerdocsFieldRadioCustomEvent, VerdocsFieldSignatureCustomEvent, VerdocsFieldTextareaCustomEvent, VerdocsFieldTextboxCustomEvent, VerdocsFieldTimestampCustomEvent, VerdocsFileChooserCustomEvent, VerdocsFlagCustomEvent, VerdocsInitialDialogCustomEvent, VerdocsKbaDialogCustomEvent, VerdocsMenuPanelCustomEvent, VerdocsMultiselectCustomEvent, VerdocsOkDialogCustomEvent, ISignerTokenResponse, VerdocsOtpDialogCustomEvent, VerdocsPaginationCustomEvent, VerdocsPasscodeDialogCustomEvent, VerdocsPortalCustomEvent, VerdocsPreviewCustomEvent, VerdocsQuestionDialogCustomEvent, IFilterOption, VerdocsQuickFilterCustomEvent, VerdocsQuickFunctionsCustomEvent, ISearchEvent, TContentType, VerdocsSearchBoxCustomEvent, ISendEventDetail, ISentEventDetail, VerdocsSendCustomEvent, IFieldNotVisible, VerdocsSignCustomEvent, VerdocsSignFooterCustomEvent, VerdocsSignatureDialogCustomEvent, VerdocsSigningProgressCustomEvent, VerdocsSwitchCustomEvent, IColumn, VerdocsTableCustomEvent, ITab, VerdocsTabsCustomEvent, VerdocsTemplateAttachmentsCustomEvent, VerdocsTemplateBuildTabsCustomEvent, VerdocsTemplateCreateCustomEvent, VerdocsTemplateDocumentPageCustomEvent, VerdocsTemplateFieldPropertiesCustomEvent, VerdocsTemplateFieldsCustomEvent, VerdocsTemplateRolePropertiesCustomEvent, VerdocsTemplateRolesCustomEvent, VerdocsTemplateSettingsCustomEvent, VerdocsTemplateStarCustomEvent, VerdocsTemplatesListCustomEvent, VerdocsToggleButtonCustomEvent, VerdocsUploadDialogCustomEvent, VerdocsViewCustomEvent } from '@verdocs/web-sdk';
+import type { VerdocsAdoptSignatureDialogCustomEvent, IAuthStatus, SDKError, VerdocsAuthCustomEvent, TVerdocsBuildStep, ICreateEnvelopeRecipientFromTemplate, VerdocsEndpoint, ITemplate, IRole, VerdocsBuildCustomEvent, VerdocsBuilderCustomEvent, VerdocsBuilderFieldsCustomEvent, IClickwrapPublicSession, IClickwrapOutcomeResult, VerdocsClickwrapCustomEvent, IContactSearchEvent, IContactSelectEvent, VerdocsContactPickerCustomEvent, VerdocsDelegateDialogCustomEvent, VerdocsDialogCustomEvent, VerdocsDisclosureDialogCustomEvent, DownloadAction, VerdocsDownloadDialogCustomEvent, IMenuOption, VerdocsDropdownCustomEvent, IDocumentPageInfo, VerdocsEnvelopeDocumentPageCustomEvent, IEnvelope, VerdocsEnvelopeRecipientLinkCustomEvent, VerdocsEnvelopeRecipientSummaryCustomEvent, VerdocsEnvelopeSidebarCustomEvent, IRecipient, VerdocsEnvelopeUpdateRecipientCustomEvent, TEnvelopeStatus, VerdocsEnvelopesListCustomEvent, ITemplateField, ISelectedFile, VerdocsFieldAttachmentCustomEvent, VerdocsFieldCheckboxCustomEvent, VerdocsFieldDateCustomEvent, VerdocsFieldDropdownCustomEvent, VerdocsFieldInitialCustomEvent, VerdocsFieldPaymentCustomEvent, VerdocsFieldRadioCustomEvent, VerdocsFieldSignatureCustomEvent, VerdocsFieldTextareaCustomEvent, VerdocsFieldTextboxCustomEvent, VerdocsFieldTimestampCustomEvent, VerdocsFileChooserCustomEvent, VerdocsFlagCustomEvent, ISignerTokenResponse, VerdocsIdScanDialogCustomEvent, VerdocsInitialDialogCustomEvent, VerdocsKbaDialogCustomEvent, VerdocsMenuPanelCustomEvent, VerdocsMultiselectCustomEvent, VerdocsOkDialogCustomEvent, VerdocsOtpDialogCustomEvent, VerdocsPaginationCustomEvent, VerdocsPasscodeDialogCustomEvent, VerdocsPortalCustomEvent, VerdocsPreviewCustomEvent, VerdocsQuestionDialogCustomEvent, IFilterOption, VerdocsQuickFilterCustomEvent, VerdocsQuickFunctionsCustomEvent, ISearchEvent, TContentType, VerdocsSearchBoxCustomEvent, ISendEventDetail, ISentEventDetail, VerdocsSendCustomEvent, IFieldNotVisible, VerdocsSignCustomEvent, VerdocsSignFooterCustomEvent, VerdocsSignatureDialogCustomEvent, VerdocsSigningProgressCustomEvent, VerdocsSwitchCustomEvent, IColumn, VerdocsTableCustomEvent, ITab, VerdocsTabsCustomEvent, VerdocsTemplateAttachmentsCustomEvent, VerdocsTemplateBuildTabsCustomEvent, VerdocsTemplateCreateCustomEvent, VerdocsTemplateDocumentPageCustomEvent, VerdocsTemplateFieldPropertiesCustomEvent, VerdocsTemplateFieldsCustomEvent, VerdocsTemplateRolePropertiesCustomEvent, VerdocsTemplateRolesCustomEvent, VerdocsTemplateSettingsCustomEvent, VerdocsTemplateStarCustomEvent, VerdocsTemplatesListCustomEvent, VerdocsToggleButtonCustomEvent, VerdocsUploadDialogCustomEvent, VerdocsViewCustomEvent } from '@verdocs/web-sdk';
 import type { StencilReactComponent, EventName } from '@stencil/react-output-target/runtime';
 
 export type VerdocsAdoptSignatureDialogEvents = {
@@ -750,6 +751,25 @@ export const VerdocsHelpIcon: StencilReactComponent<VerdocsHelpIconElement, Verd
     react: React,
     events: {} as VerdocsHelpIconEvents,
     defineCustomElement: defineVerdocsHelpIcon,
+});
+
+export type VerdocsIdScanDialogEvents = {
+  onNext: EventName<VerdocsIdScanDialogCustomEvent<{response: ISignerTokenResponse}>>,
+  onExit: EventName<VerdocsIdScanDialogCustomEvent<any>>,
+  onVerificationFailed: EventName<VerdocsIdScanDialogCustomEvent<{message: string}>>
+};
+
+export const VerdocsIdScanDialog: StencilReactComponent<VerdocsIdScanDialogElement, VerdocsIdScanDialogEvents, Components.VerdocsIdScanDialog> = /*@__PURE__*/ createComponent<VerdocsIdScanDialogElement, VerdocsIdScanDialogEvents, Components.VerdocsIdScanDialog>({
+    tagName: 'verdocs-id-scan-dialog',
+    elementClass: VerdocsIdScanDialogElement,
+    // @ts-ignore - ignore potential React type mismatches between the Stencil Output Target and your project.
+    react: React,
+    events: {
+      onNext: 'next',
+      onExit: 'exit',
+      onVerificationFailed: 'verificationFailed'
+    } as VerdocsIdScanDialogEvents,
+    defineCustomElement: defineVerdocsIdScanDialog,
 });
 
 export type VerdocsInitialDialogEvents = {
