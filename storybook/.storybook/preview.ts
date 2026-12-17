@@ -1,6 +1,6 @@
 import {Preview} from '@storybook/react-vite';
-import {setCustomElementsManifest} from '@storybook/web-components-vite';
 import {VerdocsEndpoint} from '@verdocs/js-sdk';
+import {setCustomElementsManifest} from '@storybook/web-components-vite';
 import customElements from '../../verdocs-web-sdk/dist/custom-elements.json';
 import {defineCustomElements} from '../../verdocs-web-sdk/dist/esm/loader';
 import {API_URL} from '../stories/utils';

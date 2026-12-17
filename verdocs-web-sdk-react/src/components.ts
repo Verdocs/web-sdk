@@ -7,102 +7,102 @@
 
 /* eslint-disable */
 
-import type { EventName, StencilReactComponent } from '@stencil/react-output-target/runtime';
-import { createComponent } from '@stencil/react-output-target/runtime';
 import React from 'react';
-
-import { type DownloadAction, type IAuthStatus, type IColumn, type IContactSearchEvent, type IContactSelectEvent, type ICreateEnvelopeRecipientFromTemplate, type IDocumentPageInfo, type IEnvelope, type IFieldNotVisible, type IFilterOption, type IMenuOption, type IRecipient, type IRole, type ISearchEvent, type ISelectedFile, type ISendEventDetail, type ISentEventDetail, type ISignerTokenResponse, type ITab, type ITemplate, type ITemplateField, type SDKError, type TContentType, type TEnvelopeStatus, type TVerdocsBuildStep, type VerdocsAdoptSignatureDialogCustomEvent, type VerdocsAuthCustomEvent, type VerdocsBuildCustomEvent, type VerdocsBuilderCustomEvent, type VerdocsBuilderFieldsCustomEvent, type VerdocsContactPickerCustomEvent, type VerdocsDelegateDialogCustomEvent, type VerdocsDialogCustomEvent, type VerdocsDisclosureDialogCustomEvent, type VerdocsDownloadDialogCustomEvent, type VerdocsDropdownCustomEvent, type VerdocsEndpoint, type VerdocsEnvelopeDocumentPageCustomEvent, type VerdocsEnvelopeRecipientLinkCustomEvent, type VerdocsEnvelopeRecipientSummaryCustomEvent, type VerdocsEnvelopeSidebarCustomEvent, type VerdocsEnvelopeUpdateRecipientCustomEvent, type VerdocsEnvelopesListCustomEvent, type VerdocsFieldAttachmentCustomEvent, type VerdocsFieldCheckboxCustomEvent, type VerdocsFieldDateCustomEvent, type VerdocsFieldDropdownCustomEvent, type VerdocsFieldInitialCustomEvent, type VerdocsFieldPaymentCustomEvent, type VerdocsFieldRadioCustomEvent, type VerdocsFieldSignatureCustomEvent, type VerdocsFieldTextareaCustomEvent, type VerdocsFieldTextboxCustomEvent, type VerdocsFieldTimestampCustomEvent, type VerdocsFileChooserCustomEvent, type VerdocsFlagCustomEvent, type VerdocsIdScanDialogCustomEvent, type VerdocsInitialDialogCustomEvent, type VerdocsKbaDialogCustomEvent, type VerdocsMenuPanelCustomEvent, type VerdocsMultiselectCustomEvent, type VerdocsOkDialogCustomEvent, type VerdocsOtpDialogCustomEvent, type VerdocsPaginationCustomEvent, type VerdocsPasscodeDialogCustomEvent, type VerdocsPortalCustomEvent, type VerdocsPreviewCustomEvent, type VerdocsQuestionDialogCustomEvent, type VerdocsQuickFilterCustomEvent, type VerdocsQuickFunctionsCustomEvent, type VerdocsSearchBoxCustomEvent, type VerdocsSendCustomEvent, type VerdocsSignCustomEvent, type VerdocsSignFooterCustomEvent, type VerdocsSignatureDialogCustomEvent, type VerdocsSigningProgressCustomEvent, type VerdocsSwitchCustomEvent, type VerdocsTableCustomEvent, type VerdocsTabsCustomEvent, type VerdocsTemplateAttachmentsCustomEvent, type VerdocsTemplateBuildTabsCustomEvent, type VerdocsTemplateCreateCustomEvent, type VerdocsTemplateDocumentPageCustomEvent, type VerdocsTemplateFieldPropertiesCustomEvent, type VerdocsTemplateFieldsCustomEvent, type VerdocsTemplateRolePropertiesCustomEvent, type VerdocsTemplateRolesCustomEvent, type VerdocsTemplateSettingsCustomEvent, type VerdocsTemplateStarCustomEvent, type VerdocsTemplatesListCustomEvent, type VerdocsToggleButtonCustomEvent, type VerdocsUploadDialogCustomEvent, type VerdocsViewCustomEvent } from "@verdocs/web-sdk";
-import type { Components } from "@verdocs/web-sdk/dist/components";
-import { VerdocsAdoptSignatureDialog as VerdocsAdoptSignatureDialogElement, defineCustomElement as defineVerdocsAdoptSignatureDialog } from "@verdocs/web-sdk/dist/components/verdocs-adopt-signature-dialog.js";
-import { VerdocsAuth as VerdocsAuthElement, defineCustomElement as defineVerdocsAuth } from "@verdocs/web-sdk/dist/components/verdocs-auth.js";
-import { VerdocsBuild as VerdocsBuildElement, defineCustomElement as defineVerdocsBuild } from "@verdocs/web-sdk/dist/components/verdocs-build.js";
-import { VerdocsBuilderFields as VerdocsBuilderFieldsElement, defineCustomElement as defineVerdocsBuilderFields } from "@verdocs/web-sdk/dist/components/verdocs-builder-fields.js";
-import { VerdocsBuilder as VerdocsBuilderElement, defineCustomElement as defineVerdocsBuilder } from "@verdocs/web-sdk/dist/components/verdocs-builder.js";
-import { VerdocsButtonPanel as VerdocsButtonPanelElement, defineCustomElement as defineVerdocsButtonPanel } from "@verdocs/web-sdk/dist/components/verdocs-button-panel.js";
-import { VerdocsButton as VerdocsButtonElement, defineCustomElement as defineVerdocsButton } from "@verdocs/web-sdk/dist/components/verdocs-button.js";
-import { VerdocsCheckbox as VerdocsCheckboxElement, defineCustomElement as defineVerdocsCheckbox } from "@verdocs/web-sdk/dist/components/verdocs-checkbox.js";
-import { VerdocsComponentError as VerdocsComponentErrorElement, defineCustomElement as defineVerdocsComponentError } from "@verdocs/web-sdk/dist/components/verdocs-component-error.js";
-import { VerdocsContactPicker as VerdocsContactPickerElement, defineCustomElement as defineVerdocsContactPicker } from "@verdocs/web-sdk/dist/components/verdocs-contact-picker.js";
-import { VerdocsDateInput as VerdocsDateInputElement, defineCustomElement as defineVerdocsDateInput } from "@verdocs/web-sdk/dist/components/verdocs-date-input.js";
-import { VerdocsDelegateDialog as VerdocsDelegateDialogElement, defineCustomElement as defineVerdocsDelegateDialog } from "@verdocs/web-sdk/dist/components/verdocs-delegate-dialog.js";
-import { VerdocsDialog as VerdocsDialogElement, defineCustomElement as defineVerdocsDialog } from "@verdocs/web-sdk/dist/components/verdocs-dialog.js";
-import { VerdocsDisclosureDialog as VerdocsDisclosureDialogElement, defineCustomElement as defineVerdocsDisclosureDialog } from "@verdocs/web-sdk/dist/components/verdocs-disclosure-dialog.js";
-import { VerdocsDownloadDialog as VerdocsDownloadDialogElement, defineCustomElement as defineVerdocsDownloadDialog } from "@verdocs/web-sdk/dist/components/verdocs-download-dialog.js";
-import { VerdocsDropdown as VerdocsDropdownElement, defineCustomElement as defineVerdocsDropdown } from "@verdocs/web-sdk/dist/components/verdocs-dropdown.js";
-import { VerdocsEnvelopeDocumentPage as VerdocsEnvelopeDocumentPageElement, defineCustomElement as defineVerdocsEnvelopeDocumentPage } from "@verdocs/web-sdk/dist/components/verdocs-envelope-document-page.js";
-import { VerdocsEnvelopeRecipientLink as VerdocsEnvelopeRecipientLinkElement, defineCustomElement as defineVerdocsEnvelopeRecipientLink } from "@verdocs/web-sdk/dist/components/verdocs-envelope-recipient-link.js";
-import { VerdocsEnvelopeRecipientSummary as VerdocsEnvelopeRecipientSummaryElement, defineCustomElement as defineVerdocsEnvelopeRecipientSummary } from "@verdocs/web-sdk/dist/components/verdocs-envelope-recipient-summary.js";
-import { VerdocsEnvelopeSidebar as VerdocsEnvelopeSidebarElement, defineCustomElement as defineVerdocsEnvelopeSidebar } from "@verdocs/web-sdk/dist/components/verdocs-envelope-sidebar.js";
-import { VerdocsEnvelopeUpdateRecipient as VerdocsEnvelopeUpdateRecipientElement, defineCustomElement as defineVerdocsEnvelopeUpdateRecipient } from "@verdocs/web-sdk/dist/components/verdocs-envelope-update-recipient.js";
-import { VerdocsEnvelopesList as VerdocsEnvelopesListElement, defineCustomElement as defineVerdocsEnvelopesList } from "@verdocs/web-sdk/dist/components/verdocs-envelopes-list.js";
-import { VerdocsFieldAttachment as VerdocsFieldAttachmentElement, defineCustomElement as defineVerdocsFieldAttachment } from "@verdocs/web-sdk/dist/components/verdocs-field-attachment.js";
-import { VerdocsFieldCheckbox as VerdocsFieldCheckboxElement, defineCustomElement as defineVerdocsFieldCheckbox } from "@verdocs/web-sdk/dist/components/verdocs-field-checkbox.js";
-import { VerdocsFieldDate as VerdocsFieldDateElement, defineCustomElement as defineVerdocsFieldDate } from "@verdocs/web-sdk/dist/components/verdocs-field-date.js";
-import { VerdocsFieldDropdown as VerdocsFieldDropdownElement, defineCustomElement as defineVerdocsFieldDropdown } from "@verdocs/web-sdk/dist/components/verdocs-field-dropdown.js";
-import { VerdocsFieldInitial as VerdocsFieldInitialElement, defineCustomElement as defineVerdocsFieldInitial } from "@verdocs/web-sdk/dist/components/verdocs-field-initial.js";
-import { VerdocsFieldPayment as VerdocsFieldPaymentElement, defineCustomElement as defineVerdocsFieldPayment } from "@verdocs/web-sdk/dist/components/verdocs-field-payment.js";
-import { VerdocsFieldRadio as VerdocsFieldRadioElement, defineCustomElement as defineVerdocsFieldRadio } from "@verdocs/web-sdk/dist/components/verdocs-field-radio.js";
-import { VerdocsFieldSignature as VerdocsFieldSignatureElement, defineCustomElement as defineVerdocsFieldSignature } from "@verdocs/web-sdk/dist/components/verdocs-field-signature.js";
-import { VerdocsFieldTextarea as VerdocsFieldTextareaElement, defineCustomElement as defineVerdocsFieldTextarea } from "@verdocs/web-sdk/dist/components/verdocs-field-textarea.js";
-import { VerdocsFieldTextbox as VerdocsFieldTextboxElement, defineCustomElement as defineVerdocsFieldTextbox } from "@verdocs/web-sdk/dist/components/verdocs-field-textbox.js";
-import { VerdocsFieldTimestamp as VerdocsFieldTimestampElement, defineCustomElement as defineVerdocsFieldTimestamp } from "@verdocs/web-sdk/dist/components/verdocs-field-timestamp.js";
-import { VerdocsFileChooser as VerdocsFileChooserElement, defineCustomElement as defineVerdocsFileChooser } from "@verdocs/web-sdk/dist/components/verdocs-file-chooser.js";
-import { VerdocsFlag as VerdocsFlagElement, defineCustomElement as defineVerdocsFlag } from "@verdocs/web-sdk/dist/components/verdocs-flag.js";
-import { VerdocsHelpIcon as VerdocsHelpIconElement, defineCustomElement as defineVerdocsHelpIcon } from "@verdocs/web-sdk/dist/components/verdocs-help-icon.js";
-import { VerdocsIdScanDialog as VerdocsIdScanDialogElement, defineCustomElement as defineVerdocsIdScanDialog } from "@verdocs/web-sdk/dist/components/verdocs-id-scan-dialog.js";
-import { VerdocsInitialDialog as VerdocsInitialDialogElement, defineCustomElement as defineVerdocsInitialDialog } from "@verdocs/web-sdk/dist/components/verdocs-initial-dialog.js";
-import { VerdocsKbaDialog as VerdocsKbaDialogElement, defineCustomElement as defineVerdocsKbaDialog } from "@verdocs/web-sdk/dist/components/verdocs-kba-dialog.js";
-import { VerdocsLoader as VerdocsLoaderElement, defineCustomElement as defineVerdocsLoader } from "@verdocs/web-sdk/dist/components/verdocs-loader.js";
-import { VerdocsMenuPanel as VerdocsMenuPanelElement, defineCustomElement as defineVerdocsMenuPanel } from "@verdocs/web-sdk/dist/components/verdocs-menu-panel.js";
-import { VerdocsMultiselect as VerdocsMultiselectElement, defineCustomElement as defineVerdocsMultiselect } from "@verdocs/web-sdk/dist/components/verdocs-multiselect.js";
-import { VerdocsOkDialog as VerdocsOkDialogElement, defineCustomElement as defineVerdocsOkDialog } from "@verdocs/web-sdk/dist/components/verdocs-ok-dialog.js";
-import { VerdocsOrganizationCard as VerdocsOrganizationCardElement, defineCustomElement as defineVerdocsOrganizationCard } from "@verdocs/web-sdk/dist/components/verdocs-organization-card.js";
-import { VerdocsOtpDialog as VerdocsOtpDialogElement, defineCustomElement as defineVerdocsOtpDialog } from "@verdocs/web-sdk/dist/components/verdocs-otp-dialog.js";
-import { VerdocsPagination as VerdocsPaginationElement, defineCustomElement as defineVerdocsPagination } from "@verdocs/web-sdk/dist/components/verdocs-pagination.js";
-import { VerdocsPasscodeDialog as VerdocsPasscodeDialogElement, defineCustomElement as defineVerdocsPasscodeDialog } from "@verdocs/web-sdk/dist/components/verdocs-passcode-dialog.js";
-import { VerdocsPortal as VerdocsPortalElement, defineCustomElement as defineVerdocsPortal } from "@verdocs/web-sdk/dist/components/verdocs-portal.js";
-import { VerdocsPreview as VerdocsPreviewElement, defineCustomElement as defineVerdocsPreview } from "@verdocs/web-sdk/dist/components/verdocs-preview.js";
-import { VerdocsProgressBar as VerdocsProgressBarElement, defineCustomElement as defineVerdocsProgressBar } from "@verdocs/web-sdk/dist/components/verdocs-progress-bar.js";
-import { VerdocsQuestionDialog as VerdocsQuestionDialogElement, defineCustomElement as defineVerdocsQuestionDialog } from "@verdocs/web-sdk/dist/components/verdocs-question-dialog.js";
-import { VerdocsQuickFilter as VerdocsQuickFilterElement, defineCustomElement as defineVerdocsQuickFilter } from "@verdocs/web-sdk/dist/components/verdocs-quick-filter.js";
-import { VerdocsQuickFunctions as VerdocsQuickFunctionsElement, defineCustomElement as defineVerdocsQuickFunctions } from "@verdocs/web-sdk/dist/components/verdocs-quick-functions.js";
-import { VerdocsRadioButton as VerdocsRadioButtonElement, defineCustomElement as defineVerdocsRadioButton } from "@verdocs/web-sdk/dist/components/verdocs-radio-button.js";
-import { VerdocsSearchBox as VerdocsSearchBoxElement, defineCustomElement as defineVerdocsSearchBox } from "@verdocs/web-sdk/dist/components/verdocs-search-box.js";
-import { VerdocsSearchTabs as VerdocsSearchTabsElement, defineCustomElement as defineVerdocsSearchTabs } from "@verdocs/web-sdk/dist/components/verdocs-search-tabs.js";
-import { VerdocsSelectInput as VerdocsSelectInputElement, defineCustomElement as defineVerdocsSelectInput } from "@verdocs/web-sdk/dist/components/verdocs-select-input.js";
-import { VerdocsSend as VerdocsSendElement, defineCustomElement as defineVerdocsSend } from "@verdocs/web-sdk/dist/components/verdocs-send.js";
-import { VerdocsSignFooter as VerdocsSignFooterElement, defineCustomElement as defineVerdocsSignFooter } from "@verdocs/web-sdk/dist/components/verdocs-sign-footer.js";
-import { VerdocsSign as VerdocsSignElement, defineCustomElement as defineVerdocsSign } from "@verdocs/web-sdk/dist/components/verdocs-sign.js";
-import { VerdocsSignatureDialog as VerdocsSignatureDialogElement, defineCustomElement as defineVerdocsSignatureDialog } from "@verdocs/web-sdk/dist/components/verdocs-signature-dialog.js";
-import { VerdocsSigningProgress as VerdocsSigningProgressElement, defineCustomElement as defineVerdocsSigningProgress } from "@verdocs/web-sdk/dist/components/verdocs-signing-progress.js";
-import { VerdocsSpinner as VerdocsSpinnerElement, defineCustomElement as defineVerdocsSpinner } from "@verdocs/web-sdk/dist/components/verdocs-spinner.js";
-import { VerdocsStatusIndicator as VerdocsStatusIndicatorElement, defineCustomElement as defineVerdocsStatusIndicator } from "@verdocs/web-sdk/dist/components/verdocs-status-indicator.js";
-import { VerdocsSwitch as VerdocsSwitchElement, defineCustomElement as defineVerdocsSwitch } from "@verdocs/web-sdk/dist/components/verdocs-switch.js";
-import { VerdocsTable as VerdocsTableElement, defineCustomElement as defineVerdocsTable } from "@verdocs/web-sdk/dist/components/verdocs-table.js";
-import { VerdocsTabs as VerdocsTabsElement, defineCustomElement as defineVerdocsTabs } from "@verdocs/web-sdk/dist/components/verdocs-tabs.js";
-import { VerdocsTemplateAttachments as VerdocsTemplateAttachmentsElement, defineCustomElement as defineVerdocsTemplateAttachments } from "@verdocs/web-sdk/dist/components/verdocs-template-attachments.js";
-import { VerdocsTemplateBuildTabs as VerdocsTemplateBuildTabsElement, defineCustomElement as defineVerdocsTemplateBuildTabs } from "@verdocs/web-sdk/dist/components/verdocs-template-build-tabs.js";
-import { VerdocsTemplateCard as VerdocsTemplateCardElement, defineCustomElement as defineVerdocsTemplateCard } from "@verdocs/web-sdk/dist/components/verdocs-template-card.js";
-import { VerdocsTemplateCreate as VerdocsTemplateCreateElement, defineCustomElement as defineVerdocsTemplateCreate } from "@verdocs/web-sdk/dist/components/verdocs-template-create.js";
-import { VerdocsTemplateDocumentPage as VerdocsTemplateDocumentPageElement, defineCustomElement as defineVerdocsTemplateDocumentPage } from "@verdocs/web-sdk/dist/components/verdocs-template-document-page.js";
-import { VerdocsTemplateFieldProperties as VerdocsTemplateFieldPropertiesElement, defineCustomElement as defineVerdocsTemplateFieldProperties } from "@verdocs/web-sdk/dist/components/verdocs-template-field-properties.js";
-import { VerdocsTemplateFields as VerdocsTemplateFieldsElement, defineCustomElement as defineVerdocsTemplateFields } from "@verdocs/web-sdk/dist/components/verdocs-template-fields.js";
-import { VerdocsTemplateRoleProperties as VerdocsTemplateRolePropertiesElement, defineCustomElement as defineVerdocsTemplateRoleProperties } from "@verdocs/web-sdk/dist/components/verdocs-template-role-properties.js";
-import { VerdocsTemplateRoles as VerdocsTemplateRolesElement, defineCustomElement as defineVerdocsTemplateRoles } from "@verdocs/web-sdk/dist/components/verdocs-template-roles.js";
-import { VerdocsTemplateSettings as VerdocsTemplateSettingsElement, defineCustomElement as defineVerdocsTemplateSettings } from "@verdocs/web-sdk/dist/components/verdocs-template-settings.js";
-import { VerdocsTemplateStar as VerdocsTemplateStarElement, defineCustomElement as defineVerdocsTemplateStar } from "@verdocs/web-sdk/dist/components/verdocs-template-star.js";
-import { VerdocsTemplateTags as VerdocsTemplateTagsElement, defineCustomElement as defineVerdocsTemplateTags } from "@verdocs/web-sdk/dist/components/verdocs-template-tags.js";
-import { VerdocsTemplatesList as VerdocsTemplatesListElement, defineCustomElement as defineVerdocsTemplatesList } from "@verdocs/web-sdk/dist/components/verdocs-templates-list.js";
-import { VerdocsTextInput as VerdocsTextInputElement, defineCustomElement as defineVerdocsTextInput } from "@verdocs/web-sdk/dist/components/verdocs-text-input.js";
-import { VerdocsToggleButton as VerdocsToggleButtonElement, defineCustomElement as defineVerdocsToggleButton } from "@verdocs/web-sdk/dist/components/verdocs-toggle-button.js";
-import { VerdocsToggle as VerdocsToggleElement, defineCustomElement as defineVerdocsToggle } from "@verdocs/web-sdk/dist/components/verdocs-toggle.js";
-import { VerdocsToolbarIcon as VerdocsToolbarIconElement, defineCustomElement as defineVerdocsToolbarIcon } from "@verdocs/web-sdk/dist/components/verdocs-toolbar-icon.js";
-import { VerdocsUploadDialog as VerdocsUploadDialogElement, defineCustomElement as defineVerdocsUploadDialog } from "@verdocs/web-sdk/dist/components/verdocs-upload-dialog.js";
-import { VerdocsView as VerdocsViewElement, defineCustomElement as defineVerdocsView } from "@verdocs/web-sdk/dist/components/verdocs-view.js";
+import { createComponent } from '@stencil/react-output-target/runtime';
+import type { Components } from '@verdocs/web-sdk/dist/components';
+import { VerdocsAdoptSignatureDialog as VerdocsAdoptSignatureDialogElement, defineCustomElement as defineVerdocsAdoptSignatureDialog } from '@verdocs/web-sdk/dist/components/verdocs-adopt-signature-dialog.js';
+import { VerdocsAuth as VerdocsAuthElement, defineCustomElement as defineVerdocsAuth } from '@verdocs/web-sdk/dist/components/verdocs-auth.js';
+import { VerdocsBuild as VerdocsBuildElement, defineCustomElement as defineVerdocsBuild } from '@verdocs/web-sdk/dist/components/verdocs-build.js';
+import { VerdocsBuilder as VerdocsBuilderElement, defineCustomElement as defineVerdocsBuilder } from '@verdocs/web-sdk/dist/components/verdocs-builder.js';
+import { VerdocsBuilderFields as VerdocsBuilderFieldsElement, defineCustomElement as defineVerdocsBuilderFields } from '@verdocs/web-sdk/dist/components/verdocs-builder-fields.js';
+import { VerdocsButton as VerdocsButtonElement, defineCustomElement as defineVerdocsButton } from '@verdocs/web-sdk/dist/components/verdocs-button.js';
+import { VerdocsButtonPanel as VerdocsButtonPanelElement, defineCustomElement as defineVerdocsButtonPanel } from '@verdocs/web-sdk/dist/components/verdocs-button-panel.js';
+import { VerdocsCheckbox as VerdocsCheckboxElement, defineCustomElement as defineVerdocsCheckbox } from '@verdocs/web-sdk/dist/components/verdocs-checkbox.js';
+import { VerdocsClickwrap as VerdocsClickwrapElement, defineCustomElement as defineVerdocsClickwrap } from '@verdocs/web-sdk/dist/components/verdocs-clickwrap.js';
+import { VerdocsComponentError as VerdocsComponentErrorElement, defineCustomElement as defineVerdocsComponentError } from '@verdocs/web-sdk/dist/components/verdocs-component-error.js';
+import { VerdocsContactPicker as VerdocsContactPickerElement, defineCustomElement as defineVerdocsContactPicker } from '@verdocs/web-sdk/dist/components/verdocs-contact-picker.js';
+import { VerdocsDateInput as VerdocsDateInputElement, defineCustomElement as defineVerdocsDateInput } from '@verdocs/web-sdk/dist/components/verdocs-date-input.js';
+import { VerdocsDelegateDialog as VerdocsDelegateDialogElement, defineCustomElement as defineVerdocsDelegateDialog } from '@verdocs/web-sdk/dist/components/verdocs-delegate-dialog.js';
+import { VerdocsDialog as VerdocsDialogElement, defineCustomElement as defineVerdocsDialog } from '@verdocs/web-sdk/dist/components/verdocs-dialog.js';
+import { VerdocsDisclosureDialog as VerdocsDisclosureDialogElement, defineCustomElement as defineVerdocsDisclosureDialog } from '@verdocs/web-sdk/dist/components/verdocs-disclosure-dialog.js';
+import { VerdocsDownloadDialog as VerdocsDownloadDialogElement, defineCustomElement as defineVerdocsDownloadDialog } from '@verdocs/web-sdk/dist/components/verdocs-download-dialog.js';
+import { VerdocsDropdown as VerdocsDropdownElement, defineCustomElement as defineVerdocsDropdown } from '@verdocs/web-sdk/dist/components/verdocs-dropdown.js';
+import { VerdocsEnvelopeDocumentPage as VerdocsEnvelopeDocumentPageElement, defineCustomElement as defineVerdocsEnvelopeDocumentPage } from '@verdocs/web-sdk/dist/components/verdocs-envelope-document-page.js';
+import { VerdocsEnvelopeRecipientLink as VerdocsEnvelopeRecipientLinkElement, defineCustomElement as defineVerdocsEnvelopeRecipientLink } from '@verdocs/web-sdk/dist/components/verdocs-envelope-recipient-link.js';
+import { VerdocsEnvelopeRecipientSummary as VerdocsEnvelopeRecipientSummaryElement, defineCustomElement as defineVerdocsEnvelopeRecipientSummary } from '@verdocs/web-sdk/dist/components/verdocs-envelope-recipient-summary.js';
+import { VerdocsEnvelopeSidebar as VerdocsEnvelopeSidebarElement, defineCustomElement as defineVerdocsEnvelopeSidebar } from '@verdocs/web-sdk/dist/components/verdocs-envelope-sidebar.js';
+import { VerdocsEnvelopeUpdateRecipient as VerdocsEnvelopeUpdateRecipientElement, defineCustomElement as defineVerdocsEnvelopeUpdateRecipient } from '@verdocs/web-sdk/dist/components/verdocs-envelope-update-recipient.js';
+import { VerdocsEnvelopesList as VerdocsEnvelopesListElement, defineCustomElement as defineVerdocsEnvelopesList } from '@verdocs/web-sdk/dist/components/verdocs-envelopes-list.js';
+import { VerdocsFieldAttachment as VerdocsFieldAttachmentElement, defineCustomElement as defineVerdocsFieldAttachment } from '@verdocs/web-sdk/dist/components/verdocs-field-attachment.js';
+import { VerdocsFieldCheckbox as VerdocsFieldCheckboxElement, defineCustomElement as defineVerdocsFieldCheckbox } from '@verdocs/web-sdk/dist/components/verdocs-field-checkbox.js';
+import { VerdocsFieldDate as VerdocsFieldDateElement, defineCustomElement as defineVerdocsFieldDate } from '@verdocs/web-sdk/dist/components/verdocs-field-date.js';
+import { VerdocsFieldDropdown as VerdocsFieldDropdownElement, defineCustomElement as defineVerdocsFieldDropdown } from '@verdocs/web-sdk/dist/components/verdocs-field-dropdown.js';
+import { VerdocsFieldInitial as VerdocsFieldInitialElement, defineCustomElement as defineVerdocsFieldInitial } from '@verdocs/web-sdk/dist/components/verdocs-field-initial.js';
+import { VerdocsFieldPayment as VerdocsFieldPaymentElement, defineCustomElement as defineVerdocsFieldPayment } from '@verdocs/web-sdk/dist/components/verdocs-field-payment.js';
+import { VerdocsFieldRadio as VerdocsFieldRadioElement, defineCustomElement as defineVerdocsFieldRadio } from '@verdocs/web-sdk/dist/components/verdocs-field-radio.js';
+import { VerdocsFieldSignature as VerdocsFieldSignatureElement, defineCustomElement as defineVerdocsFieldSignature } from '@verdocs/web-sdk/dist/components/verdocs-field-signature.js';
+import { VerdocsFieldTextarea as VerdocsFieldTextareaElement, defineCustomElement as defineVerdocsFieldTextarea } from '@verdocs/web-sdk/dist/components/verdocs-field-textarea.js';
+import { VerdocsFieldTextbox as VerdocsFieldTextboxElement, defineCustomElement as defineVerdocsFieldTextbox } from '@verdocs/web-sdk/dist/components/verdocs-field-textbox.js';
+import { VerdocsFieldTimestamp as VerdocsFieldTimestampElement, defineCustomElement as defineVerdocsFieldTimestamp } from '@verdocs/web-sdk/dist/components/verdocs-field-timestamp.js';
+import { VerdocsFileChooser as VerdocsFileChooserElement, defineCustomElement as defineVerdocsFileChooser } from '@verdocs/web-sdk/dist/components/verdocs-file-chooser.js';
+import { VerdocsFlag as VerdocsFlagElement, defineCustomElement as defineVerdocsFlag } from '@verdocs/web-sdk/dist/components/verdocs-flag.js';
+import { VerdocsHelpIcon as VerdocsHelpIconElement, defineCustomElement as defineVerdocsHelpIcon } from '@verdocs/web-sdk/dist/components/verdocs-help-icon.js';
+import { VerdocsIdScanDialog as VerdocsIdScanDialogElement, defineCustomElement as defineVerdocsIdScanDialog } from '@verdocs/web-sdk/dist/components/verdocs-id-scan-dialog.js';
+import { VerdocsInitialDialog as VerdocsInitialDialogElement, defineCustomElement as defineVerdocsInitialDialog } from '@verdocs/web-sdk/dist/components/verdocs-initial-dialog.js';
+import { VerdocsKbaDialog as VerdocsKbaDialogElement, defineCustomElement as defineVerdocsKbaDialog } from '@verdocs/web-sdk/dist/components/verdocs-kba-dialog.js';
+import { VerdocsLoader as VerdocsLoaderElement, defineCustomElement as defineVerdocsLoader } from '@verdocs/web-sdk/dist/components/verdocs-loader.js';
+import { VerdocsMenuPanel as VerdocsMenuPanelElement, defineCustomElement as defineVerdocsMenuPanel } from '@verdocs/web-sdk/dist/components/verdocs-menu-panel.js';
+import { VerdocsMultiselect as VerdocsMultiselectElement, defineCustomElement as defineVerdocsMultiselect } from '@verdocs/web-sdk/dist/components/verdocs-multiselect.js';
+import { VerdocsOkDialog as VerdocsOkDialogElement, defineCustomElement as defineVerdocsOkDialog } from '@verdocs/web-sdk/dist/components/verdocs-ok-dialog.js';
+import { VerdocsOrganizationCard as VerdocsOrganizationCardElement, defineCustomElement as defineVerdocsOrganizationCard } from '@verdocs/web-sdk/dist/components/verdocs-organization-card.js';
+import { VerdocsOtpDialog as VerdocsOtpDialogElement, defineCustomElement as defineVerdocsOtpDialog } from '@verdocs/web-sdk/dist/components/verdocs-otp-dialog.js';
+import { VerdocsPagination as VerdocsPaginationElement, defineCustomElement as defineVerdocsPagination } from '@verdocs/web-sdk/dist/components/verdocs-pagination.js';
+import { VerdocsPasscodeDialog as VerdocsPasscodeDialogElement, defineCustomElement as defineVerdocsPasscodeDialog } from '@verdocs/web-sdk/dist/components/verdocs-passcode-dialog.js';
+import { VerdocsPortal as VerdocsPortalElement, defineCustomElement as defineVerdocsPortal } from '@verdocs/web-sdk/dist/components/verdocs-portal.js';
+import { VerdocsPreview as VerdocsPreviewElement, defineCustomElement as defineVerdocsPreview } from '@verdocs/web-sdk/dist/components/verdocs-preview.js';
+import { VerdocsProgressBar as VerdocsProgressBarElement, defineCustomElement as defineVerdocsProgressBar } from '@verdocs/web-sdk/dist/components/verdocs-progress-bar.js';
+import { VerdocsQuestionDialog as VerdocsQuestionDialogElement, defineCustomElement as defineVerdocsQuestionDialog } from '@verdocs/web-sdk/dist/components/verdocs-question-dialog.js';
+import { VerdocsQuickFilter as VerdocsQuickFilterElement, defineCustomElement as defineVerdocsQuickFilter } from '@verdocs/web-sdk/dist/components/verdocs-quick-filter.js';
+import { VerdocsQuickFunctions as VerdocsQuickFunctionsElement, defineCustomElement as defineVerdocsQuickFunctions } from '@verdocs/web-sdk/dist/components/verdocs-quick-functions.js';
+import { VerdocsRadioButton as VerdocsRadioButtonElement, defineCustomElement as defineVerdocsRadioButton } from '@verdocs/web-sdk/dist/components/verdocs-radio-button.js';
+import { VerdocsSearchBox as VerdocsSearchBoxElement, defineCustomElement as defineVerdocsSearchBox } from '@verdocs/web-sdk/dist/components/verdocs-search-box.js';
+import { VerdocsSearchTabs as VerdocsSearchTabsElement, defineCustomElement as defineVerdocsSearchTabs } from '@verdocs/web-sdk/dist/components/verdocs-search-tabs.js';
+import { VerdocsSelectInput as VerdocsSelectInputElement, defineCustomElement as defineVerdocsSelectInput } from '@verdocs/web-sdk/dist/components/verdocs-select-input.js';
+import { VerdocsSend as VerdocsSendElement, defineCustomElement as defineVerdocsSend } from '@verdocs/web-sdk/dist/components/verdocs-send.js';
+import { VerdocsSign as VerdocsSignElement, defineCustomElement as defineVerdocsSign } from '@verdocs/web-sdk/dist/components/verdocs-sign.js';
+import { VerdocsSignFooter as VerdocsSignFooterElement, defineCustomElement as defineVerdocsSignFooter } from '@verdocs/web-sdk/dist/components/verdocs-sign-footer.js';
+import { VerdocsSignatureDialog as VerdocsSignatureDialogElement, defineCustomElement as defineVerdocsSignatureDialog } from '@verdocs/web-sdk/dist/components/verdocs-signature-dialog.js';
+import { VerdocsSigningProgress as VerdocsSigningProgressElement, defineCustomElement as defineVerdocsSigningProgress } from '@verdocs/web-sdk/dist/components/verdocs-signing-progress.js';
+import { VerdocsSpinner as VerdocsSpinnerElement, defineCustomElement as defineVerdocsSpinner } from '@verdocs/web-sdk/dist/components/verdocs-spinner.js';
+import { VerdocsStatusIndicator as VerdocsStatusIndicatorElement, defineCustomElement as defineVerdocsStatusIndicator } from '@verdocs/web-sdk/dist/components/verdocs-status-indicator.js';
+import { VerdocsSwitch as VerdocsSwitchElement, defineCustomElement as defineVerdocsSwitch } from '@verdocs/web-sdk/dist/components/verdocs-switch.js';
+import { VerdocsTable as VerdocsTableElement, defineCustomElement as defineVerdocsTable } from '@verdocs/web-sdk/dist/components/verdocs-table.js';
+import { VerdocsTabs as VerdocsTabsElement, defineCustomElement as defineVerdocsTabs } from '@verdocs/web-sdk/dist/components/verdocs-tabs.js';
+import { VerdocsTemplateAttachments as VerdocsTemplateAttachmentsElement, defineCustomElement as defineVerdocsTemplateAttachments } from '@verdocs/web-sdk/dist/components/verdocs-template-attachments.js';
+import { VerdocsTemplateBuildTabs as VerdocsTemplateBuildTabsElement, defineCustomElement as defineVerdocsTemplateBuildTabs } from '@verdocs/web-sdk/dist/components/verdocs-template-build-tabs.js';
+import { VerdocsTemplateCard as VerdocsTemplateCardElement, defineCustomElement as defineVerdocsTemplateCard } from '@verdocs/web-sdk/dist/components/verdocs-template-card.js';
+import { VerdocsTemplateCreate as VerdocsTemplateCreateElement, defineCustomElement as defineVerdocsTemplateCreate } from '@verdocs/web-sdk/dist/components/verdocs-template-create.js';
+import { VerdocsTemplateDocumentPage as VerdocsTemplateDocumentPageElement, defineCustomElement as defineVerdocsTemplateDocumentPage } from '@verdocs/web-sdk/dist/components/verdocs-template-document-page.js';
+import { VerdocsTemplateFieldProperties as VerdocsTemplateFieldPropertiesElement, defineCustomElement as defineVerdocsTemplateFieldProperties } from '@verdocs/web-sdk/dist/components/verdocs-template-field-properties.js';
+import { VerdocsTemplateFields as VerdocsTemplateFieldsElement, defineCustomElement as defineVerdocsTemplateFields } from '@verdocs/web-sdk/dist/components/verdocs-template-fields.js';
+import { VerdocsTemplateRoleProperties as VerdocsTemplateRolePropertiesElement, defineCustomElement as defineVerdocsTemplateRoleProperties } from '@verdocs/web-sdk/dist/components/verdocs-template-role-properties.js';
+import { VerdocsTemplateRoles as VerdocsTemplateRolesElement, defineCustomElement as defineVerdocsTemplateRoles } from '@verdocs/web-sdk/dist/components/verdocs-template-roles.js';
+import { VerdocsTemplateSettings as VerdocsTemplateSettingsElement, defineCustomElement as defineVerdocsTemplateSettings } from '@verdocs/web-sdk/dist/components/verdocs-template-settings.js';
+import { VerdocsTemplateStar as VerdocsTemplateStarElement, defineCustomElement as defineVerdocsTemplateStar } from '@verdocs/web-sdk/dist/components/verdocs-template-star.js';
+import { VerdocsTemplateTags as VerdocsTemplateTagsElement, defineCustomElement as defineVerdocsTemplateTags } from '@verdocs/web-sdk/dist/components/verdocs-template-tags.js';
+import { VerdocsTemplatesList as VerdocsTemplatesListElement, defineCustomElement as defineVerdocsTemplatesList } from '@verdocs/web-sdk/dist/components/verdocs-templates-list.js';
+import { VerdocsTextInput as VerdocsTextInputElement, defineCustomElement as defineVerdocsTextInput } from '@verdocs/web-sdk/dist/components/verdocs-text-input.js';
+import { VerdocsToggle as VerdocsToggleElement, defineCustomElement as defineVerdocsToggle } from '@verdocs/web-sdk/dist/components/verdocs-toggle.js';
+import { VerdocsToggleButton as VerdocsToggleButtonElement, defineCustomElement as defineVerdocsToggleButton } from '@verdocs/web-sdk/dist/components/verdocs-toggle-button.js';
+import { VerdocsToolbarIcon as VerdocsToolbarIconElement, defineCustomElement as defineVerdocsToolbarIcon } from '@verdocs/web-sdk/dist/components/verdocs-toolbar-icon.js';
+import { VerdocsUploadDialog as VerdocsUploadDialogElement, defineCustomElement as defineVerdocsUploadDialog } from '@verdocs/web-sdk/dist/components/verdocs-upload-dialog.js';
+import { VerdocsView as VerdocsViewElement, defineCustomElement as defineVerdocsView } from '@verdocs/web-sdk/dist/components/verdocs-view.js';
+import type { VerdocsAdoptSignatureDialogCustomEvent, IAuthStatus, SDKError, VerdocsAuthCustomEvent, TVerdocsBuildStep, ICreateEnvelopeRecipientFromTemplate, VerdocsEndpoint, ITemplate, IRole, VerdocsBuildCustomEvent, VerdocsBuilderCustomEvent, VerdocsBuilderFieldsCustomEvent, IClickwrapPublicSession, IClickwrapOutcomeResult, VerdocsClickwrapCustomEvent, IContactSearchEvent, IContactSelectEvent, VerdocsContactPickerCustomEvent, VerdocsDelegateDialogCustomEvent, VerdocsDialogCustomEvent, VerdocsDisclosureDialogCustomEvent, DownloadAction, VerdocsDownloadDialogCustomEvent, IMenuOption, VerdocsDropdownCustomEvent, IDocumentPageInfo, VerdocsEnvelopeDocumentPageCustomEvent, IEnvelope, VerdocsEnvelopeRecipientLinkCustomEvent, VerdocsEnvelopeRecipientSummaryCustomEvent, VerdocsEnvelopeSidebarCustomEvent, IRecipient, VerdocsEnvelopeUpdateRecipientCustomEvent, TEnvelopeStatus, VerdocsEnvelopesListCustomEvent, ITemplateField, ISelectedFile, VerdocsFieldAttachmentCustomEvent, VerdocsFieldCheckboxCustomEvent, VerdocsFieldDateCustomEvent, VerdocsFieldDropdownCustomEvent, VerdocsFieldInitialCustomEvent, VerdocsFieldPaymentCustomEvent, VerdocsFieldRadioCustomEvent, VerdocsFieldSignatureCustomEvent, VerdocsFieldTextareaCustomEvent, VerdocsFieldTextboxCustomEvent, VerdocsFieldTimestampCustomEvent, VerdocsFileChooserCustomEvent, VerdocsFlagCustomEvent, ISignerTokenResponse, VerdocsIdScanDialogCustomEvent, VerdocsInitialDialogCustomEvent, VerdocsKbaDialogCustomEvent, VerdocsMenuPanelCustomEvent, VerdocsMultiselectCustomEvent, VerdocsOkDialogCustomEvent, VerdocsOtpDialogCustomEvent, VerdocsPaginationCustomEvent, VerdocsPasscodeDialogCustomEvent, VerdocsPortalCustomEvent, VerdocsPreviewCustomEvent, VerdocsQuestionDialogCustomEvent, IFilterOption, VerdocsQuickFilterCustomEvent, VerdocsQuickFunctionsCustomEvent, ISearchEvent, TContentType, VerdocsSearchBoxCustomEvent, ISendEventDetail, ISentEventDetail, VerdocsSendCustomEvent, IFieldNotVisible, VerdocsSignCustomEvent, VerdocsSignFooterCustomEvent, VerdocsSignatureDialogCustomEvent, VerdocsSigningProgressCustomEvent, VerdocsSwitchCustomEvent, IColumn, VerdocsTableCustomEvent, ITab, VerdocsTabsCustomEvent, VerdocsTemplateAttachmentsCustomEvent, VerdocsTemplateBuildTabsCustomEvent, VerdocsTemplateCreateCustomEvent, VerdocsTemplateDocumentPageCustomEvent, VerdocsTemplateFieldPropertiesCustomEvent, VerdocsTemplateFieldsCustomEvent, VerdocsTemplateRolePropertiesCustomEvent, VerdocsTemplateRolesCustomEvent, VerdocsTemplateSettingsCustomEvent, VerdocsTemplateStarCustomEvent, VerdocsTemplatesListCustomEvent, VerdocsToggleButtonCustomEvent, VerdocsUploadDialogCustomEvent, VerdocsViewCustomEvent } from '@verdocs/web-sdk';
+import type { StencilReactComponent, EventName } from '@stencil/react-output-target/runtime';
 
 export type VerdocsAdoptSignatureDialogEvents = {
-    onNext: EventName<VerdocsAdoptSignatureDialogCustomEvent<{ signature: string; initials: string }>>,
-    onExit: EventName<VerdocsAdoptSignatureDialogCustomEvent<any>>
+  onNext: EventName<VerdocsAdoptSignatureDialogCustomEvent<{signature: string; initials: string}>>,
+  onExit: EventName<VerdocsAdoptSignatureDialogCustomEvent<any>>
 };
 
 export const VerdocsAdoptSignatureDialog: StencilReactComponent<VerdocsAdoptSignatureDialogElement, VerdocsAdoptSignatureDialogEvents, Components.VerdocsAdoptSignatureDialog> = /*@__PURE__*/ createComponent<VerdocsAdoptSignatureDialogElement, VerdocsAdoptSignatureDialogEvents, Components.VerdocsAdoptSignatureDialog>({
@@ -111,15 +111,15 @@ export const VerdocsAdoptSignatureDialog: StencilReactComponent<VerdocsAdoptSign
     // @ts-ignore - ignore potential React type mismatches between the Stencil Output Target and your project.
     react: React,
     events: {
-        onNext: 'next',
-        onExit: 'exit'
+      onNext: 'next',
+      onExit: 'exit'
     } as VerdocsAdoptSignatureDialogEvents,
-    defineCustomElement: defineVerdocsAdoptSignatureDialog
+    defineCustomElement: defineVerdocsAdoptSignatureDialog,
 });
 
 export type VerdocsAuthEvents = {
-    onAuthenticated: EventName<VerdocsAuthCustomEvent<IAuthStatus>>,
-    onSdkError: EventName<VerdocsAuthCustomEvent<SDKError>>
+  onAuthenticated: EventName<VerdocsAuthCustomEvent<IAuthStatus>>,
+  onSdkError: EventName<VerdocsAuthCustomEvent<SDKError>>
 };
 
 export const VerdocsAuth: StencilReactComponent<VerdocsAuthElement, VerdocsAuthEvents, Components.VerdocsAuth> = /*@__PURE__*/ createComponent<VerdocsAuthElement, VerdocsAuthEvents, Components.VerdocsAuth>({
@@ -128,20 +128,20 @@ export const VerdocsAuth: StencilReactComponent<VerdocsAuthElement, VerdocsAuthE
     // @ts-ignore - ignore potential React type mismatches between the Stencil Output Target and your project.
     react: React,
     events: {
-        onAuthenticated: 'authenticated',
-        onSdkError: 'sdkError'
+      onAuthenticated: 'authenticated',
+      onSdkError: 'sdkError'
     } as VerdocsAuthEvents,
-    defineCustomElement: defineVerdocsAuth
+    defineCustomElement: defineVerdocsAuth,
 });
 
 export type VerdocsBuildEvents = {
-    onCancel: EventName<VerdocsBuildCustomEvent<any>>,
-    onSdkError: EventName<VerdocsBuildCustomEvent<SDKError>>,
-    onStepChanged: EventName<VerdocsBuildCustomEvent<TVerdocsBuildStep>>,
-    onSend: EventName<VerdocsBuildCustomEvent<{ recipients: ICreateEnvelopeRecipientFromTemplate[]; name: string; template_id: string }>>,
-    onTemplateUpdated: EventName<VerdocsBuildCustomEvent<{ endpoint: VerdocsEndpoint; template: ITemplate; event: string }>>,
-    onTemplateCreated: EventName<VerdocsBuildCustomEvent<{ endpoint: VerdocsEndpoint; template: ITemplate; event: string }>>,
-    onRolesUpdated: EventName<VerdocsBuildCustomEvent<{ endpoint: VerdocsEndpoint; templateId: string; event: 'added' | 'deleted' | 'updated'; roles: IRole[] }>>
+  onCancel: EventName<VerdocsBuildCustomEvent<any>>,
+  onSdkError: EventName<VerdocsBuildCustomEvent<SDKError>>,
+  onStepChanged: EventName<VerdocsBuildCustomEvent<TVerdocsBuildStep>>,
+  onSend: EventName<VerdocsBuildCustomEvent<{recipients: ICreateEnvelopeRecipientFromTemplate[]; name: string; template_id: string}>>,
+  onTemplateUpdated: EventName<VerdocsBuildCustomEvent<{endpoint: VerdocsEndpoint; template: ITemplate; event: string}>>,
+  onTemplateCreated: EventName<VerdocsBuildCustomEvent<{endpoint: VerdocsEndpoint; template: ITemplate; event: string}>>,
+  onRolesUpdated: EventName<VerdocsBuildCustomEvent<{endpoint: VerdocsEndpoint; templateId: string; event: 'added' | 'deleted' | 'updated'; roles: IRole[]}>>
 };
 
 export const VerdocsBuild: StencilReactComponent<VerdocsBuildElement, VerdocsBuildEvents, Components.VerdocsBuild> = /*@__PURE__*/ createComponent<VerdocsBuildElement, VerdocsBuildEvents, Components.VerdocsBuild>({
@@ -150,25 +150,25 @@ export const VerdocsBuild: StencilReactComponent<VerdocsBuildElement, VerdocsBui
     // @ts-ignore - ignore potential React type mismatches between the Stencil Output Target and your project.
     react: React,
     events: {
-        onCancel: 'cancel',
-        onSdkError: 'sdkError',
-        onStepChanged: 'stepChanged',
-        onSend: 'send',
-        onTemplateUpdated: 'templateUpdated',
-        onTemplateCreated: 'templateCreated',
-        onRolesUpdated: 'rolesUpdated'
+      onCancel: 'cancel',
+      onSdkError: 'sdkError',
+      onStepChanged: 'stepChanged',
+      onSend: 'send',
+      onTemplateUpdated: 'templateUpdated',
+      onTemplateCreated: 'templateCreated',
+      onRolesUpdated: 'rolesUpdated'
     } as VerdocsBuildEvents,
-    defineCustomElement: defineVerdocsBuild
+    defineCustomElement: defineVerdocsBuild,
 });
 
 export type VerdocsBuilderEvents = {
-    onCancel: EventName<VerdocsBuilderCustomEvent<any>>,
-    onSdkError: EventName<VerdocsBuilderCustomEvent<SDKError>>,
-    onStepChanged: EventName<VerdocsBuilderCustomEvent<TVerdocsBuildStep>>,
-    onSend: EventName<VerdocsBuilderCustomEvent<{ recipients: ICreateEnvelopeRecipientFromTemplate[]; name: string; template_id: string }>>,
-    onTemplateUpdated: EventName<VerdocsBuilderCustomEvent<{ endpoint: VerdocsEndpoint; template: ITemplate; event: string }>>,
-    onTemplateCreated: EventName<VerdocsBuilderCustomEvent<{ endpoint: VerdocsEndpoint; template: ITemplate; event: string }>>,
-    onRolesUpdated: EventName<VerdocsBuilderCustomEvent<{ endpoint: VerdocsEndpoint; templateId: string; event: 'added' | 'deleted' | 'updated'; roles: IRole[] }>>
+  onCancel: EventName<VerdocsBuilderCustomEvent<any>>,
+  onSdkError: EventName<VerdocsBuilderCustomEvent<SDKError>>,
+  onStepChanged: EventName<VerdocsBuilderCustomEvent<TVerdocsBuildStep>>,
+  onSend: EventName<VerdocsBuilderCustomEvent<{recipients: ICreateEnvelopeRecipientFromTemplate[]; name: string; template_id: string}>>,
+  onTemplateUpdated: EventName<VerdocsBuilderCustomEvent<{endpoint: VerdocsEndpoint; template: ITemplate; event: string}>>,
+  onTemplateCreated: EventName<VerdocsBuilderCustomEvent<{endpoint: VerdocsEndpoint; template: ITemplate; event: string}>>,
+  onRolesUpdated: EventName<VerdocsBuilderCustomEvent<{endpoint: VerdocsEndpoint; templateId: string; event: 'added' | 'deleted' | 'updated'; roles: IRole[]}>>
 };
 
 export const VerdocsBuilder: StencilReactComponent<VerdocsBuilderElement, VerdocsBuilderEvents, Components.VerdocsBuilder> = /*@__PURE__*/ createComponent<VerdocsBuilderElement, VerdocsBuilderEvents, Components.VerdocsBuilder>({
@@ -177,20 +177,20 @@ export const VerdocsBuilder: StencilReactComponent<VerdocsBuilderElement, Verdoc
     // @ts-ignore - ignore potential React type mismatches between the Stencil Output Target and your project.
     react: React,
     events: {
-        onCancel: 'cancel',
-        onSdkError: 'sdkError',
-        onStepChanged: 'stepChanged',
-        onSend: 'send',
-        onTemplateUpdated: 'templateUpdated',
-        onTemplateCreated: 'templateCreated',
-        onRolesUpdated: 'rolesUpdated'
+      onCancel: 'cancel',
+      onSdkError: 'sdkError',
+      onStepChanged: 'stepChanged',
+      onSend: 'send',
+      onTemplateUpdated: 'templateUpdated',
+      onTemplateCreated: 'templateCreated',
+      onRolesUpdated: 'rolesUpdated'
     } as VerdocsBuilderEvents,
-    defineCustomElement: defineVerdocsBuilder
+    defineCustomElement: defineVerdocsBuilder,
 });
 
 export type VerdocsBuilderFieldsEvents = {
-    onSdkError: EventName<VerdocsBuilderFieldsCustomEvent<SDKError>>,
-    onTemplateUpdated: EventName<VerdocsBuilderFieldsCustomEvent<{ endpoint: VerdocsEndpoint; template: ITemplate; event: 'added-field' | 'updated-field' | 'deleted-field' }>>
+  onSdkError: EventName<VerdocsBuilderFieldsCustomEvent<SDKError>>,
+  onTemplateUpdated: EventName<VerdocsBuilderFieldsCustomEvent<{endpoint: VerdocsEndpoint; template: ITemplate; event: 'added-field' | 'updated-field' | 'deleted-field'}>>
 };
 
 export const VerdocsBuilderFields: StencilReactComponent<VerdocsBuilderFieldsElement, VerdocsBuilderFieldsEvents, Components.VerdocsBuilderFields> = /*@__PURE__*/ createComponent<VerdocsBuilderFieldsElement, VerdocsBuilderFieldsEvents, Components.VerdocsBuilderFields>({
@@ -199,21 +199,21 @@ export const VerdocsBuilderFields: StencilReactComponent<VerdocsBuilderFieldsEle
     // @ts-ignore - ignore potential React type mismatches between the Stencil Output Target and your project.
     react: React,
     events: {
-        onSdkError: 'sdkError',
-        onTemplateUpdated: 'templateUpdated'
+      onSdkError: 'sdkError',
+      onTemplateUpdated: 'templateUpdated'
     } as VerdocsBuilderFieldsEvents,
-    defineCustomElement: defineVerdocsBuilderFields
+    defineCustomElement: defineVerdocsBuilderFields,
 });
 
 export type VerdocsButtonEvents = NonNullable<unknown>;
 
-export const VerdocsButton: StencilReactComponent<VerdocsButtonElement, VerdocsButtonEvents, Components.VerdocsButton> = /*@__PURE__*/ createComponent<VerdocsButtonElement, VerdocsButtonEvents, Components.VerdocsButton>({
+export const VerdocsButton: StencilReactComponent<VerdocsButtonElement, VerdocsButtonEvents, Components.VerdocsButton, 'label'> = /*@__PURE__*/ createComponent<VerdocsButtonElement, VerdocsButtonEvents, Components.VerdocsButton, 'label'>({
     tagName: 'verdocs-button',
     elementClass: VerdocsButtonElement,
     // @ts-ignore - ignore potential React type mismatches between the Stencil Output Target and your project.
     react: React,
     events: {} as VerdocsButtonEvents,
-    defineCustomElement: defineVerdocsButton
+    defineCustomElement: defineVerdocsButton,
 });
 
 export type VerdocsButtonPanelEvents = NonNullable<unknown>;
@@ -224,7 +224,7 @@ export const VerdocsButtonPanel: StencilReactComponent<VerdocsButtonPanelElement
     // @ts-ignore - ignore potential React type mismatches between the Stencil Output Target and your project.
     react: React,
     events: {} as VerdocsButtonPanelEvents,
-    defineCustomElement: defineVerdocsButtonPanel
+    defineCustomElement: defineVerdocsButtonPanel,
 });
 
 export type VerdocsCheckboxEvents = NonNullable<unknown>;
@@ -235,7 +235,30 @@ export const VerdocsCheckbox: StencilReactComponent<VerdocsCheckboxElement, Verd
     // @ts-ignore - ignore potential React type mismatches between the Stencil Output Target and your project.
     react: React,
     events: {} as VerdocsCheckboxEvents,
-    defineCustomElement: defineVerdocsCheckbox
+    defineCustomElement: defineVerdocsCheckbox,
+});
+
+export type VerdocsClickwrapEvents = {
+  onCurrent: EventName<VerdocsClickwrapCustomEvent<void>>,
+  onShown: EventName<VerdocsClickwrapCustomEvent<IClickwrapPublicSession>>,
+  onAccepted: EventName<VerdocsClickwrapCustomEvent<IClickwrapOutcomeResult>>,
+  onDeclined: EventName<VerdocsClickwrapCustomEvent<IClickwrapOutcomeResult>>,
+  onSdkError: EventName<VerdocsClickwrapCustomEvent<SDKError>>
+};
+
+export const VerdocsClickwrap: StencilReactComponent<VerdocsClickwrapElement, VerdocsClickwrapEvents, Components.VerdocsClickwrap> = /*@__PURE__*/ createComponent<VerdocsClickwrapElement, VerdocsClickwrapEvents, Components.VerdocsClickwrap>({
+    tagName: 'verdocs-clickwrap',
+    elementClass: VerdocsClickwrapElement,
+    // @ts-ignore - ignore potential React type mismatches between the Stencil Output Target and your project.
+    react: React,
+    events: {
+      onCurrent: 'current',
+      onShown: 'shown',
+      onAccepted: 'accepted',
+      onDeclined: 'declined',
+      onSdkError: 'sdkError'
+    } as VerdocsClickwrapEvents,
+    defineCustomElement: defineVerdocsClickwrap,
 });
 
 export type VerdocsComponentErrorEvents = NonNullable<unknown>;
@@ -246,13 +269,13 @@ export const VerdocsComponentError: StencilReactComponent<VerdocsComponentErrorE
     // @ts-ignore - ignore potential React type mismatches between the Stencil Output Target and your project.
     react: React,
     events: {} as VerdocsComponentErrorEvents,
-    defineCustomElement: defineVerdocsComponentError
+    defineCustomElement: defineVerdocsComponentError,
 });
 
 export type VerdocsContactPickerEvents = {
-    onSearchContacts: EventName<VerdocsContactPickerCustomEvent<IContactSearchEvent>>,
-    onExit: EventName<VerdocsContactPickerCustomEvent<any>>,
-    onNext: EventName<VerdocsContactPickerCustomEvent<IContactSelectEvent>>
+  onSearchContacts: EventName<VerdocsContactPickerCustomEvent<IContactSearchEvent>>,
+  onExit: EventName<VerdocsContactPickerCustomEvent<any>>,
+  onNext: EventName<VerdocsContactPickerCustomEvent<IContactSelectEvent>>
 };
 
 export const VerdocsContactPicker: StencilReactComponent<VerdocsContactPickerElement, VerdocsContactPickerEvents, Components.VerdocsContactPicker> = /*@__PURE__*/ createComponent<VerdocsContactPickerElement, VerdocsContactPickerEvents, Components.VerdocsContactPicker>({
@@ -261,11 +284,11 @@ export const VerdocsContactPicker: StencilReactComponent<VerdocsContactPickerEle
     // @ts-ignore - ignore potential React type mismatches between the Stencil Output Target and your project.
     react: React,
     events: {
-        onSearchContacts: 'searchContacts',
-        onExit: 'exit',
-        onNext: 'next'
+      onSearchContacts: 'searchContacts',
+      onExit: 'exit',
+      onNext: 'next'
     } as VerdocsContactPickerEvents,
-    defineCustomElement: defineVerdocsContactPicker
+    defineCustomElement: defineVerdocsContactPicker,
 });
 
 export type VerdocsDateInputEvents = NonNullable<unknown>;
@@ -276,12 +299,12 @@ export const VerdocsDateInput: StencilReactComponent<VerdocsDateInputElement, Ve
     // @ts-ignore - ignore potential React type mismatches between the Stencil Output Target and your project.
     react: React,
     events: {} as VerdocsDateInputEvents,
-    defineCustomElement: defineVerdocsDateInput
+    defineCustomElement: defineVerdocsDateInput,
 });
 
 export type VerdocsDelegateDialogEvents = {
-    onExit: EventName<VerdocsDelegateDialogCustomEvent<any>>,
-    onNext: EventName<VerdocsDelegateDialogCustomEvent<{ first_name: string; last_name: string; email: string; phone: string; message: string }>>
+  onExit: EventName<VerdocsDelegateDialogCustomEvent<any>>,
+  onNext: EventName<VerdocsDelegateDialogCustomEvent<{first_name: string; last_name: string; email: string; phone: string; message: string}>>
 };
 
 export const VerdocsDelegateDialog: StencilReactComponent<VerdocsDelegateDialogElement, VerdocsDelegateDialogEvents, Components.VerdocsDelegateDialog> = /*@__PURE__*/ createComponent<VerdocsDelegateDialogElement, VerdocsDelegateDialogEvents, Components.VerdocsDelegateDialog>({
@@ -290,27 +313,31 @@ export const VerdocsDelegateDialog: StencilReactComponent<VerdocsDelegateDialogE
     // @ts-ignore - ignore potential React type mismatches between the Stencil Output Target and your project.
     react: React,
     events: {
-        onExit: 'exit',
-        onNext: 'next'
+      onExit: 'exit',
+      onNext: 'next'
     } as VerdocsDelegateDialogEvents,
-    defineCustomElement: defineVerdocsDelegateDialog
+    defineCustomElement: defineVerdocsDelegateDialog,
 });
 
-export type VerdocsDialogEvents = { onExit: EventName<VerdocsDialogCustomEvent<any>> };
+export type VerdocsDialogEvents = {
+  onExit: EventName<VerdocsDialogCustomEvent<any>>
+};
 
 export const VerdocsDialog: StencilReactComponent<VerdocsDialogElement, VerdocsDialogEvents, Components.VerdocsDialog> = /*@__PURE__*/ createComponent<VerdocsDialogElement, VerdocsDialogEvents, Components.VerdocsDialog>({
     tagName: 'verdocs-dialog',
     elementClass: VerdocsDialogElement,
     // @ts-ignore - ignore potential React type mismatches between the Stencil Output Target and your project.
     react: React,
-    events: { onExit: 'exit' } as VerdocsDialogEvents,
-    defineCustomElement: defineVerdocsDialog
+    events: {
+      onExit: 'exit'
+    } as VerdocsDialogEvents,
+    defineCustomElement: defineVerdocsDialog,
 });
 
 export type VerdocsDisclosureDialogEvents = {
-    onDecline: EventName<VerdocsDisclosureDialogCustomEvent<{ first_name: string; last_name: string; email: string; phone: string; message: string }>>,
-    onDelegate: EventName<VerdocsDisclosureDialogCustomEvent<{ first_name: string; last_name: string; email: string; phone: string; message: string }>>,
-    onAccept: EventName<VerdocsDisclosureDialogCustomEvent<{ first_name: string; last_name: string; email: string; phone: string; message: string }>>
+  onDecline: EventName<VerdocsDisclosureDialogCustomEvent<{first_name: string; last_name: string; email: string; phone: string; message: string}>>,
+  onDelegate: EventName<VerdocsDisclosureDialogCustomEvent<{first_name: string; last_name: string; email: string; phone: string; message: string}>>,
+  onAccept: EventName<VerdocsDisclosureDialogCustomEvent<{first_name: string; last_name: string; email: string; phone: string; message: string}>>
 };
 
 export const VerdocsDisclosureDialog: StencilReactComponent<VerdocsDisclosureDialogElement, VerdocsDisclosureDialogEvents, Components.VerdocsDisclosureDialog> = /*@__PURE__*/ createComponent<VerdocsDisclosureDialogElement, VerdocsDisclosureDialogEvents, Components.VerdocsDisclosureDialog>({
@@ -319,16 +346,16 @@ export const VerdocsDisclosureDialog: StencilReactComponent<VerdocsDisclosureDia
     // @ts-ignore - ignore potential React type mismatches between the Stencil Output Target and your project.
     react: React,
     events: {
-        onDecline: 'decline',
-        onDelegate: 'delegate',
-        onAccept: 'accept'
+      onDecline: 'decline',
+      onDelegate: 'delegate',
+      onAccept: 'accept'
     } as VerdocsDisclosureDialogEvents,
-    defineCustomElement: defineVerdocsDisclosureDialog
+    defineCustomElement: defineVerdocsDisclosureDialog,
 });
 
 export type VerdocsDownloadDialogEvents = {
-    onDownload: EventName<VerdocsDownloadDialogCustomEvent<{ action: DownloadAction; documentId?: string }>>,
-    onExit: EventName<VerdocsDownloadDialogCustomEvent<any>>
+  onDownload: EventName<VerdocsDownloadDialogCustomEvent<{action: DownloadAction; documentId?: string}>>,
+  onExit: EventName<VerdocsDownloadDialogCustomEvent<any>>
 };
 
 export const VerdocsDownloadDialog: StencilReactComponent<VerdocsDownloadDialogElement, VerdocsDownloadDialogEvents, Components.VerdocsDownloadDialog> = /*@__PURE__*/ createComponent<VerdocsDownloadDialogElement, VerdocsDownloadDialogEvents, Components.VerdocsDownloadDialog>({
@@ -337,37 +364,45 @@ export const VerdocsDownloadDialog: StencilReactComponent<VerdocsDownloadDialogE
     // @ts-ignore - ignore potential React type mismatches between the Stencil Output Target and your project.
     react: React,
     events: {
-        onDownload: 'download',
-        onExit: 'exit'
+      onDownload: 'download',
+      onExit: 'exit'
     } as VerdocsDownloadDialogEvents,
-    defineCustomElement: defineVerdocsDownloadDialog
+    defineCustomElement: defineVerdocsDownloadDialog,
 });
 
-export type VerdocsDropdownEvents = { onOptionSelected: EventName<VerdocsDropdownCustomEvent<IMenuOption>> };
+export type VerdocsDropdownEvents = {
+  onOptionSelected: EventName<VerdocsDropdownCustomEvent<IMenuOption>>
+};
 
 export const VerdocsDropdown: StencilReactComponent<VerdocsDropdownElement, VerdocsDropdownEvents, Components.VerdocsDropdown> = /*@__PURE__*/ createComponent<VerdocsDropdownElement, VerdocsDropdownEvents, Components.VerdocsDropdown>({
     tagName: 'verdocs-dropdown',
     elementClass: VerdocsDropdownElement,
     // @ts-ignore - ignore potential React type mismatches between the Stencil Output Target and your project.
     react: React,
-    events: { onOptionSelected: 'optionSelected' } as VerdocsDropdownEvents,
-    defineCustomElement: defineVerdocsDropdown
+    events: {
+      onOptionSelected: 'optionSelected'
+    } as VerdocsDropdownEvents,
+    defineCustomElement: defineVerdocsDropdown,
 });
 
-export type VerdocsEnvelopeDocumentPageEvents = { onPageRendered: EventName<VerdocsEnvelopeDocumentPageCustomEvent<IDocumentPageInfo>> };
+export type VerdocsEnvelopeDocumentPageEvents = {
+  onPageRendered: EventName<VerdocsEnvelopeDocumentPageCustomEvent<IDocumentPageInfo>>
+};
 
 export const VerdocsEnvelopeDocumentPage: StencilReactComponent<VerdocsEnvelopeDocumentPageElement, VerdocsEnvelopeDocumentPageEvents, Components.VerdocsEnvelopeDocumentPage> = /*@__PURE__*/ createComponent<VerdocsEnvelopeDocumentPageElement, VerdocsEnvelopeDocumentPageEvents, Components.VerdocsEnvelopeDocumentPage>({
     tagName: 'verdocs-envelope-document-page',
     elementClass: VerdocsEnvelopeDocumentPageElement,
     // @ts-ignore - ignore potential React type mismatches between the Stencil Output Target and your project.
     react: React,
-    events: { onPageRendered: 'pageRendered' } as VerdocsEnvelopeDocumentPageEvents,
-    defineCustomElement: defineVerdocsEnvelopeDocumentPage
+    events: {
+      onPageRendered: 'pageRendered'
+    } as VerdocsEnvelopeDocumentPageEvents,
+    defineCustomElement: defineVerdocsEnvelopeDocumentPage,
 });
 
 export type VerdocsEnvelopeRecipientLinkEvents = {
-    onNext: EventName<VerdocsEnvelopeRecipientLinkCustomEvent<{ envelope: IEnvelope }>>,
-    onSdkError: EventName<VerdocsEnvelopeRecipientLinkCustomEvent<SDKError>>
+  onNext: EventName<VerdocsEnvelopeRecipientLinkCustomEvent<{envelope: IEnvelope}>>,
+  onSdkError: EventName<VerdocsEnvelopeRecipientLinkCustomEvent<SDKError>>
 };
 
 export const VerdocsEnvelopeRecipientLink: StencilReactComponent<VerdocsEnvelopeRecipientLinkElement, VerdocsEnvelopeRecipientLinkEvents, Components.VerdocsEnvelopeRecipientLink> = /*@__PURE__*/ createComponent<VerdocsEnvelopeRecipientLinkElement, VerdocsEnvelopeRecipientLinkEvents, Components.VerdocsEnvelopeRecipientLink>({
@@ -376,17 +411,17 @@ export const VerdocsEnvelopeRecipientLink: StencilReactComponent<VerdocsEnvelope
     // @ts-ignore - ignore potential React type mismatches between the Stencil Output Target and your project.
     react: React,
     events: {
-        onNext: 'next',
-        onSdkError: 'sdkError'
+      onNext: 'next',
+      onSdkError: 'sdkError'
     } as VerdocsEnvelopeRecipientLinkEvents,
-    defineCustomElement: defineVerdocsEnvelopeRecipientLink
+    defineCustomElement: defineVerdocsEnvelopeRecipientLink,
 });
 
 export type VerdocsEnvelopeRecipientSummaryEvents = {
-    onAnother: EventName<VerdocsEnvelopeRecipientSummaryCustomEvent<{ envelope: IEnvelope }>>,
-    onView: EventName<VerdocsEnvelopeRecipientSummaryCustomEvent<{ envelope: IEnvelope }>>,
-    onNext: EventName<VerdocsEnvelopeRecipientSummaryCustomEvent<{ envelope: IEnvelope }>>,
-    onSdkError: EventName<VerdocsEnvelopeRecipientSummaryCustomEvent<SDKError>>
+  onAnother: EventName<VerdocsEnvelopeRecipientSummaryCustomEvent<{envelope: IEnvelope}>>,
+  onView: EventName<VerdocsEnvelopeRecipientSummaryCustomEvent<{envelope: IEnvelope}>>,
+  onNext: EventName<VerdocsEnvelopeRecipientSummaryCustomEvent<{envelope: IEnvelope}>>,
+  onSdkError: EventName<VerdocsEnvelopeRecipientSummaryCustomEvent<SDKError>>
 };
 
 export const VerdocsEnvelopeRecipientSummary: StencilReactComponent<VerdocsEnvelopeRecipientSummaryElement, VerdocsEnvelopeRecipientSummaryEvents, Components.VerdocsEnvelopeRecipientSummary> = /*@__PURE__*/ createComponent<VerdocsEnvelopeRecipientSummaryElement, VerdocsEnvelopeRecipientSummaryEvents, Components.VerdocsEnvelopeRecipientSummary>({
@@ -395,19 +430,19 @@ export const VerdocsEnvelopeRecipientSummary: StencilReactComponent<VerdocsEnvel
     // @ts-ignore - ignore potential React type mismatches between the Stencil Output Target and your project.
     react: React,
     events: {
-        onAnother: 'another',
-        onView: 'view',
-        onNext: 'next',
-        onSdkError: 'sdkError'
+      onAnother: 'another',
+      onView: 'view',
+      onNext: 'next',
+      onSdkError: 'sdkError'
     } as VerdocsEnvelopeRecipientSummaryEvents,
-    defineCustomElement: defineVerdocsEnvelopeRecipientSummary
+    defineCustomElement: defineVerdocsEnvelopeRecipientSummary,
 });
 
 export type VerdocsEnvelopeSidebarEvents = {
-    onSdkError: EventName<VerdocsEnvelopeSidebarCustomEvent<SDKError>>,
-    onEnvelopeUpdated: EventName<VerdocsEnvelopeSidebarCustomEvent<{ endpoint: VerdocsEndpoint; envelope: IEnvelope; event: string }>>,
-    onToggle: EventName<VerdocsEnvelopeSidebarCustomEvent<{ open: boolean }>>,
-    onAnother: EventName<VerdocsEnvelopeSidebarCustomEvent<{ envelope: IEnvelope }>>
+  onSdkError: EventName<VerdocsEnvelopeSidebarCustomEvent<SDKError>>,
+  onEnvelopeUpdated: EventName<VerdocsEnvelopeSidebarCustomEvent<{endpoint: VerdocsEndpoint; envelope: IEnvelope; event: string}>>,
+  onToggle: EventName<VerdocsEnvelopeSidebarCustomEvent<{open: boolean}>>,
+  onAnother: EventName<VerdocsEnvelopeSidebarCustomEvent<{envelope: IEnvelope}>>
 };
 
 export const VerdocsEnvelopeSidebar: StencilReactComponent<VerdocsEnvelopeSidebarElement, VerdocsEnvelopeSidebarEvents, Components.VerdocsEnvelopeSidebar> = /*@__PURE__*/ createComponent<VerdocsEnvelopeSidebarElement, VerdocsEnvelopeSidebarEvents, Components.VerdocsEnvelopeSidebar>({
@@ -416,17 +451,17 @@ export const VerdocsEnvelopeSidebar: StencilReactComponent<VerdocsEnvelopeSideba
     // @ts-ignore - ignore potential React type mismatches between the Stencil Output Target and your project.
     react: React,
     events: {
-        onSdkError: 'sdkError',
-        onEnvelopeUpdated: 'envelopeUpdated',
-        onToggle: 'toggle',
-        onAnother: 'another'
+      onSdkError: 'sdkError',
+      onEnvelopeUpdated: 'envelopeUpdated',
+      onToggle: 'toggle',
+      onAnother: 'another'
     } as VerdocsEnvelopeSidebarEvents,
-    defineCustomElement: defineVerdocsEnvelopeSidebar
+    defineCustomElement: defineVerdocsEnvelopeSidebar,
 });
 
 export type VerdocsEnvelopeUpdateRecipientEvents = {
-    onNext: EventName<VerdocsEnvelopeUpdateRecipientCustomEvent<{ action: 'cancel' | 'save'; originalRecipient: IRecipient; updatedRecipient: IRecipient }>>,
-    onSdkError: EventName<VerdocsEnvelopeUpdateRecipientCustomEvent<SDKError>>
+  onNext: EventName<VerdocsEnvelopeUpdateRecipientCustomEvent<{action: 'cancel' | 'save'; originalRecipient: IRecipient; updatedRecipient: IRecipient}>>,
+  onSdkError: EventName<VerdocsEnvelopeUpdateRecipientCustomEvent<SDKError>>
 };
 
 export const VerdocsEnvelopeUpdateRecipient: StencilReactComponent<VerdocsEnvelopeUpdateRecipientElement, VerdocsEnvelopeUpdateRecipientEvents, Components.VerdocsEnvelopeUpdateRecipient> = /*@__PURE__*/ createComponent<VerdocsEnvelopeUpdateRecipientElement, VerdocsEnvelopeUpdateRecipientEvents, Components.VerdocsEnvelopeUpdateRecipient>({
@@ -435,20 +470,20 @@ export const VerdocsEnvelopeUpdateRecipient: StencilReactComponent<VerdocsEnvelo
     // @ts-ignore - ignore potential React type mismatches between the Stencil Output Target and your project.
     react: React,
     events: {
-        onNext: 'next',
-        onSdkError: 'sdkError'
+      onNext: 'next',
+      onSdkError: 'sdkError'
     } as VerdocsEnvelopeUpdateRecipientEvents,
-    defineCustomElement: defineVerdocsEnvelopeUpdateRecipient
+    defineCustomElement: defineVerdocsEnvelopeUpdateRecipient,
 });
 
 export type VerdocsEnvelopesListEvents = {
-    onChangeView: EventName<VerdocsEnvelopesListCustomEvent<'all' | 'inbox' | 'sent' | 'completed' | 'action' | 'waiting'>>,
-    onChangeStatus: EventName<VerdocsEnvelopesListCustomEvent<TEnvelopeStatus | 'all'>>,
-    onChangeSort: EventName<VerdocsEnvelopesListCustomEvent<'name' | 'created_at' | 'updated_at' | 'canceled_at' | 'status'>>,
-    onChangeMatch: EventName<VerdocsEnvelopesListCustomEvent<string>>,
-    onSdkError: EventName<VerdocsEnvelopesListCustomEvent<SDKError>>,
-    onViewEnvelope: EventName<VerdocsEnvelopesListCustomEvent<{ endpoint: VerdocsEndpoint; envelope: IEnvelope }>>,
-    onFinishEnvelope: EventName<VerdocsEnvelopesListCustomEvent<{ endpoint: VerdocsEndpoint; envelope: IEnvelope }>>
+  onChangeView: EventName<VerdocsEnvelopesListCustomEvent<'all' | 'inbox' | 'sent' | 'completed' | 'action' | 'waiting'>>,
+  onChangeStatus: EventName<VerdocsEnvelopesListCustomEvent<TEnvelopeStatus | 'all'>>,
+  onChangeSort: EventName<VerdocsEnvelopesListCustomEvent<'name' | 'created_at' | 'updated_at' | 'canceled_at' | 'status'>>,
+  onChangeMatch: EventName<VerdocsEnvelopesListCustomEvent<string>>,
+  onSdkError: EventName<VerdocsEnvelopesListCustomEvent<SDKError>>,
+  onViewEnvelope: EventName<VerdocsEnvelopesListCustomEvent<{endpoint: VerdocsEndpoint; envelope: IEnvelope}>>,
+  onFinishEnvelope: EventName<VerdocsEnvelopesListCustomEvent<{endpoint: VerdocsEndpoint; envelope: IEnvelope}>>
 };
 
 export const VerdocsEnvelopesList: StencilReactComponent<VerdocsEnvelopesListElement, VerdocsEnvelopesListEvents, Components.VerdocsEnvelopesList> = /*@__PURE__*/ createComponent<VerdocsEnvelopesListElement, VerdocsEnvelopesListEvents, Components.VerdocsEnvelopesList>({
@@ -457,21 +492,21 @@ export const VerdocsEnvelopesList: StencilReactComponent<VerdocsEnvelopesListEle
     // @ts-ignore - ignore potential React type mismatches between the Stencil Output Target and your project.
     react: React,
     events: {
-        onChangeView: 'changeView',
-        onChangeStatus: 'changeStatus',
-        onChangeSort: 'changeSort',
-        onChangeMatch: 'changeMatch',
-        onSdkError: 'sdkError',
-        onViewEnvelope: 'viewEnvelope',
-        onFinishEnvelope: 'finishEnvelope'
+      onChangeView: 'changeView',
+      onChangeStatus: 'changeStatus',
+      onChangeSort: 'changeSort',
+      onChangeMatch: 'changeMatch',
+      onSdkError: 'sdkError',
+      onViewEnvelope: 'viewEnvelope',
+      onFinishEnvelope: 'finishEnvelope'
     } as VerdocsEnvelopesListEvents,
-    defineCustomElement: defineVerdocsEnvelopesList
+    defineCustomElement: defineVerdocsEnvelopesList,
 });
 
 export type VerdocsFieldAttachmentEvents = {
-    onSettingsChanged: EventName<VerdocsFieldAttachmentCustomEvent<{ fieldName: string; field: ITemplateField }>>,
-    onAttached: EventName<VerdocsFieldAttachmentCustomEvent<ISelectedFile>>,
-    onDeleted: EventName<VerdocsFieldAttachmentCustomEvent<{ fieldName: string }>>
+  onSettingsChanged: EventName<VerdocsFieldAttachmentCustomEvent<{fieldName: string; field: ITemplateField}>>,
+  onAttached: EventName<VerdocsFieldAttachmentCustomEvent<ISelectedFile>>,
+  onDeleted: EventName<VerdocsFieldAttachmentCustomEvent<{fieldName: string}>>
 };
 
 export const VerdocsFieldAttachment: StencilReactComponent<VerdocsFieldAttachmentElement, VerdocsFieldAttachmentEvents, Components.VerdocsFieldAttachment> = /*@__PURE__*/ createComponent<VerdocsFieldAttachmentElement, VerdocsFieldAttachmentEvents, Components.VerdocsFieldAttachment>({
@@ -480,16 +515,16 @@ export const VerdocsFieldAttachment: StencilReactComponent<VerdocsFieldAttachmen
     // @ts-ignore - ignore potential React type mismatches between the Stencil Output Target and your project.
     react: React,
     events: {
-        onSettingsChanged: 'settingsChanged',
-        onAttached: 'attached',
-        onDeleted: 'deleted'
+      onSettingsChanged: 'settingsChanged',
+      onAttached: 'attached',
+      onDeleted: 'deleted'
     } as VerdocsFieldAttachmentEvents,
-    defineCustomElement: defineVerdocsFieldAttachment
+    defineCustomElement: defineVerdocsFieldAttachment,
 });
 
 export type VerdocsFieldCheckboxEvents = {
-    onSettingsChanged: EventName<VerdocsFieldCheckboxCustomEvent<{ fieldName: string; field: ITemplateField }>>,
-    onDeleted: EventName<VerdocsFieldCheckboxCustomEvent<{ fieldName: string }>>
+  onSettingsChanged: EventName<VerdocsFieldCheckboxCustomEvent<{fieldName: string; field: ITemplateField}>>,
+  onDeleted: EventName<VerdocsFieldCheckboxCustomEvent<{fieldName: string}>>
 };
 
 export const VerdocsFieldCheckbox: StencilReactComponent<VerdocsFieldCheckboxElement, VerdocsFieldCheckboxEvents, Components.VerdocsFieldCheckbox> = /*@__PURE__*/ createComponent<VerdocsFieldCheckboxElement, VerdocsFieldCheckboxEvents, Components.VerdocsFieldCheckbox>({
@@ -498,16 +533,16 @@ export const VerdocsFieldCheckbox: StencilReactComponent<VerdocsFieldCheckboxEle
     // @ts-ignore - ignore potential React type mismatches between the Stencil Output Target and your project.
     react: React,
     events: {
-        onSettingsChanged: 'settingsChanged',
-        onDeleted: 'deleted'
+      onSettingsChanged: 'settingsChanged',
+      onDeleted: 'deleted'
     } as VerdocsFieldCheckboxEvents,
-    defineCustomElement: defineVerdocsFieldCheckbox
+    defineCustomElement: defineVerdocsFieldCheckbox,
 });
 
 export type VerdocsFieldDateEvents = {
-    onSettingsPress: EventName<VerdocsFieldDateCustomEvent<any>>,
-    onSettingsChanged: EventName<VerdocsFieldDateCustomEvent<{ fieldName: string; field: ITemplateField }>>,
-    onDeleted: EventName<VerdocsFieldDateCustomEvent<{ fieldName: string }>>
+  onSettingsPress: EventName<VerdocsFieldDateCustomEvent<any>>,
+  onSettingsChanged: EventName<VerdocsFieldDateCustomEvent<{fieldName: string; field: ITemplateField}>>,
+  onDeleted: EventName<VerdocsFieldDateCustomEvent<{fieldName: string}>>
 };
 
 export const VerdocsFieldDate: StencilReactComponent<VerdocsFieldDateElement, VerdocsFieldDateEvents, Components.VerdocsFieldDate> = /*@__PURE__*/ createComponent<VerdocsFieldDateElement, VerdocsFieldDateEvents, Components.VerdocsFieldDate>({
@@ -516,17 +551,17 @@ export const VerdocsFieldDate: StencilReactComponent<VerdocsFieldDateElement, Ve
     // @ts-ignore - ignore potential React type mismatches between the Stencil Output Target and your project.
     react: React,
     events: {
-        onSettingsPress: 'settingsPress',
-        onSettingsChanged: 'settingsChanged',
-        onDeleted: 'deleted'
+      onSettingsPress: 'settingsPress',
+      onSettingsChanged: 'settingsChanged',
+      onDeleted: 'deleted'
     } as VerdocsFieldDateEvents,
-    defineCustomElement: defineVerdocsFieldDate
+    defineCustomElement: defineVerdocsFieldDate,
 });
 
 export type VerdocsFieldDropdownEvents = {
-    onFieldChange: EventName<VerdocsFieldDropdownCustomEvent<string>>,
-    onSettingsChanged: EventName<VerdocsFieldDropdownCustomEvent<{ fieldName: string; field: ITemplateField }>>,
-    onDeleted: EventName<VerdocsFieldDropdownCustomEvent<{ fieldName: string }>>
+  onFieldChange: EventName<VerdocsFieldDropdownCustomEvent<string>>,
+  onSettingsChanged: EventName<VerdocsFieldDropdownCustomEvent<{fieldName: string; field: ITemplateField}>>,
+  onDeleted: EventName<VerdocsFieldDropdownCustomEvent<{fieldName: string}>>
 };
 
 export const VerdocsFieldDropdown: StencilReactComponent<VerdocsFieldDropdownElement, VerdocsFieldDropdownEvents, Components.VerdocsFieldDropdown> = /*@__PURE__*/ createComponent<VerdocsFieldDropdownElement, VerdocsFieldDropdownEvents, Components.VerdocsFieldDropdown>({
@@ -535,20 +570,20 @@ export const VerdocsFieldDropdown: StencilReactComponent<VerdocsFieldDropdownEle
     // @ts-ignore - ignore potential React type mismatches between the Stencil Output Target and your project.
     react: React,
     events: {
-        onFieldChange: 'fieldChange',
-        onSettingsChanged: 'settingsChanged',
-        onDeleted: 'deleted'
+      onFieldChange: 'fieldChange',
+      onSettingsChanged: 'settingsChanged',
+      onDeleted: 'deleted'
     } as VerdocsFieldDropdownEvents,
-    defineCustomElement: defineVerdocsFieldDropdown
+    defineCustomElement: defineVerdocsFieldDropdown,
 });
 
 export type VerdocsFieldInitialEvents = {
-    onAdopt: EventName<VerdocsFieldInitialCustomEvent<string>>,
-    onExit: EventName<VerdocsFieldInitialCustomEvent<any>>,
-    onFieldChange: EventName<VerdocsFieldInitialCustomEvent<string>>,
-    onSettingsChanged: EventName<VerdocsFieldInitialCustomEvent<{ fieldName: string; field: ITemplateField }>>,
-    onSettingsPress: EventName<VerdocsFieldInitialCustomEvent<any>>,
-    onDeleted: EventName<VerdocsFieldInitialCustomEvent<{ fieldName: string }>>
+  onAdopt: EventName<VerdocsFieldInitialCustomEvent<string>>,
+  onExit: EventName<VerdocsFieldInitialCustomEvent<any>>,
+  onFieldChange: EventName<VerdocsFieldInitialCustomEvent<string>>,
+  onSettingsChanged: EventName<VerdocsFieldInitialCustomEvent<{fieldName: string; field: ITemplateField}>>,
+  onSettingsPress: EventName<VerdocsFieldInitialCustomEvent<any>>,
+  onDeleted: EventName<VerdocsFieldInitialCustomEvent<{fieldName: string}>>
 };
 
 export const VerdocsFieldInitial: StencilReactComponent<VerdocsFieldInitialElement, VerdocsFieldInitialEvents, Components.VerdocsFieldInitial> = /*@__PURE__*/ createComponent<VerdocsFieldInitialElement, VerdocsFieldInitialEvents, Components.VerdocsFieldInitial>({
@@ -557,19 +592,19 @@ export const VerdocsFieldInitial: StencilReactComponent<VerdocsFieldInitialEleme
     // @ts-ignore - ignore potential React type mismatches between the Stencil Output Target and your project.
     react: React,
     events: {
-        onAdopt: 'adopt',
-        onExit: 'exit',
-        onFieldChange: 'fieldChange',
-        onSettingsChanged: 'settingsChanged',
-        onSettingsPress: 'settingsPress',
-        onDeleted: 'deleted'
+      onAdopt: 'adopt',
+      onExit: 'exit',
+      onFieldChange: 'fieldChange',
+      onSettingsChanged: 'settingsChanged',
+      onSettingsPress: 'settingsPress',
+      onDeleted: 'deleted'
     } as VerdocsFieldInitialEvents,
-    defineCustomElement: defineVerdocsFieldInitial
+    defineCustomElement: defineVerdocsFieldInitial,
 });
 
 export type VerdocsFieldPaymentEvents = {
-    onSettingsChanged: EventName<VerdocsFieldPaymentCustomEvent<{ fieldName: string; field: ITemplateField }>>,
-    onDeleted: EventName<VerdocsFieldPaymentCustomEvent<{ fieldName: string }>>
+  onSettingsChanged: EventName<VerdocsFieldPaymentCustomEvent<{fieldName: string; field: ITemplateField}>>,
+  onDeleted: EventName<VerdocsFieldPaymentCustomEvent<{fieldName: string}>>
 };
 
 export const VerdocsFieldPayment: StencilReactComponent<VerdocsFieldPaymentElement, VerdocsFieldPaymentEvents, Components.VerdocsFieldPayment> = /*@__PURE__*/ createComponent<VerdocsFieldPaymentElement, VerdocsFieldPaymentEvents, Components.VerdocsFieldPayment>({
@@ -578,15 +613,15 @@ export const VerdocsFieldPayment: StencilReactComponent<VerdocsFieldPaymentEleme
     // @ts-ignore - ignore potential React type mismatches between the Stencil Output Target and your project.
     react: React,
     events: {
-        onSettingsChanged: 'settingsChanged',
-        onDeleted: 'deleted'
+      onSettingsChanged: 'settingsChanged',
+      onDeleted: 'deleted'
     } as VerdocsFieldPaymentEvents,
-    defineCustomElement: defineVerdocsFieldPayment
+    defineCustomElement: defineVerdocsFieldPayment,
 });
 
 export type VerdocsFieldRadioEvents = {
-    onSettingsChanged: EventName<VerdocsFieldRadioCustomEvent<{ fieldName: string; field: ITemplateField }>>,
-    onDeleted: EventName<VerdocsFieldRadioCustomEvent<{ fieldName: string }>>
+  onSettingsChanged: EventName<VerdocsFieldRadioCustomEvent<{fieldName: string; field: ITemplateField}>>,
+  onDeleted: EventName<VerdocsFieldRadioCustomEvent<{fieldName: string}>>
 };
 
 export const VerdocsFieldRadio: StencilReactComponent<VerdocsFieldRadioElement, VerdocsFieldRadioEvents, Components.VerdocsFieldRadio> = /*@__PURE__*/ createComponent<VerdocsFieldRadioElement, VerdocsFieldRadioEvents, Components.VerdocsFieldRadio>({
@@ -595,18 +630,18 @@ export const VerdocsFieldRadio: StencilReactComponent<VerdocsFieldRadioElement, 
     // @ts-ignore - ignore potential React type mismatches between the Stencil Output Target and your project.
     react: React,
     events: {
-        onSettingsChanged: 'settingsChanged',
-        onDeleted: 'deleted'
+      onSettingsChanged: 'settingsChanged',
+      onDeleted: 'deleted'
     } as VerdocsFieldRadioEvents,
-    defineCustomElement: defineVerdocsFieldRadio
+    defineCustomElement: defineVerdocsFieldRadio,
 });
 
 export type VerdocsFieldSignatureEvents = {
-    onFieldChange: EventName<VerdocsFieldSignatureCustomEvent<string>>,
-    onSettingsPress: EventName<VerdocsFieldSignatureCustomEvent<any>>,
-    onSettingsChanged: EventName<VerdocsFieldSignatureCustomEvent<{ fieldName: string; field: ITemplateField }>>,
-    onDeleted: EventName<VerdocsFieldSignatureCustomEvent<{ fieldName: string }>>,
-    onAdopt: EventName<VerdocsFieldSignatureCustomEvent<any>>
+  onFieldChange: EventName<VerdocsFieldSignatureCustomEvent<string>>,
+  onSettingsPress: EventName<VerdocsFieldSignatureCustomEvent<any>>,
+  onSettingsChanged: EventName<VerdocsFieldSignatureCustomEvent<{fieldName: string; field: ITemplateField}>>,
+  onDeleted: EventName<VerdocsFieldSignatureCustomEvent<{fieldName: string}>>,
+  onAdopt: EventName<VerdocsFieldSignatureCustomEvent<any>>
 };
 
 export const VerdocsFieldSignature: StencilReactComponent<VerdocsFieldSignatureElement, VerdocsFieldSignatureEvents, Components.VerdocsFieldSignature> = /*@__PURE__*/ createComponent<VerdocsFieldSignatureElement, VerdocsFieldSignatureEvents, Components.VerdocsFieldSignature>({
@@ -615,18 +650,18 @@ export const VerdocsFieldSignature: StencilReactComponent<VerdocsFieldSignatureE
     // @ts-ignore - ignore potential React type mismatches between the Stencil Output Target and your project.
     react: React,
     events: {
-        onFieldChange: 'fieldChange',
-        onSettingsPress: 'settingsPress',
-        onSettingsChanged: 'settingsChanged',
-        onDeleted: 'deleted',
-        onAdopt: 'adopt'
+      onFieldChange: 'fieldChange',
+      onSettingsPress: 'settingsPress',
+      onSettingsChanged: 'settingsChanged',
+      onDeleted: 'deleted',
+      onAdopt: 'adopt'
     } as VerdocsFieldSignatureEvents,
-    defineCustomElement: defineVerdocsFieldSignature
+    defineCustomElement: defineVerdocsFieldSignature,
 });
 
 export type VerdocsFieldTextareaEvents = {
-    onSettingsChanged: EventName<VerdocsFieldTextareaCustomEvent<{ fieldName: string; field: ITemplateField }>>,
-    onDeleted: EventName<VerdocsFieldTextareaCustomEvent<{ fieldName: string }>>
+  onSettingsChanged: EventName<VerdocsFieldTextareaCustomEvent<{fieldName: string; field: ITemplateField}>>,
+  onDeleted: EventName<VerdocsFieldTextareaCustomEvent<{fieldName: string}>>
 };
 
 export const VerdocsFieldTextarea: StencilReactComponent<VerdocsFieldTextareaElement, VerdocsFieldTextareaEvents, Components.VerdocsFieldTextarea> = /*@__PURE__*/ createComponent<VerdocsFieldTextareaElement, VerdocsFieldTextareaEvents, Components.VerdocsFieldTextarea>({
@@ -635,15 +670,15 @@ export const VerdocsFieldTextarea: StencilReactComponent<VerdocsFieldTextareaEle
     // @ts-ignore - ignore potential React type mismatches between the Stencil Output Target and your project.
     react: React,
     events: {
-        onSettingsChanged: 'settingsChanged',
-        onDeleted: 'deleted'
+      onSettingsChanged: 'settingsChanged',
+      onDeleted: 'deleted'
     } as VerdocsFieldTextareaEvents,
-    defineCustomElement: defineVerdocsFieldTextarea
+    defineCustomElement: defineVerdocsFieldTextarea,
 });
 
 export type VerdocsFieldTextboxEvents = {
-    onSettingsChanged: EventName<VerdocsFieldTextboxCustomEvent<{ fieldName: string; field: ITemplateField }>>,
-    onDeleted: EventName<VerdocsFieldTextboxCustomEvent<{ fieldName: string }>>
+  onSettingsChanged: EventName<VerdocsFieldTextboxCustomEvent<{fieldName: string; field: ITemplateField}>>,
+  onDeleted: EventName<VerdocsFieldTextboxCustomEvent<{fieldName: string}>>
 };
 
 export const VerdocsFieldTextbox: StencilReactComponent<VerdocsFieldTextboxElement, VerdocsFieldTextboxEvents, Components.VerdocsFieldTextbox> = /*@__PURE__*/ createComponent<VerdocsFieldTextboxElement, VerdocsFieldTextboxEvents, Components.VerdocsFieldTextbox>({
@@ -652,15 +687,15 @@ export const VerdocsFieldTextbox: StencilReactComponent<VerdocsFieldTextboxEleme
     // @ts-ignore - ignore potential React type mismatches between the Stencil Output Target and your project.
     react: React,
     events: {
-        onSettingsChanged: 'settingsChanged',
-        onDeleted: 'deleted'
+      onSettingsChanged: 'settingsChanged',
+      onDeleted: 'deleted'
     } as VerdocsFieldTextboxEvents,
-    defineCustomElement: defineVerdocsFieldTextbox
+    defineCustomElement: defineVerdocsFieldTextbox,
 });
 
 export type VerdocsFieldTimestampEvents = {
-    onSettingsChanged: EventName<VerdocsFieldTimestampCustomEvent<{ fieldName: string; field: ITemplateField }>>,
-    onDeleted: EventName<VerdocsFieldTimestampCustomEvent<{ fieldName: string }>>
+  onSettingsChanged: EventName<VerdocsFieldTimestampCustomEvent<{fieldName: string; field: ITemplateField}>>,
+  onDeleted: EventName<VerdocsFieldTimestampCustomEvent<{fieldName: string}>>
 };
 
 export const VerdocsFieldTimestamp: StencilReactComponent<VerdocsFieldTimestampElement, VerdocsFieldTimestampEvents, Components.VerdocsFieldTimestamp> = /*@__PURE__*/ createComponent<VerdocsFieldTimestampElement, VerdocsFieldTimestampEvents, Components.VerdocsFieldTimestamp>({
@@ -669,26 +704,30 @@ export const VerdocsFieldTimestamp: StencilReactComponent<VerdocsFieldTimestampE
     // @ts-ignore - ignore potential React type mismatches between the Stencil Output Target and your project.
     react: React,
     events: {
-        onSettingsChanged: 'settingsChanged',
-        onDeleted: 'deleted'
+      onSettingsChanged: 'settingsChanged',
+      onDeleted: 'deleted'
     } as VerdocsFieldTimestampEvents,
-    defineCustomElement: defineVerdocsFieldTimestamp
+    defineCustomElement: defineVerdocsFieldTimestamp,
 });
 
-export type VerdocsFileChooserEvents = { onFileSelected: EventName<VerdocsFileChooserCustomEvent<{ file: File | null }>> };
+export type VerdocsFileChooserEvents = {
+  onFileSelected: EventName<VerdocsFileChooserCustomEvent<{file: File | null}>>
+};
 
 export const VerdocsFileChooser: StencilReactComponent<VerdocsFileChooserElement, VerdocsFileChooserEvents, Components.VerdocsFileChooser> = /*@__PURE__*/ createComponent<VerdocsFileChooserElement, VerdocsFileChooserEvents, Components.VerdocsFileChooser>({
     tagName: 'verdocs-file-chooser',
     elementClass: VerdocsFileChooserElement,
     // @ts-ignore - ignore potential React type mismatches between the Stencil Output Target and your project.
     react: React,
-    events: { onFileSelected: 'fileSelected' } as VerdocsFileChooserEvents,
-    defineCustomElement: defineVerdocsFileChooser
+    events: {
+      onFileSelected: 'fileSelected'
+    } as VerdocsFileChooserEvents,
+    defineCustomElement: defineVerdocsFileChooser,
 });
 
 export type VerdocsFlagEvents = {
-    onSkip: EventName<VerdocsFlagCustomEvent<void>>,
-    onFlagClick: EventName<VerdocsFlagCustomEvent<void>>
+  onSkip: EventName<VerdocsFlagCustomEvent<void>>,
+  onFlagClick: EventName<VerdocsFlagCustomEvent<void>>
 };
 
 export const VerdocsFlag: StencilReactComponent<VerdocsFlagElement, VerdocsFlagEvents, Components.VerdocsFlag> = /*@__PURE__*/ createComponent<VerdocsFlagElement, VerdocsFlagEvents, Components.VerdocsFlag>({
@@ -697,10 +736,10 @@ export const VerdocsFlag: StencilReactComponent<VerdocsFlagElement, VerdocsFlagE
     // @ts-ignore - ignore potential React type mismatches between the Stencil Output Target and your project.
     react: React,
     events: {
-        onSkip: 'skip',
-        onFlagClick: 'flagClick'
+      onSkip: 'skip',
+      onFlagClick: 'flagClick'
     } as VerdocsFlagEvents,
-    defineCustomElement: defineVerdocsFlag
+    defineCustomElement: defineVerdocsFlag,
 });
 
 export type VerdocsHelpIconEvents = NonNullable<unknown>;
@@ -711,13 +750,13 @@ export const VerdocsHelpIcon: StencilReactComponent<VerdocsHelpIconElement, Verd
     // @ts-ignore - ignore potential React type mismatches between the Stencil Output Target and your project.
     react: React,
     events: {} as VerdocsHelpIconEvents,
-    defineCustomElement: defineVerdocsHelpIcon
+    defineCustomElement: defineVerdocsHelpIcon,
 });
 
 export type VerdocsIdScanDialogEvents = {
-    onNext: EventName<VerdocsIdScanDialogCustomEvent<{ response: ISignerTokenResponse }>>,
-    onExit: EventName<VerdocsIdScanDialogCustomEvent<any>>,
-    onVerificationFailed: EventName<VerdocsIdScanDialogCustomEvent<{ message: string }>>
+  onNext: EventName<VerdocsIdScanDialogCustomEvent<{response: ISignerTokenResponse}>>,
+  onExit: EventName<VerdocsIdScanDialogCustomEvent<any>>,
+  onVerificationFailed: EventName<VerdocsIdScanDialogCustomEvent<{message: string}>>
 };
 
 export const VerdocsIdScanDialog: StencilReactComponent<VerdocsIdScanDialogElement, VerdocsIdScanDialogEvents, Components.VerdocsIdScanDialog> = /*@__PURE__*/ createComponent<VerdocsIdScanDialogElement, VerdocsIdScanDialogEvents, Components.VerdocsIdScanDialog>({
@@ -726,16 +765,16 @@ export const VerdocsIdScanDialog: StencilReactComponent<VerdocsIdScanDialogEleme
     // @ts-ignore - ignore potential React type mismatches between the Stencil Output Target and your project.
     react: React,
     events: {
-        onNext: 'next',
-        onExit: 'exit',
-        onVerificationFailed: 'verificationFailed'
+      onNext: 'next',
+      onExit: 'exit',
+      onVerificationFailed: 'verificationFailed'
     } as VerdocsIdScanDialogEvents,
-    defineCustomElement: defineVerdocsIdScanDialog
+    defineCustomElement: defineVerdocsIdScanDialog,
 });
 
 export type VerdocsInitialDialogEvents = {
-    onNext: EventName<VerdocsInitialDialogCustomEvent<string>>,
-    onExit: EventName<VerdocsInitialDialogCustomEvent<any>>
+  onNext: EventName<VerdocsInitialDialogCustomEvent<string>>,
+  onExit: EventName<VerdocsInitialDialogCustomEvent<any>>
 };
 
 export const VerdocsInitialDialog: StencilReactComponent<VerdocsInitialDialogElement, VerdocsInitialDialogEvents, Components.VerdocsInitialDialog> = /*@__PURE__*/ createComponent<VerdocsInitialDialogElement, VerdocsInitialDialogEvents, Components.VerdocsInitialDialog>({
@@ -744,16 +783,16 @@ export const VerdocsInitialDialog: StencilReactComponent<VerdocsInitialDialogEle
     // @ts-ignore - ignore potential React type mismatches between the Stencil Output Target and your project.
     react: React,
     events: {
-        onNext: 'next',
-        onExit: 'exit'
+      onNext: 'next',
+      onExit: 'exit'
     } as VerdocsInitialDialogEvents,
-    defineCustomElement: defineVerdocsInitialDialog
+    defineCustomElement: defineVerdocsInitialDialog,
 });
 
 export type VerdocsKbaDialogEvents = {
-    onExit: EventName<VerdocsKbaDialogCustomEvent<any>>,
-    onPinEntered: EventName<VerdocsKbaDialogCustomEvent<string | IRecipient>>,
-    onNext: EventName<VerdocsKbaDialogCustomEvent<string | IRecipient | string[]>>
+  onExit: EventName<VerdocsKbaDialogCustomEvent<any>>,
+  onPinEntered: EventName<VerdocsKbaDialogCustomEvent<string | IRecipient>>,
+  onNext: EventName<VerdocsKbaDialogCustomEvent<string | IRecipient | string[]>>
 };
 
 export const VerdocsKbaDialog: StencilReactComponent<VerdocsKbaDialogElement, VerdocsKbaDialogEvents, Components.VerdocsKbaDialog> = /*@__PURE__*/ createComponent<VerdocsKbaDialogElement, VerdocsKbaDialogEvents, Components.VerdocsKbaDialog>({
@@ -762,11 +801,11 @@ export const VerdocsKbaDialog: StencilReactComponent<VerdocsKbaDialogElement, Ve
     // @ts-ignore - ignore potential React type mismatches between the Stencil Output Target and your project.
     react: React,
     events: {
-        onExit: 'exit',
-        onPinEntered: 'pinEntered',
-        onNext: 'next'
+      onExit: 'exit',
+      onPinEntered: 'pinEntered',
+      onNext: 'next'
     } as VerdocsKbaDialogEvents,
-    defineCustomElement: defineVerdocsKbaDialog
+    defineCustomElement: defineVerdocsKbaDialog,
 });
 
 export type VerdocsLoaderEvents = NonNullable<unknown>;
@@ -777,34 +816,42 @@ export const VerdocsLoader: StencilReactComponent<VerdocsLoaderElement, VerdocsL
     // @ts-ignore - ignore potential React type mismatches between the Stencil Output Target and your project.
     react: React,
     events: {} as VerdocsLoaderEvents,
-    defineCustomElement: defineVerdocsLoader
+    defineCustomElement: defineVerdocsLoader,
 });
 
-export type VerdocsMenuPanelEvents = { onClose: EventName<VerdocsMenuPanelCustomEvent<void>> };
+export type VerdocsMenuPanelEvents = {
+  onClose: EventName<VerdocsMenuPanelCustomEvent<void>>
+};
 
 export const VerdocsMenuPanel: StencilReactComponent<VerdocsMenuPanelElement, VerdocsMenuPanelEvents, Components.VerdocsMenuPanel> = /*@__PURE__*/ createComponent<VerdocsMenuPanelElement, VerdocsMenuPanelEvents, Components.VerdocsMenuPanel>({
     tagName: 'verdocs-menu-panel',
     elementClass: VerdocsMenuPanelElement,
     // @ts-ignore - ignore potential React type mismatches between the Stencil Output Target and your project.
     react: React,
-    events: { onClose: 'close' } as VerdocsMenuPanelEvents,
-    defineCustomElement: defineVerdocsMenuPanel
+    events: {
+      onClose: 'close'
+    } as VerdocsMenuPanelEvents,
+    defineCustomElement: defineVerdocsMenuPanel,
 });
 
-export type VerdocsMultiselectEvents = { onSelectionChanged: EventName<VerdocsMultiselectCustomEvent<{ selectedOptions: string[] }>> };
+export type VerdocsMultiselectEvents = {
+  onSelectionChanged: EventName<VerdocsMultiselectCustomEvent<{selectedOptions: string[]}>>
+};
 
 export const VerdocsMultiselect: StencilReactComponent<VerdocsMultiselectElement, VerdocsMultiselectEvents, Components.VerdocsMultiselect> = /*@__PURE__*/ createComponent<VerdocsMultiselectElement, VerdocsMultiselectEvents, Components.VerdocsMultiselect>({
     tagName: 'verdocs-multiselect',
     elementClass: VerdocsMultiselectElement,
     // @ts-ignore - ignore potential React type mismatches between the Stencil Output Target and your project.
     react: React,
-    events: { onSelectionChanged: 'selectionChanged' } as VerdocsMultiselectEvents,
-    defineCustomElement: defineVerdocsMultiselect
+    events: {
+      onSelectionChanged: 'selectionChanged'
+    } as VerdocsMultiselectEvents,
+    defineCustomElement: defineVerdocsMultiselect,
 });
 
 export type VerdocsOkDialogEvents = {
-    onNext: EventName<VerdocsOkDialogCustomEvent<any>>,
-    onExit: EventName<VerdocsOkDialogCustomEvent<any>>
+  onNext: EventName<VerdocsOkDialogCustomEvent<any>>,
+  onExit: EventName<VerdocsOkDialogCustomEvent<any>>
 };
 
 export const VerdocsOkDialog: StencilReactComponent<VerdocsOkDialogElement, VerdocsOkDialogEvents, Components.VerdocsOkDialog> = /*@__PURE__*/ createComponent<VerdocsOkDialogElement, VerdocsOkDialogEvents, Components.VerdocsOkDialog>({
@@ -813,10 +860,10 @@ export const VerdocsOkDialog: StencilReactComponent<VerdocsOkDialogElement, Verd
     // @ts-ignore - ignore potential React type mismatches between the Stencil Output Target and your project.
     react: React,
     events: {
-        onNext: 'next',
-        onExit: 'exit'
+      onNext: 'next',
+      onExit: 'exit'
     } as VerdocsOkDialogEvents,
-    defineCustomElement: defineVerdocsOkDialog
+    defineCustomElement: defineVerdocsOkDialog,
 });
 
 export type VerdocsOrganizationCardEvents = NonNullable<unknown>;
@@ -827,12 +874,12 @@ export const VerdocsOrganizationCard: StencilReactComponent<VerdocsOrganizationC
     // @ts-ignore - ignore potential React type mismatches between the Stencil Output Target and your project.
     react: React,
     events: {} as VerdocsOrganizationCardEvents,
-    defineCustomElement: defineVerdocsOrganizationCard
+    defineCustomElement: defineVerdocsOrganizationCard,
 });
 
 export type VerdocsOtpDialogEvents = {
-    onExit: EventName<VerdocsOtpDialogCustomEvent<any>>,
-    onNext: EventName<VerdocsOtpDialogCustomEvent<{ response: ISignerTokenResponse }>>
+  onExit: EventName<VerdocsOtpDialogCustomEvent<any>>,
+  onNext: EventName<VerdocsOtpDialogCustomEvent<{response: ISignerTokenResponse}>>
 };
 
 export const VerdocsOtpDialog: StencilReactComponent<VerdocsOtpDialogElement, VerdocsOtpDialogEvents, Components.VerdocsOtpDialog> = /*@__PURE__*/ createComponent<VerdocsOtpDialogElement, VerdocsOtpDialogEvents, Components.VerdocsOtpDialog>({
@@ -841,26 +888,30 @@ export const VerdocsOtpDialog: StencilReactComponent<VerdocsOtpDialogElement, Ve
     // @ts-ignore - ignore potential React type mismatches between the Stencil Output Target and your project.
     react: React,
     events: {
-        onExit: 'exit',
-        onNext: 'next'
+      onExit: 'exit',
+      onNext: 'next'
     } as VerdocsOtpDialogEvents,
-    defineCustomElement: defineVerdocsOtpDialog
+    defineCustomElement: defineVerdocsOtpDialog,
 });
 
-export type VerdocsPaginationEvents = { onSelectPage: EventName<VerdocsPaginationCustomEvent<{ selectedPage: number }>> };
+export type VerdocsPaginationEvents = {
+  onSelectPage: EventName<VerdocsPaginationCustomEvent<{selectedPage: number}>>
+};
 
 export const VerdocsPagination: StencilReactComponent<VerdocsPaginationElement, VerdocsPaginationEvents, Components.VerdocsPagination> = /*@__PURE__*/ createComponent<VerdocsPaginationElement, VerdocsPaginationEvents, Components.VerdocsPagination>({
     tagName: 'verdocs-pagination',
     elementClass: VerdocsPaginationElement,
     // @ts-ignore - ignore potential React type mismatches between the Stencil Output Target and your project.
     react: React,
-    events: { onSelectPage: 'selectPage' } as VerdocsPaginationEvents,
-    defineCustomElement: defineVerdocsPagination
+    events: {
+      onSelectPage: 'selectPage'
+    } as VerdocsPaginationEvents,
+    defineCustomElement: defineVerdocsPagination,
 });
 
 export type VerdocsPasscodeDialogEvents = {
-    onExit: EventName<VerdocsPasscodeDialogCustomEvent<any>>,
-    onNext: EventName<VerdocsPasscodeDialogCustomEvent<{ response: ISignerTokenResponse }>>
+  onExit: EventName<VerdocsPasscodeDialogCustomEvent<any>>,
+  onNext: EventName<VerdocsPasscodeDialogCustomEvent<{response: ISignerTokenResponse}>>
 };
 
 export const VerdocsPasscodeDialog: StencilReactComponent<VerdocsPasscodeDialogElement, VerdocsPasscodeDialogEvents, Components.VerdocsPasscodeDialog> = /*@__PURE__*/ createComponent<VerdocsPasscodeDialogElement, VerdocsPasscodeDialogEvents, Components.VerdocsPasscodeDialog>({
@@ -869,32 +920,40 @@ export const VerdocsPasscodeDialog: StencilReactComponent<VerdocsPasscodeDialogE
     // @ts-ignore - ignore potential React type mismatches between the Stencil Output Target and your project.
     react: React,
     events: {
-        onExit: 'exit',
-        onNext: 'next'
+      onExit: 'exit',
+      onNext: 'next'
     } as VerdocsPasscodeDialogEvents,
-    defineCustomElement: defineVerdocsPasscodeDialog
+    defineCustomElement: defineVerdocsPasscodeDialog,
 });
 
-export type VerdocsPortalEvents = { onClickAway: EventName<VerdocsPortalCustomEvent<void>> };
+export type VerdocsPortalEvents = {
+  onClickAway: EventName<VerdocsPortalCustomEvent<void>>
+};
 
 export const VerdocsPortal: StencilReactComponent<VerdocsPortalElement, VerdocsPortalEvents, Components.VerdocsPortal> = /*@__PURE__*/ createComponent<VerdocsPortalElement, VerdocsPortalEvents, Components.VerdocsPortal>({
     tagName: 'verdocs-portal',
     elementClass: VerdocsPortalElement,
     // @ts-ignore - ignore potential React type mismatches between the Stencil Output Target and your project.
     react: React,
-    events: { onClickAway: 'clickAway' } as VerdocsPortalEvents,
-    defineCustomElement: defineVerdocsPortal
+    events: {
+      onClickAway: 'clickAway'
+    } as VerdocsPortalEvents,
+    defineCustomElement: defineVerdocsPortal,
 });
 
-export type VerdocsPreviewEvents = { onSdkError: EventName<VerdocsPreviewCustomEvent<SDKError>> };
+export type VerdocsPreviewEvents = {
+  onSdkError: EventName<VerdocsPreviewCustomEvent<SDKError>>
+};
 
 export const VerdocsPreview: StencilReactComponent<VerdocsPreviewElement, VerdocsPreviewEvents, Components.VerdocsPreview> = /*@__PURE__*/ createComponent<VerdocsPreviewElement, VerdocsPreviewEvents, Components.VerdocsPreview>({
     tagName: 'verdocs-preview',
     elementClass: VerdocsPreviewElement,
     // @ts-ignore - ignore potential React type mismatches between the Stencil Output Target and your project.
     react: React,
-    events: { onSdkError: 'sdkError' } as VerdocsPreviewEvents,
-    defineCustomElement: defineVerdocsPreview
+    events: {
+      onSdkError: 'sdkError'
+    } as VerdocsPreviewEvents,
+    defineCustomElement: defineVerdocsPreview,
 });
 
 export type VerdocsProgressBarEvents = NonNullable<unknown>;
@@ -905,12 +964,12 @@ export const VerdocsProgressBar: StencilReactComponent<VerdocsProgressBarElement
     // @ts-ignore - ignore potential React type mismatches between the Stencil Output Target and your project.
     react: React,
     events: {} as VerdocsProgressBarEvents,
-    defineCustomElement: defineVerdocsProgressBar
+    defineCustomElement: defineVerdocsProgressBar,
 });
 
 export type VerdocsQuestionDialogEvents = {
-    onNext: EventName<VerdocsQuestionDialogCustomEvent<{ question: string }>>,
-    onExit: EventName<VerdocsQuestionDialogCustomEvent<any>>
+  onNext: EventName<VerdocsQuestionDialogCustomEvent<{question: string}>>,
+  onExit: EventName<VerdocsQuestionDialogCustomEvent<any>>
 };
 
 export const VerdocsQuestionDialog: StencilReactComponent<VerdocsQuestionDialogElement, VerdocsQuestionDialogEvents, Components.VerdocsQuestionDialog> = /*@__PURE__*/ createComponent<VerdocsQuestionDialogElement, VerdocsQuestionDialogEvents, Components.VerdocsQuestionDialog>({
@@ -919,26 +978,30 @@ export const VerdocsQuestionDialog: StencilReactComponent<VerdocsQuestionDialogE
     // @ts-ignore - ignore potential React type mismatches between the Stencil Output Target and your project.
     react: React,
     events: {
-        onNext: 'next',
-        onExit: 'exit'
+      onNext: 'next',
+      onExit: 'exit'
     } as VerdocsQuestionDialogEvents,
-    defineCustomElement: defineVerdocsQuestionDialog
+    defineCustomElement: defineVerdocsQuestionDialog,
 });
 
-export type VerdocsQuickFilterEvents = { onOptionSelected: EventName<VerdocsQuickFilterCustomEvent<IFilterOption>> };
+export type VerdocsQuickFilterEvents = {
+  onOptionSelected: EventName<VerdocsQuickFilterCustomEvent<IFilterOption>>
+};
 
 export const VerdocsQuickFilter: StencilReactComponent<VerdocsQuickFilterElement, VerdocsQuickFilterEvents, Components.VerdocsQuickFilter> = /*@__PURE__*/ createComponent<VerdocsQuickFilterElement, VerdocsQuickFilterEvents, Components.VerdocsQuickFilter>({
     tagName: 'verdocs-quick-filter',
     elementClass: VerdocsQuickFilterElement,
     // @ts-ignore - ignore potential React type mismatches between the Stencil Output Target and your project.
     react: React,
-    events: { onOptionSelected: 'optionSelected' } as VerdocsQuickFilterEvents,
-    defineCustomElement: defineVerdocsQuickFilter
+    events: {
+      onOptionSelected: 'optionSelected'
+    } as VerdocsQuickFilterEvents,
+    defineCustomElement: defineVerdocsQuickFilter,
 });
 
 export type VerdocsQuickFunctionsEvents = {
-    onCreateTemplate: EventName<VerdocsQuickFunctionsCustomEvent<any>>,
-    onCreateDocument: EventName<VerdocsQuickFunctionsCustomEvent<any>>
+  onCreateTemplate: EventName<VerdocsQuickFunctionsCustomEvent<any>>,
+  onCreateDocument: EventName<VerdocsQuickFunctionsCustomEvent<any>>
 };
 
 export const VerdocsQuickFunctions: StencilReactComponent<VerdocsQuickFunctionsElement, VerdocsQuickFunctionsEvents, Components.VerdocsQuickFunctions> = /*@__PURE__*/ createComponent<VerdocsQuickFunctionsElement, VerdocsQuickFunctionsEvents, Components.VerdocsQuickFunctions>({
@@ -947,10 +1010,10 @@ export const VerdocsQuickFunctions: StencilReactComponent<VerdocsQuickFunctionsE
     // @ts-ignore - ignore potential React type mismatches between the Stencil Output Target and your project.
     react: React,
     events: {
-        onCreateTemplate: 'createTemplate',
-        onCreateDocument: 'createDocument'
+      onCreateTemplate: 'createTemplate',
+      onCreateDocument: 'createDocument'
     } as VerdocsQuickFunctionsEvents,
-    defineCustomElement: defineVerdocsQuickFunctions
+    defineCustomElement: defineVerdocsQuickFunctions,
 });
 
 export type VerdocsRadioButtonEvents = NonNullable<unknown>;
@@ -961,13 +1024,13 @@ export const VerdocsRadioButton: StencilReactComponent<VerdocsRadioButtonElement
     // @ts-ignore - ignore potential React type mismatches between the Stencil Output Target and your project.
     react: React,
     events: {} as VerdocsRadioButtonEvents,
-    defineCustomElement: defineVerdocsRadioButton
+    defineCustomElement: defineVerdocsRadioButton,
 });
 
 export type VerdocsSearchBoxEvents = {
-    onSearchClicked: EventName<VerdocsSearchBoxCustomEvent<ISearchEvent>>,
-    onTypeChanged: EventName<VerdocsSearchBoxCustomEvent<TContentType>>,
-    onQueryChanged: EventName<VerdocsSearchBoxCustomEvent<string>>
+  onSearchClicked: EventName<VerdocsSearchBoxCustomEvent<ISearchEvent>>,
+  onTypeChanged: EventName<VerdocsSearchBoxCustomEvent<TContentType>>,
+  onQueryChanged: EventName<VerdocsSearchBoxCustomEvent<string>>
 };
 
 export const VerdocsSearchBox: StencilReactComponent<VerdocsSearchBoxElement, VerdocsSearchBoxEvents, Components.VerdocsSearchBox> = /*@__PURE__*/ createComponent<VerdocsSearchBoxElement, VerdocsSearchBoxEvents, Components.VerdocsSearchBox>({
@@ -976,11 +1039,11 @@ export const VerdocsSearchBox: StencilReactComponent<VerdocsSearchBoxElement, Ve
     // @ts-ignore - ignore potential React type mismatches between the Stencil Output Target and your project.
     react: React,
     events: {
-        onSearchClicked: 'searchClicked',
-        onTypeChanged: 'typeChanged',
-        onQueryChanged: 'queryChanged'
+      onSearchClicked: 'searchClicked',
+      onTypeChanged: 'typeChanged',
+      onQueryChanged: 'queryChanged'
     } as VerdocsSearchBoxEvents,
-    defineCustomElement: defineVerdocsSearchBox
+    defineCustomElement: defineVerdocsSearchBox,
 });
 
 export type VerdocsSearchTabsEvents = NonNullable<unknown>;
@@ -991,7 +1054,7 @@ export const VerdocsSearchTabs: StencilReactComponent<VerdocsSearchTabsElement, 
     // @ts-ignore - ignore potential React type mismatches between the Stencil Output Target and your project.
     react: React,
     events: {} as VerdocsSearchTabsEvents,
-    defineCustomElement: defineVerdocsSearchTabs
+    defineCustomElement: defineVerdocsSearchTabs,
 });
 
 export type VerdocsSelectInputEvents = NonNullable<unknown>;
@@ -1002,15 +1065,15 @@ export const VerdocsSelectInput: StencilReactComponent<VerdocsSelectInputElement
     // @ts-ignore - ignore potential React type mismatches between the Stencil Output Target and your project.
     react: React,
     events: {} as VerdocsSelectInputEvents,
-    defineCustomElement: defineVerdocsSelectInput
+    defineCustomElement: defineVerdocsSelectInput,
 });
 
 export type VerdocsSendEvents = {
-    onBeforeSend: EventName<VerdocsSendCustomEvent<ISendEventDetail>>,
-    onSend: EventName<VerdocsSendCustomEvent<ISentEventDetail>>,
-    onExit: EventName<VerdocsSendCustomEvent<any>>,
-    onSdkError: EventName<VerdocsSendCustomEvent<SDKError>>,
-    onSearchContacts: EventName<VerdocsSendCustomEvent<IContactSearchEvent>>
+  onBeforeSend: EventName<VerdocsSendCustomEvent<ISendEventDetail>>,
+  onSend: EventName<VerdocsSendCustomEvent<ISentEventDetail>>,
+  onExit: EventName<VerdocsSendCustomEvent<any>>,
+  onSdkError: EventName<VerdocsSendCustomEvent<SDKError>>,
+  onSearchContacts: EventName<VerdocsSendCustomEvent<IContactSearchEvent>>
 };
 
 export const VerdocsSend: StencilReactComponent<VerdocsSendElement, VerdocsSendEvents, Components.VerdocsSend> = /*@__PURE__*/ createComponent<VerdocsSendElement, VerdocsSendEvents, Components.VerdocsSend>({
@@ -1019,20 +1082,20 @@ export const VerdocsSend: StencilReactComponent<VerdocsSendElement, VerdocsSendE
     // @ts-ignore - ignore potential React type mismatches between the Stencil Output Target and your project.
     react: React,
     events: {
-        onBeforeSend: 'beforeSend',
-        onSend: 'send',
-        onExit: 'exit',
-        onSdkError: 'sdkError',
-        onSearchContacts: 'searchContacts'
+      onBeforeSend: 'beforeSend',
+      onSend: 'send',
+      onExit: 'exit',
+      onSdkError: 'sdkError',
+      onSearchContacts: 'searchContacts'
     } as VerdocsSendEvents,
-    defineCustomElement: defineVerdocsSend
+    defineCustomElement: defineVerdocsSend,
 });
 
 export type VerdocsSignEvents = {
-    onSdkError: EventName<VerdocsSignCustomEvent<SDKError>>,
-    onEnvelopeLoaded: EventName<VerdocsSignCustomEvent<{ endpoint: VerdocsEndpoint; envelope: IEnvelope }>>,
-    onEnvelopeUpdated: EventName<VerdocsSignCustomEvent<{ endpoint: VerdocsEndpoint; envelope: IEnvelope; event: string }>>,
-    onFieldNotVisible: EventName<VerdocsSignCustomEvent<IFieldNotVisible>>
+  onSdkError: EventName<VerdocsSignCustomEvent<SDKError>>,
+  onEnvelopeLoaded: EventName<VerdocsSignCustomEvent<{endpoint: VerdocsEndpoint; envelope: IEnvelope}>>,
+  onEnvelopeUpdated: EventName<VerdocsSignCustomEvent<{endpoint: VerdocsEndpoint; envelope: IEnvelope; event: string}>>,
+  onFieldNotVisible: EventName<VerdocsSignCustomEvent<IFieldNotVisible>>
 };
 
 export const VerdocsSign: StencilReactComponent<VerdocsSignElement, VerdocsSignEvents, Components.VerdocsSign> = /*@__PURE__*/ createComponent<VerdocsSignElement, VerdocsSignEvents, Components.VerdocsSign>({
@@ -1041,19 +1104,19 @@ export const VerdocsSign: StencilReactComponent<VerdocsSignElement, VerdocsSignE
     // @ts-ignore - ignore potential React type mismatches between the Stencil Output Target and your project.
     react: React,
     events: {
-        onSdkError: 'sdkError',
-        onEnvelopeLoaded: 'envelopeLoaded',
-        onEnvelopeUpdated: 'envelopeUpdated',
-        onFieldNotVisible: 'fieldNotVisible'
+      onSdkError: 'sdkError',
+      onEnvelopeLoaded: 'envelopeLoaded',
+      onEnvelopeUpdated: 'envelopeUpdated',
+      onFieldNotVisible: 'fieldNotVisible'
     } as VerdocsSignEvents,
-    defineCustomElement: defineVerdocsSign
+    defineCustomElement: defineVerdocsSign,
 });
 
 export type VerdocsSignFooterEvents = {
-    onAskQuestion: EventName<VerdocsSignFooterCustomEvent<{ question: string }>>,
-    onDecline: EventName<VerdocsSignFooterCustomEvent<any>>,
-    onFinishLater: EventName<VerdocsSignFooterCustomEvent<any>>,
-    onSdkError: EventName<VerdocsSignFooterCustomEvent<SDKError>>
+  onAskQuestion: EventName<VerdocsSignFooterCustomEvent<{question: string}>>,
+  onDecline: EventName<VerdocsSignFooterCustomEvent<any>>,
+  onFinishLater: EventName<VerdocsSignFooterCustomEvent<any>>,
+  onSdkError: EventName<VerdocsSignFooterCustomEvent<SDKError>>
 };
 
 export const VerdocsSignFooter: StencilReactComponent<VerdocsSignFooterElement, VerdocsSignFooterEvents, Components.VerdocsSignFooter> = /*@__PURE__*/ createComponent<VerdocsSignFooterElement, VerdocsSignFooterEvents, Components.VerdocsSignFooter>({
@@ -1062,17 +1125,17 @@ export const VerdocsSignFooter: StencilReactComponent<VerdocsSignFooterElement, 
     // @ts-ignore - ignore potential React type mismatches between the Stencil Output Target and your project.
     react: React,
     events: {
-        onAskQuestion: 'askQuestion',
-        onDecline: 'decline',
-        onFinishLater: 'finishLater',
-        onSdkError: 'sdkError'
+      onAskQuestion: 'askQuestion',
+      onDecline: 'decline',
+      onFinishLater: 'finishLater',
+      onSdkError: 'sdkError'
     } as VerdocsSignFooterEvents,
-    defineCustomElement: defineVerdocsSignFooter
+    defineCustomElement: defineVerdocsSignFooter,
 });
 
 export type VerdocsSignatureDialogEvents = {
-    onNext: EventName<VerdocsSignatureDialogCustomEvent<string>>,
-    onExit: EventName<VerdocsSignatureDialogCustomEvent<any>>
+  onNext: EventName<VerdocsSignatureDialogCustomEvent<string>>,
+  onExit: EventName<VerdocsSignatureDialogCustomEvent<any>>
 };
 
 export const VerdocsSignatureDialog: StencilReactComponent<VerdocsSignatureDialogElement, VerdocsSignatureDialogEvents, Components.VerdocsSignatureDialog> = /*@__PURE__*/ createComponent<VerdocsSignatureDialogElement, VerdocsSignatureDialogEvents, Components.VerdocsSignatureDialog>({
@@ -1081,17 +1144,17 @@ export const VerdocsSignatureDialog: StencilReactComponent<VerdocsSignatureDialo
     // @ts-ignore - ignore potential React type mismatches between the Stencil Output Target and your project.
     react: React,
     events: {
-        onNext: 'next',
-        onExit: 'exit'
+      onNext: 'next',
+      onExit: 'exit'
     } as VerdocsSignatureDialogEvents,
-    defineCustomElement: defineVerdocsSignatureDialog
+    defineCustomElement: defineVerdocsSignatureDialog,
 });
 
 export type VerdocsSigningProgressEvents = {
-    onStarted: EventName<VerdocsSigningProgressCustomEvent<any>>,
-    onNext: EventName<VerdocsSigningProgressCustomEvent<any>>,
-    onPrevious: EventName<VerdocsSigningProgressCustomEvent<any>>,
-    onExit: EventName<VerdocsSigningProgressCustomEvent<any>>
+  onStarted: EventName<VerdocsSigningProgressCustomEvent<any>>,
+  onNext: EventName<VerdocsSigningProgressCustomEvent<any>>,
+  onPrevious: EventName<VerdocsSigningProgressCustomEvent<any>>,
+  onExit: EventName<VerdocsSigningProgressCustomEvent<any>>
 };
 
 export const VerdocsSigningProgress: StencilReactComponent<VerdocsSigningProgressElement, VerdocsSigningProgressEvents, Components.VerdocsSigningProgress> = /*@__PURE__*/ createComponent<VerdocsSigningProgressElement, VerdocsSigningProgressEvents, Components.VerdocsSigningProgress>({
@@ -1100,12 +1163,12 @@ export const VerdocsSigningProgress: StencilReactComponent<VerdocsSigningProgres
     // @ts-ignore - ignore potential React type mismatches between the Stencil Output Target and your project.
     react: React,
     events: {
-        onStarted: 'started',
-        onNext: 'next',
-        onPrevious: 'previous',
-        onExit: 'exit'
+      onStarted: 'started',
+      onNext: 'next',
+      onPrevious: 'previous',
+      onExit: 'exit'
     } as VerdocsSigningProgressEvents,
-    defineCustomElement: defineVerdocsSigningProgress
+    defineCustomElement: defineVerdocsSigningProgress,
 });
 
 export type VerdocsSpinnerEvents = NonNullable<unknown>;
@@ -1116,7 +1179,7 @@ export const VerdocsSpinner: StencilReactComponent<VerdocsSpinnerElement, Verdoc
     // @ts-ignore - ignore potential React type mismatches between the Stencil Output Target and your project.
     react: React,
     events: {} as VerdocsSpinnerEvents,
-    defineCustomElement: defineVerdocsSpinner
+    defineCustomElement: defineVerdocsSpinner,
 });
 
 export type VerdocsStatusIndicatorEvents = NonNullable<unknown>;
@@ -1127,23 +1190,27 @@ export const VerdocsStatusIndicator: StencilReactComponent<VerdocsStatusIndicato
     // @ts-ignore - ignore potential React type mismatches between the Stencil Output Target and your project.
     react: React,
     events: {} as VerdocsStatusIndicatorEvents,
-    defineCustomElement: defineVerdocsStatusIndicator
+    defineCustomElement: defineVerdocsStatusIndicator,
 });
 
-export type VerdocsSwitchEvents = { onCheckedChange: EventName<VerdocsSwitchCustomEvent<boolean>> };
+export type VerdocsSwitchEvents = {
+  onCheckedChange: EventName<VerdocsSwitchCustomEvent<boolean>>
+};
 
 export const VerdocsSwitch: StencilReactComponent<VerdocsSwitchElement, VerdocsSwitchEvents, Components.VerdocsSwitch> = /*@__PURE__*/ createComponent<VerdocsSwitchElement, VerdocsSwitchEvents, Components.VerdocsSwitch>({
     tagName: 'verdocs-switch',
     elementClass: VerdocsSwitchElement,
     // @ts-ignore - ignore potential React type mismatches between the Stencil Output Target and your project.
     react: React,
-    events: { onCheckedChange: 'checkedChange' } as VerdocsSwitchEvents,
-    defineCustomElement: defineVerdocsSwitch
+    events: {
+      onCheckedChange: 'checkedChange'
+    } as VerdocsSwitchEvents,
+    defineCustomElement: defineVerdocsSwitch,
 });
 
 export type VerdocsTableEvents = {
-    onColHeaderClick: EventName<VerdocsTableCustomEvent<{ col: IColumn }>>,
-    onRowClick: EventName<VerdocsTableCustomEvent<{ row: any }>>
+  onColHeaderClick: EventName<VerdocsTableCustomEvent<{col: IColumn}>>,
+  onRowClick: EventName<VerdocsTableCustomEvent<{row: any}>>
 };
 
 export const VerdocsTable: StencilReactComponent<VerdocsTableElement, VerdocsTableEvents, Components.VerdocsTable> = /*@__PURE__*/ createComponent<VerdocsTableElement, VerdocsTableEvents, Components.VerdocsTable>({
@@ -1152,28 +1219,32 @@ export const VerdocsTable: StencilReactComponent<VerdocsTableElement, VerdocsTab
     // @ts-ignore - ignore potential React type mismatches between the Stencil Output Target and your project.
     react: React,
     events: {
-        onColHeaderClick: 'colHeaderClick',
-        onRowClick: 'rowClick'
+      onColHeaderClick: 'colHeaderClick',
+      onRowClick: 'rowClick'
     } as VerdocsTableEvents,
-    defineCustomElement: defineVerdocsTable
+    defineCustomElement: defineVerdocsTable,
 });
 
-export type VerdocsTabsEvents = { onSelectTab: EventName<VerdocsTabsCustomEvent<{ tab: ITab; index: number }>> };
+export type VerdocsTabsEvents = {
+  onSelectTab: EventName<VerdocsTabsCustomEvent<{tab: ITab; index: number}>>
+};
 
 export const VerdocsTabs: StencilReactComponent<VerdocsTabsElement, VerdocsTabsEvents, Components.VerdocsTabs> = /*@__PURE__*/ createComponent<VerdocsTabsElement, VerdocsTabsEvents, Components.VerdocsTabs>({
     tagName: 'verdocs-tabs',
     elementClass: VerdocsTabsElement,
     // @ts-ignore - ignore potential React type mismatches between the Stencil Output Target and your project.
     react: React,
-    events: { onSelectTab: 'selectTab' } as VerdocsTabsEvents,
-    defineCustomElement: defineVerdocsTabs
+    events: {
+      onSelectTab: 'selectTab'
+    } as VerdocsTabsEvents,
+    defineCustomElement: defineVerdocsTabs,
 });
 
 export type VerdocsTemplateAttachmentsEvents = {
-    onExit: EventName<VerdocsTemplateAttachmentsCustomEvent<any>>,
-    onNext: EventName<VerdocsTemplateAttachmentsCustomEvent<{ template: ITemplate }>>,
-    onTemplateUpdated: EventName<VerdocsTemplateAttachmentsCustomEvent<{ endpoint: VerdocsEndpoint; template: ITemplate; event: string }>>,
-    onSdkError: EventName<VerdocsTemplateAttachmentsCustomEvent<SDKError>>
+  onExit: EventName<VerdocsTemplateAttachmentsCustomEvent<any>>,
+  onNext: EventName<VerdocsTemplateAttachmentsCustomEvent<{template: ITemplate}>>,
+  onTemplateUpdated: EventName<VerdocsTemplateAttachmentsCustomEvent<{endpoint: VerdocsEndpoint; template: ITemplate; event: string}>>,
+  onSdkError: EventName<VerdocsTemplateAttachmentsCustomEvent<SDKError>>
 };
 
 export const VerdocsTemplateAttachments: StencilReactComponent<VerdocsTemplateAttachmentsElement, VerdocsTemplateAttachmentsEvents, Components.VerdocsTemplateAttachments> = /*@__PURE__*/ createComponent<VerdocsTemplateAttachmentsElement, VerdocsTemplateAttachmentsEvents, Components.VerdocsTemplateAttachments>({
@@ -1182,17 +1253,17 @@ export const VerdocsTemplateAttachments: StencilReactComponent<VerdocsTemplateAt
     // @ts-ignore - ignore potential React type mismatches between the Stencil Output Target and your project.
     react: React,
     events: {
-        onExit: 'exit',
-        onNext: 'next',
-        onTemplateUpdated: 'templateUpdated',
-        onSdkError: 'sdkError'
+      onExit: 'exit',
+      onNext: 'next',
+      onTemplateUpdated: 'templateUpdated',
+      onSdkError: 'sdkError'
     } as VerdocsTemplateAttachmentsEvents,
-    defineCustomElement: defineVerdocsTemplateAttachments
+    defineCustomElement: defineVerdocsTemplateAttachments,
 });
 
 export type VerdocsTemplateBuildTabsEvents = {
-    onSdkError: EventName<VerdocsTemplateBuildTabsCustomEvent<SDKError>>,
-    onStepChanged: EventName<VerdocsTemplateBuildTabsCustomEvent<TVerdocsBuildStep>>
+  onSdkError: EventName<VerdocsTemplateBuildTabsCustomEvent<SDKError>>,
+  onStepChanged: EventName<VerdocsTemplateBuildTabsCustomEvent<TVerdocsBuildStep>>
 };
 
 export const VerdocsTemplateBuildTabs: StencilReactComponent<VerdocsTemplateBuildTabsElement, VerdocsTemplateBuildTabsEvents, Components.VerdocsTemplateBuildTabs> = /*@__PURE__*/ createComponent<VerdocsTemplateBuildTabsElement, VerdocsTemplateBuildTabsEvents, Components.VerdocsTemplateBuildTabs>({
@@ -1201,10 +1272,10 @@ export const VerdocsTemplateBuildTabs: StencilReactComponent<VerdocsTemplateBuil
     // @ts-ignore - ignore potential React type mismatches between the Stencil Output Target and your project.
     react: React,
     events: {
-        onSdkError: 'sdkError',
-        onStepChanged: 'stepChanged'
+      onSdkError: 'sdkError',
+      onStepChanged: 'stepChanged'
     } as VerdocsTemplateBuildTabsEvents,
-    defineCustomElement: defineVerdocsTemplateBuildTabs
+    defineCustomElement: defineVerdocsTemplateBuildTabs,
 });
 
 export type VerdocsTemplateCardEvents = NonNullable<unknown>;
@@ -1215,14 +1286,14 @@ export const VerdocsTemplateCard: StencilReactComponent<VerdocsTemplateCardEleme
     // @ts-ignore - ignore potential React type mismatches between the Stencil Output Target and your project.
     react: React,
     events: {} as VerdocsTemplateCardEvents,
-    defineCustomElement: defineVerdocsTemplateCard
+    defineCustomElement: defineVerdocsTemplateCard,
 });
 
 export type VerdocsTemplateCreateEvents = {
-    onExit: EventName<VerdocsTemplateCreateCustomEvent<any>>,
-    onNext: EventName<VerdocsTemplateCreateCustomEvent<ITemplate>>,
-    onSdkError: EventName<VerdocsTemplateCreateCustomEvent<SDKError>>,
-    onTemplateCreated: EventName<VerdocsTemplateCreateCustomEvent<{ endpoint: VerdocsEndpoint; template: ITemplate; templateId: string }>>
+  onExit: EventName<VerdocsTemplateCreateCustomEvent<any>>,
+  onNext: EventName<VerdocsTemplateCreateCustomEvent<ITemplate>>,
+  onSdkError: EventName<VerdocsTemplateCreateCustomEvent<SDKError>>,
+  onTemplateCreated: EventName<VerdocsTemplateCreateCustomEvent<{endpoint: VerdocsEndpoint; template: ITemplate; templateId: string}>>
 };
 
 export const VerdocsTemplateCreate: StencilReactComponent<VerdocsTemplateCreateElement, VerdocsTemplateCreateEvents, Components.VerdocsTemplateCreate> = /*@__PURE__*/ createComponent<VerdocsTemplateCreateElement, VerdocsTemplateCreateEvents, Components.VerdocsTemplateCreate>({
@@ -1231,30 +1302,34 @@ export const VerdocsTemplateCreate: StencilReactComponent<VerdocsTemplateCreateE
     // @ts-ignore - ignore potential React type mismatches between the Stencil Output Target and your project.
     react: React,
     events: {
-        onExit: 'exit',
-        onNext: 'next',
-        onSdkError: 'sdkError',
-        onTemplateCreated: 'templateCreated'
+      onExit: 'exit',
+      onNext: 'next',
+      onSdkError: 'sdkError',
+      onTemplateCreated: 'templateCreated'
     } as VerdocsTemplateCreateEvents,
-    defineCustomElement: defineVerdocsTemplateCreate
+    defineCustomElement: defineVerdocsTemplateCreate,
 });
 
-export type VerdocsTemplateDocumentPageEvents = { onPageRendered: EventName<VerdocsTemplateDocumentPageCustomEvent<IDocumentPageInfo>> };
+export type VerdocsTemplateDocumentPageEvents = {
+  onPageRendered: EventName<VerdocsTemplateDocumentPageCustomEvent<IDocumentPageInfo>>
+};
 
 export const VerdocsTemplateDocumentPage: StencilReactComponent<VerdocsTemplateDocumentPageElement, VerdocsTemplateDocumentPageEvents, Components.VerdocsTemplateDocumentPage> = /*@__PURE__*/ createComponent<VerdocsTemplateDocumentPageElement, VerdocsTemplateDocumentPageEvents, Components.VerdocsTemplateDocumentPage>({
     tagName: 'verdocs-template-document-page',
     elementClass: VerdocsTemplateDocumentPageElement,
     // @ts-ignore - ignore potential React type mismatches between the Stencil Output Target and your project.
     react: React,
-    events: { onPageRendered: 'pageRendered' } as VerdocsTemplateDocumentPageEvents,
-    defineCustomElement: defineVerdocsTemplateDocumentPage
+    events: {
+      onPageRendered: 'pageRendered'
+    } as VerdocsTemplateDocumentPageEvents,
+    defineCustomElement: defineVerdocsTemplateDocumentPage,
 });
 
 export type VerdocsTemplateFieldPropertiesEvents = {
-    onClose: EventName<VerdocsTemplateFieldPropertiesCustomEvent<any>>,
-    onDelete: EventName<VerdocsTemplateFieldPropertiesCustomEvent<{ templateId: string; roleName: string }>>,
-    onSettingsChanged: EventName<VerdocsTemplateFieldPropertiesCustomEvent<{ fieldName: string; field: ITemplateField }>>,
-    onSdkError: EventName<VerdocsTemplateFieldPropertiesCustomEvent<SDKError>>
+  onClose: EventName<VerdocsTemplateFieldPropertiesCustomEvent<any>>,
+  onDelete: EventName<VerdocsTemplateFieldPropertiesCustomEvent<{templateId: string; roleName: string}>>,
+  onSettingsChanged: EventName<VerdocsTemplateFieldPropertiesCustomEvent<{fieldName: string; field: ITemplateField}>>,
+  onSdkError: EventName<VerdocsTemplateFieldPropertiesCustomEvent<SDKError>>
 };
 
 export const VerdocsTemplateFieldProperties: StencilReactComponent<VerdocsTemplateFieldPropertiesElement, VerdocsTemplateFieldPropertiesEvents, Components.VerdocsTemplateFieldProperties> = /*@__PURE__*/ createComponent<VerdocsTemplateFieldPropertiesElement, VerdocsTemplateFieldPropertiesEvents, Components.VerdocsTemplateFieldProperties>({
@@ -1263,17 +1338,17 @@ export const VerdocsTemplateFieldProperties: StencilReactComponent<VerdocsTempla
     // @ts-ignore - ignore potential React type mismatches between the Stencil Output Target and your project.
     react: React,
     events: {
-        onClose: 'close',
-        onDelete: 'delete',
-        onSettingsChanged: 'settingsChanged',
-        onSdkError: 'sdkError'
+      onClose: 'close',
+      onDelete: 'delete',
+      onSettingsChanged: 'settingsChanged',
+      onSdkError: 'sdkError'
     } as VerdocsTemplateFieldPropertiesEvents,
-    defineCustomElement: defineVerdocsTemplateFieldProperties
+    defineCustomElement: defineVerdocsTemplateFieldProperties,
 });
 
 export type VerdocsTemplateFieldsEvents = {
-    onSdkError: EventName<VerdocsTemplateFieldsCustomEvent<SDKError>>,
-    onTemplateUpdated: EventName<VerdocsTemplateFieldsCustomEvent<{ endpoint: VerdocsEndpoint; template: ITemplate; event: 'added-field' | 'updated-field' | 'deleted-field' }>>
+  onSdkError: EventName<VerdocsTemplateFieldsCustomEvent<SDKError>>,
+  onTemplateUpdated: EventName<VerdocsTemplateFieldsCustomEvent<{endpoint: VerdocsEndpoint; template: ITemplate; event: 'added-field' | 'updated-field' | 'deleted-field'}>>
 };
 
 export const VerdocsTemplateFields: StencilReactComponent<VerdocsTemplateFieldsElement, VerdocsTemplateFieldsEvents, Components.VerdocsTemplateFields> = /*@__PURE__*/ createComponent<VerdocsTemplateFieldsElement, VerdocsTemplateFieldsEvents, Components.VerdocsTemplateFields>({
@@ -1282,16 +1357,16 @@ export const VerdocsTemplateFields: StencilReactComponent<VerdocsTemplateFieldsE
     // @ts-ignore - ignore potential React type mismatches between the Stencil Output Target and your project.
     react: React,
     events: {
-        onSdkError: 'sdkError',
-        onTemplateUpdated: 'templateUpdated'
+      onSdkError: 'sdkError',
+      onTemplateUpdated: 'templateUpdated'
     } as VerdocsTemplateFieldsEvents,
-    defineCustomElement: defineVerdocsTemplateFields
+    defineCustomElement: defineVerdocsTemplateFields,
 });
 
 export type VerdocsTemplateRolePropertiesEvents = {
-    onClose: EventName<VerdocsTemplateRolePropertiesCustomEvent<any>>,
-    onDelete: EventName<VerdocsTemplateRolePropertiesCustomEvent<{ templateId: string; roleName: string }>>,
-    onSdkError: EventName<VerdocsTemplateRolePropertiesCustomEvent<SDKError>>
+  onClose: EventName<VerdocsTemplateRolePropertiesCustomEvent<any>>,
+  onDelete: EventName<VerdocsTemplateRolePropertiesCustomEvent<{templateId: string; roleName: string}>>,
+  onSdkError: EventName<VerdocsTemplateRolePropertiesCustomEvent<SDKError>>
 };
 
 export const VerdocsTemplateRoleProperties: StencilReactComponent<VerdocsTemplateRolePropertiesElement, VerdocsTemplateRolePropertiesEvents, Components.VerdocsTemplateRoleProperties> = /*@__PURE__*/ createComponent<VerdocsTemplateRolePropertiesElement, VerdocsTemplateRolePropertiesEvents, Components.VerdocsTemplateRoleProperties>({
@@ -1300,18 +1375,18 @@ export const VerdocsTemplateRoleProperties: StencilReactComponent<VerdocsTemplat
     // @ts-ignore - ignore potential React type mismatches between the Stencil Output Target and your project.
     react: React,
     events: {
-        onClose: 'close',
-        onDelete: 'delete',
-        onSdkError: 'sdkError'
+      onClose: 'close',
+      onDelete: 'delete',
+      onSdkError: 'sdkError'
     } as VerdocsTemplateRolePropertiesEvents,
-    defineCustomElement: defineVerdocsTemplateRoleProperties
+    defineCustomElement: defineVerdocsTemplateRoleProperties,
 });
 
 export type VerdocsTemplateRolesEvents = {
-    onNext: EventName<VerdocsTemplateRolesCustomEvent<any>>,
-    onExit: EventName<VerdocsTemplateRolesCustomEvent<any>>,
-    onSdkError: EventName<VerdocsTemplateRolesCustomEvent<SDKError>>,
-    onRolesUpdated: EventName<VerdocsTemplateRolesCustomEvent<{ endpoint: VerdocsEndpoint; templateId: string; event: 'added' | 'deleted' | 'updated'; roles: IRole[] }>>
+  onNext: EventName<VerdocsTemplateRolesCustomEvent<any>>,
+  onExit: EventName<VerdocsTemplateRolesCustomEvent<any>>,
+  onSdkError: EventName<VerdocsTemplateRolesCustomEvent<SDKError>>,
+  onRolesUpdated: EventName<VerdocsTemplateRolesCustomEvent<{endpoint: VerdocsEndpoint; templateId: string; event: 'added' | 'deleted' | 'updated'; roles: IRole[]}>>
 };
 
 export const VerdocsTemplateRoles: StencilReactComponent<VerdocsTemplateRolesElement, VerdocsTemplateRolesEvents, Components.VerdocsTemplateRoles> = /*@__PURE__*/ createComponent<VerdocsTemplateRolesElement, VerdocsTemplateRolesEvents, Components.VerdocsTemplateRoles>({
@@ -1320,19 +1395,19 @@ export const VerdocsTemplateRoles: StencilReactComponent<VerdocsTemplateRolesEle
     // @ts-ignore - ignore potential React type mismatches between the Stencil Output Target and your project.
     react: React,
     events: {
-        onNext: 'next',
-        onExit: 'exit',
-        onSdkError: 'sdkError',
-        onRolesUpdated: 'rolesUpdated'
+      onNext: 'next',
+      onExit: 'exit',
+      onSdkError: 'sdkError',
+      onRolesUpdated: 'rolesUpdated'
     } as VerdocsTemplateRolesEvents,
-    defineCustomElement: defineVerdocsTemplateRoles
+    defineCustomElement: defineVerdocsTemplateRoles,
 });
 
 export type VerdocsTemplateSettingsEvents = {
-    onNext: EventName<VerdocsTemplateSettingsCustomEvent<any>>,
-    onExit: EventName<VerdocsTemplateSettingsCustomEvent<any>>,
-    onSdkError: EventName<VerdocsTemplateSettingsCustomEvent<SDKError>>,
-    onTemplateUpdated: EventName<VerdocsTemplateSettingsCustomEvent<{ endpoint: VerdocsEndpoint; template: ITemplate; event: string }>>
+  onNext: EventName<VerdocsTemplateSettingsCustomEvent<any>>,
+  onExit: EventName<VerdocsTemplateSettingsCustomEvent<any>>,
+  onSdkError: EventName<VerdocsTemplateSettingsCustomEvent<SDKError>>,
+  onTemplateUpdated: EventName<VerdocsTemplateSettingsCustomEvent<{endpoint: VerdocsEndpoint; template: ITemplate; event: string}>>
 };
 
 export const VerdocsTemplateSettings: StencilReactComponent<VerdocsTemplateSettingsElement, VerdocsTemplateSettingsEvents, Components.VerdocsTemplateSettings> = /*@__PURE__*/ createComponent<VerdocsTemplateSettingsElement, VerdocsTemplateSettingsEvents, Components.VerdocsTemplateSettings>({
@@ -1341,17 +1416,17 @@ export const VerdocsTemplateSettings: StencilReactComponent<VerdocsTemplateSetti
     // @ts-ignore - ignore potential React type mismatches between the Stencil Output Target and your project.
     react: React,
     events: {
-        onNext: 'next',
-        onExit: 'exit',
-        onSdkError: 'sdkError',
-        onTemplateUpdated: 'templateUpdated'
+      onNext: 'next',
+      onExit: 'exit',
+      onSdkError: 'sdkError',
+      onTemplateUpdated: 'templateUpdated'
     } as VerdocsTemplateSettingsEvents,
-    defineCustomElement: defineVerdocsTemplateSettings
+    defineCustomElement: defineVerdocsTemplateSettings,
 });
 
 export type VerdocsTemplateStarEvents = {
-    onStarChange: EventName<VerdocsTemplateStarCustomEvent<{ templateId: string; starred: boolean; count: number }>>,
-    onSdkError: EventName<VerdocsTemplateStarCustomEvent<SDKError>>
+  onStarChange: EventName<VerdocsTemplateStarCustomEvent<{templateId: string; starred: boolean; count: number}>>,
+  onSdkError: EventName<VerdocsTemplateStarCustomEvent<SDKError>>
 };
 
 export const VerdocsTemplateStar: StencilReactComponent<VerdocsTemplateStarElement, VerdocsTemplateStarEvents, Components.VerdocsTemplateStar> = /*@__PURE__*/ createComponent<VerdocsTemplateStarElement, VerdocsTemplateStarEvents, Components.VerdocsTemplateStar>({
@@ -1360,10 +1435,10 @@ export const VerdocsTemplateStar: StencilReactComponent<VerdocsTemplateStarEleme
     // @ts-ignore - ignore potential React type mismatches between the Stencil Output Target and your project.
     react: React,
     events: {
-        onStarChange: 'starChange',
-        onSdkError: 'sdkError'
+      onStarChange: 'starChange',
+      onSdkError: 'sdkError'
     } as VerdocsTemplateStarEvents,
-    defineCustomElement: defineVerdocsTemplateStar
+    defineCustomElement: defineVerdocsTemplateStar,
 });
 
 export type VerdocsTemplateTagsEvents = NonNullable<unknown>;
@@ -1374,20 +1449,20 @@ export const VerdocsTemplateTags: StencilReactComponent<VerdocsTemplateTagsEleme
     // @ts-ignore - ignore potential React type mismatches between the Stencil Output Target and your project.
     react: React,
     events: {} as VerdocsTemplateTagsEvents,
-    defineCustomElement: defineVerdocsTemplateTags
+    defineCustomElement: defineVerdocsTemplateTags,
 });
 
 export type VerdocsTemplatesListEvents = {
-    onSdkError: EventName<VerdocsTemplatesListCustomEvent<SDKError>>,
-    onViewTemplate: EventName<VerdocsTemplatesListCustomEvent<{ endpoint: VerdocsEndpoint; template: ITemplate }>>,
-    onSignNow: EventName<VerdocsTemplatesListCustomEvent<{ endpoint: VerdocsEndpoint; template: ITemplate }>>,
-    onSubmittedData: EventName<VerdocsTemplatesListCustomEvent<{ endpoint: VerdocsEndpoint; template: ITemplate }>>,
-    onEditTemplate: EventName<VerdocsTemplatesListCustomEvent<{ endpoint: VerdocsEndpoint; template: ITemplate }>>,
-    onTemplateDeleted: EventName<VerdocsTemplatesListCustomEvent<{ endpoint: VerdocsEndpoint; template: ITemplate }>>,
-    onChangeSort: EventName<VerdocsTemplatesListCustomEvent<string>>,
-    onChangeVisibility: EventName<VerdocsTemplatesListCustomEvent<'private_shared' | 'private' | 'shared' | 'public'>>,
-    onChangeStarred: EventName<VerdocsTemplatesListCustomEvent<'all' | 'starred' | 'unstarred'>>,
-    onChangeName: EventName<VerdocsTemplatesListCustomEvent<string>>
+  onSdkError: EventName<VerdocsTemplatesListCustomEvent<SDKError>>,
+  onViewTemplate: EventName<VerdocsTemplatesListCustomEvent<{endpoint: VerdocsEndpoint; template: ITemplate}>>,
+  onSignNow: EventName<VerdocsTemplatesListCustomEvent<{endpoint: VerdocsEndpoint; template: ITemplate}>>,
+  onSubmittedData: EventName<VerdocsTemplatesListCustomEvent<{endpoint: VerdocsEndpoint; template: ITemplate}>>,
+  onEditTemplate: EventName<VerdocsTemplatesListCustomEvent<{endpoint: VerdocsEndpoint; template: ITemplate}>>,
+  onTemplateDeleted: EventName<VerdocsTemplatesListCustomEvent<{endpoint: VerdocsEndpoint; template: ITemplate}>>,
+  onChangeSort: EventName<VerdocsTemplatesListCustomEvent<string>>,
+  onChangeVisibility: EventName<VerdocsTemplatesListCustomEvent<'private_shared' | 'private' | 'shared' | 'public'>>,
+  onChangeStarred: EventName<VerdocsTemplatesListCustomEvent<'all' | 'starred' | 'unstarred'>>,
+  onChangeName: EventName<VerdocsTemplatesListCustomEvent<string>>
 };
 
 export const VerdocsTemplatesList: StencilReactComponent<VerdocsTemplatesListElement, VerdocsTemplatesListEvents, Components.VerdocsTemplatesList> = /*@__PURE__*/ createComponent<VerdocsTemplatesListElement, VerdocsTemplatesListEvents, Components.VerdocsTemplatesList>({
@@ -1396,18 +1471,18 @@ export const VerdocsTemplatesList: StencilReactComponent<VerdocsTemplatesListEle
     // @ts-ignore - ignore potential React type mismatches between the Stencil Output Target and your project.
     react: React,
     events: {
-        onSdkError: 'sdkError',
-        onViewTemplate: 'viewTemplate',
-        onSignNow: 'signNow',
-        onSubmittedData: 'submittedData',
-        onEditTemplate: 'editTemplate',
-        onTemplateDeleted: 'templateDeleted',
-        onChangeSort: 'changeSort',
-        onChangeVisibility: 'changeVisibility',
-        onChangeStarred: 'changeStarred',
-        onChangeName: 'changeName'
+      onSdkError: 'sdkError',
+      onViewTemplate: 'viewTemplate',
+      onSignNow: 'signNow',
+      onSubmittedData: 'submittedData',
+      onEditTemplate: 'editTemplate',
+      onTemplateDeleted: 'templateDeleted',
+      onChangeSort: 'changeSort',
+      onChangeVisibility: 'changeVisibility',
+      onChangeStarred: 'changeStarred',
+      onChangeName: 'changeName'
     } as VerdocsTemplatesListEvents,
-    defineCustomElement: defineVerdocsTemplatesList
+    defineCustomElement: defineVerdocsTemplatesList,
 });
 
 export type VerdocsTextInputEvents = NonNullable<unknown>;
@@ -1418,7 +1493,7 @@ export const VerdocsTextInput: StencilReactComponent<VerdocsTextInputElement, Ve
     // @ts-ignore - ignore potential React type mismatches between the Stencil Output Target and your project.
     react: React,
     events: {} as VerdocsTextInputEvents,
-    defineCustomElement: defineVerdocsTextInput
+    defineCustomElement: defineVerdocsTextInput,
 });
 
 export type VerdocsToggleEvents = NonNullable<unknown>;
@@ -1429,18 +1504,22 @@ export const VerdocsToggle: StencilReactComponent<VerdocsToggleElement, VerdocsT
     // @ts-ignore - ignore potential React type mismatches between the Stencil Output Target and your project.
     react: React,
     events: {} as VerdocsToggleEvents,
-    defineCustomElement: defineVerdocsToggle
+    defineCustomElement: defineVerdocsToggle,
 });
 
-export type VerdocsToggleButtonEvents = { onToggle: EventName<VerdocsToggleButtonCustomEvent<{ active: boolean }>> };
+export type VerdocsToggleButtonEvents = {
+  onToggle: EventName<VerdocsToggleButtonCustomEvent<{active: boolean}>>
+};
 
 export const VerdocsToggleButton: StencilReactComponent<VerdocsToggleButtonElement, VerdocsToggleButtonEvents, Components.VerdocsToggleButton> = /*@__PURE__*/ createComponent<VerdocsToggleButtonElement, VerdocsToggleButtonEvents, Components.VerdocsToggleButton>({
     tagName: 'verdocs-toggle-button',
     elementClass: VerdocsToggleButtonElement,
     // @ts-ignore - ignore potential React type mismatches between the Stencil Output Target and your project.
     react: React,
-    events: { onToggle: 'toggle' } as VerdocsToggleButtonEvents,
-    defineCustomElement: defineVerdocsToggleButton
+    events: {
+      onToggle: 'toggle'
+    } as VerdocsToggleButtonEvents,
+    defineCustomElement: defineVerdocsToggleButton,
 });
 
 export type VerdocsToolbarIconEvents = NonNullable<unknown>;
@@ -1451,13 +1530,13 @@ export const VerdocsToolbarIcon: StencilReactComponent<VerdocsToolbarIconElement
     // @ts-ignore - ignore potential React type mismatches between the Stencil Output Target and your project.
     react: React,
     events: {} as VerdocsToolbarIconEvents,
-    defineCustomElement: defineVerdocsToolbarIcon
+    defineCustomElement: defineVerdocsToolbarIcon,
 });
 
 export type VerdocsUploadDialogEvents = {
-    onExit: EventName<VerdocsUploadDialogCustomEvent<any>>,
-    onNext: EventName<VerdocsUploadDialogCustomEvent<File[]>>,
-    onRemove: EventName<VerdocsUploadDialogCustomEvent<any>>
+  onExit: EventName<VerdocsUploadDialogCustomEvent<any>>,
+  onNext: EventName<VerdocsUploadDialogCustomEvent<File[]>>,
+  onRemove: EventName<VerdocsUploadDialogCustomEvent<any>>
 };
 
 export const VerdocsUploadDialog: StencilReactComponent<VerdocsUploadDialogElement, VerdocsUploadDialogEvents, Components.VerdocsUploadDialog> = /*@__PURE__*/ createComponent<VerdocsUploadDialogElement, VerdocsUploadDialogEvents, Components.VerdocsUploadDialog>({
@@ -1466,19 +1545,19 @@ export const VerdocsUploadDialog: StencilReactComponent<VerdocsUploadDialogEleme
     // @ts-ignore - ignore potential React type mismatches between the Stencil Output Target and your project.
     react: React,
     events: {
-        onExit: 'exit',
-        onNext: 'next',
-        onRemove: 'remove'
+      onExit: 'exit',
+      onNext: 'next',
+      onRemove: 'remove'
     } as VerdocsUploadDialogEvents,
-    defineCustomElement: defineVerdocsUploadDialog
+    defineCustomElement: defineVerdocsUploadDialog,
 });
 
 export type VerdocsViewEvents = {
-    onSdkError: EventName<VerdocsViewCustomEvent<SDKError>>,
-    onEnvelopeUpdated: EventName<VerdocsViewCustomEvent<{ endpoint: VerdocsEndpoint; envelope: IEnvelope; event: string }>>,
-    onAnother: EventName<VerdocsViewCustomEvent<any>>,
-    onView: EventName<VerdocsViewCustomEvent<any>>,
-    onNext: EventName<VerdocsViewCustomEvent<any>>
+  onSdkError: EventName<VerdocsViewCustomEvent<SDKError>>,
+  onEnvelopeUpdated: EventName<VerdocsViewCustomEvent<{endpoint: VerdocsEndpoint; envelope: IEnvelope; event: string}>>,
+  onAnother: EventName<VerdocsViewCustomEvent<any>>,
+  onView: EventName<VerdocsViewCustomEvent<any>>,
+  onNext: EventName<VerdocsViewCustomEvent<any>>
 };
 
 export const VerdocsView: StencilReactComponent<VerdocsViewElement, VerdocsViewEvents, Components.VerdocsView> = /*@__PURE__*/ createComponent<VerdocsViewElement, VerdocsViewEvents, Components.VerdocsView>({
@@ -1487,11 +1566,11 @@ export const VerdocsView: StencilReactComponent<VerdocsViewElement, VerdocsViewE
     // @ts-ignore - ignore potential React type mismatches between the Stencil Output Target and your project.
     react: React,
     events: {
-        onSdkError: 'sdkError',
-        onEnvelopeUpdated: 'envelopeUpdated',
-        onAnother: 'another',
-        onView: 'view',
-        onNext: 'next'
+      onSdkError: 'sdkError',
+      onEnvelopeUpdated: 'envelopeUpdated',
+      onAnother: 'another',
+      onView: 'view',
+      onNext: 'next'
     } as VerdocsViewEvents,
-    defineCustomElement: defineVerdocsView
+    defineCustomElement: defineVerdocsView,
 });
