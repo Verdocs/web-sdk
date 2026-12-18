@@ -69,6 +69,7 @@ jest.mock('@verdocs/js-sdk', () => {
 
 import {newSpecPage} from '@stencil/core/testing';
 import {envelopeRecipientAgree, envelopeRecipientDecline, envelopeRecipientSubmit, getEnvelope, ISignerTokenResponse, startSigningSession} from '@verdocs/js-sdk';
+import {VerdocsToast} from '../../../utils/Toast';
 import {VerdocsSign} from './verdocs-sign';
 
 const mockRecipient = {
@@ -566,7 +567,144 @@ describe('verdocs-sign', () => {
     });
   });
 
+  describe('saveFieldChange', () => {
+    const putFor = (instance: VerdocsSign) => (instance.endpoint as any).api.put as jest.Mock;
+    const savedValues = (instance: VerdocsSign) => putFor(instance).mock.calls.map(call => call[1].value);
+    const httpError = (status: number) => Object.assign(new Error(`Request failed with status code ${status}`), {response: {status, data: {}}});
+
+    // Backoff waits run at once, and we keep their lengths
+    const skipWaits = () => {
+      const waits: number[] = [];
+      const spy = jest.spyOn(globalThis, 'setTimeout').mockImplementation(((fn: () => void, ms: number) => {
+        waits.push(ms);
+        fn();
+        return 0;
+      }) as any);
+      return {waits, restore: () => spy.mockRestore()};
+    };
+
+    it('retries a dropped connection quietly and saves', async () => {
+      const {instance} = await loadInstance();
+      putFor(instance)
+        .mockRejectedValueOnce(new Error('Network Error'))
+        .mockResolvedValueOnce({data: {value: 'abc'}});
+      const timers = skipWaits();
+
+      await instance.saveFieldChange('text-1', 'abc', false);
+      timers.restore();
+
+      const expected = {values: ['abc', 'abc'], waits: [1000], toasts: 0};
+
+      expect(savedValues(instance)).toEqual(expected.values);
+      expect(timers.waits).toEqual(expected.waits);
+      expect(VerdocsToast).toHaveBeenCalledTimes(expected.toasts);
+    });
+
+    it('alerts once, only after every attempt fails', async () => {
+      const {instance} = await loadInstance();
+      putFor(instance).mockRejectedValue(httpError(503));
+      const timers = skipWaits();
+
+      await instance.saveFieldChange('text-1', 'abc', false);
+      timers.restore();
+
+      const expected = {attempts: 4, waits: [1000, 2000, 4000], toasts: 1};
+
+      expect(putFor(instance)).toHaveBeenCalledTimes(expected.attempts);
+      expect(timers.waits).toEqual(expected.waits);
+      expect(VerdocsToast).toHaveBeenCalledTimes(expected.toasts);
+    });
+
+    it('does not retry a value the server rejected', async () => {
+      const {instance} = await loadInstance();
+      putFor(instance).mockRejectedValue(httpError(400));
+
+      await instance.saveFieldChange('text-1', 'abc', false);
+
+      const expected = {attempts: 1, toasts: 1};
+
+      expect(putFor(instance)).toHaveBeenCalledTimes(expected.attempts);
+      expect(VerdocsToast).toHaveBeenCalledTimes(expected.toasts);
+    });
+
+    it('shows the expired session screen for any 401', async () => {
+      const {instance} = await loadInstance();
+      putFor(instance).mockRejectedValue(Object.assign(httpError(401), {response: {status: 401, data: {error: 'Invalid or expired token'}}}));
+
+      await instance.saveFieldChange('text-1', 'abc', false);
+
+      const expected = {attempts: 1, toasts: 0};
+
+      expect(putFor(instance)).toHaveBeenCalledTimes(expected.attempts);
+      expect(instance.fatalErrorHeader).toBeTruthy();
+      expect(VerdocsToast).toHaveBeenCalledTimes(expected.toasts);
+    });
+
+    it('sends saves one at a time and skips a value replaced while it waited', async () => {
+      const {instance} = await loadInstance();
+      let finishFirst: (value: unknown) => void;
+      putFor(instance)
+        .mockImplementationOnce(() => new Promise(resolve => (finishFirst = resolve)))
+        .mockResolvedValue({data: {}});
+
+      const first = instance.saveFieldChange('text-1', 'x', false);
+      instance.saveFieldChange('text-2', 'a', false);
+      const last = instance.saveFieldChange('text-2', 'ab', false);
+      await Promise.resolve();
+      const sentWhileFirstPending = putFor(instance).mock.calls.length;
+
+      finishFirst({data: {}});
+      await Promise.all([first, last]);
+
+      const expected = {sentWhileFirstPending: 1, values: ['x', 'ab']};
+
+      expect(sentWhileFirstPending).toBe(expected.sentWhileFirstPending);
+      expect(savedValues(instance)).toEqual(expected.values);
+    });
+
+    it('ignores a text field losing focus without a value', async () => {
+      const {instance} = await loadInstance();
+      const field = {name: 'text-1', type: 'textbox', role_name: 'Recipient 1'} as any;
+
+      await instance.handleFieldChange(field, {target: {}});
+      await instance.handleFieldChange(field, {target: {value: 'abc'}});
+
+      const expected = ['abc'];
+
+      expect(savedValues(instance)).toEqual(expected);
+    });
+  });
+
   describe('handleNext', () => {
+    it('does not submit while an entry is unsaved', async () => {
+      const {instance} = await loadInstance();
+      (instance.endpoint as any).api.put.mockRejectedValue(Object.assign(new Error('Bad request'), {response: {status: 400, data: {}}}));
+      await instance.saveFieldChange('text-1', 'abc', false);
+
+      instance.nextSubmits = true;
+      await instance.handleNext();
+
+      const expected = {submitCallCount: 0, saveAttempts: 2, submitting: false};
+
+      expect(envelopeRecipientSubmit).toHaveBeenCalledTimes(expected.submitCallCount);
+      expect((instance.endpoint as any).api.put).toHaveBeenCalledTimes(expected.saveAttempts);
+      expect(instance.submitting).toBe(expected.submitting);
+    });
+
+    it('saves a failed entry again before submitting', async () => {
+      const {instance} = await loadInstance();
+      (instance.endpoint as any).api.put.mockRejectedValueOnce(Object.assign(new Error('Bad request'), {response: {status: 400, data: {}}})).mockResolvedValue({data: {}});
+      await instance.saveFieldChange('text-1', 'abc', false);
+
+      instance.nextSubmits = true;
+      await instance.handleNext();
+
+      const expected = {submitCallCount: 1, saveAttempts: 2};
+
+      expect(envelopeRecipientSubmit).toHaveBeenCalledTimes(expected.submitCallCount);
+      expect((instance.endpoint as any).api.put).toHaveBeenCalledTimes(expected.saveAttempts);
+    });
+
     it('does not submit again when the recipient is already submitted', async () => {
       const {instance} = await loadInstance();
 
