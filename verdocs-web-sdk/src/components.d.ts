@@ -5,6 +5,7 @@
  * It contains typing information for all components that exist in this project.
  */
 import { HTMLStencilElement, JSXBase } from "@stencil/core/internal";
+import { IClickwrapOutcomeResult, IClickwrapPublicSession, ICreateEnvelopeRecipientFromTemplate, IEnvelope, IEnvelopeField, IOrganization, IRecipient, IRole, ISignerTokenResponse, ITemplate, ITemplateField, TEnvelopeStatus, TRecipientStatus, VerdocsEndpoint } from "@verdocs/js-sdk";
 import { IAuthStatus } from "./components/embeds/verdocs-auth/verdocs-auth";
 import { SDKError } from "./utils/errors";
 import { TVerdocsBuildStep } from "./components/embeds/verdocs-build/verdocs-build";
@@ -24,6 +25,7 @@ import { TVerdocsBuildStep as TVerdocsBuildStep2 } from "./components/templates/
 import { TAllowedTemplateAction } from "./components/templates/verdocs-templates-list/verdocs-templates-list";
 import { IToggleIconButtons } from "./components/controls/verdocs-toggle/verdocs-toggle";
 import { Placement } from "@popperjs/core/lib/enums";
+export { IClickwrapOutcomeResult, IClickwrapPublicSession, ICreateEnvelopeRecipientFromTemplate, IEnvelope, IEnvelopeField, IOrganization, IRecipient, IRole, ISignerTokenResponse, ITemplate, ITemplateField, TEnvelopeStatus, TRecipientStatus, VerdocsEndpoint } from "@verdocs/js-sdk";
 export { IAuthStatus } from "./components/embeds/verdocs-auth/verdocs-auth";
 export { SDKError } from "./utils/errors";
 export { TVerdocsBuildStep } from "./components/embeds/verdocs-build/verdocs-build";
@@ -482,7 +484,7 @@ export namespace Components {
         "delegator": boolean;
         /**
           * The disclosures to display.
-          * @default DEFAULT_DISCLOSURES
+          * @default "\n<ul>\n  <li>\n    Agree to use electronic records and signatures, and confirm you have read the\n    <a href=\"https://verdocs.com/en/electronic-record-signature-disclosure/\" target=\"_blank\">\n      Electronic Record and Signatures Disclosure</a>.</li>\n  <li>\n    Agree to Verdocs'\n    <a href=\"https://verdocs.com/en/eula\" target=\"_blank\">\n      End User License Agreement</a>\n    and confirm you have read Verdocs'\n    <a href=\"https://verdocs.com/en/privacy-policy/\" target=\"_blank\">\n      Privacy Policy</a>.\n  </li>\n</ul>"
          */
         "disclosures": string;
     }
@@ -5610,7 +5612,7 @@ declare namespace LocalJSX {
         "delegator"?: boolean;
         /**
           * The disclosures to display.
-          * @default DEFAULT_DISCLOSURES
+          * @default "\n<ul>\n  <li>\n    Agree to use electronic records and signatures, and confirm you have read the\n    <a href=\"https://verdocs.com/en/electronic-record-signature-disclosure/\" target=\"_blank\">\n      Electronic Record and Signatures Disclosure</a>.</li>\n  <li>\n    Agree to Verdocs'\n    <a href=\"https://verdocs.com/en/eula\" target=\"_blank\">\n      End User License Agreement</a>\n    and confirm you have read Verdocs'\n    <a href=\"https://verdocs.com/en/privacy-policy/\" target=\"_blank\">\n      Privacy Policy</a>.\n  </li>\n</ul>"
          */
         "disclosures"?: string;
         /**
@@ -8468,25 +8470,21 @@ declare namespace LocalJSX {
         "nameLocked": boolean;
     }
     interface VerdocsAuthAttributes {
-        "endpoint": string;
         "visible": boolean;
         "logo": string;
         "displayMode": 'login' | 'forgot' | 'reset' | 'signup' | 'verify' | 'mfa';
         "showSocialLogins": boolean;
     }
     interface VerdocsBuildAttributes {
-        "endpoint": string;
         "templateId": string | null;
         "step": TVerdocsBuildStep;
     }
     interface VerdocsBuilderAttributes {
-        "endpoint": string;
         "contrast": 'auto' | 'normal' | 'high';
         "templateId": string | null;
         "step": TVerdocsBuildStep;
     }
     interface VerdocsBuilderFieldsAttributes {
-        "endpoint": string;
         "contrast": 'auto' | 'normal' | 'high';
         "showTour": boolean;
         "templateId": string | null;
@@ -8513,7 +8511,6 @@ declare namespace LocalJSX {
         "disabled": boolean;
     }
     interface VerdocsClickwrapAttributes {
-        "endpoint": string;
         "token": string;
         "surface": 'component' | 'hosted';
         "acceptLabel": string;
@@ -8525,8 +8522,6 @@ declare namespace LocalJSX {
         "message": string;
     }
     interface VerdocsContactPickerAttributes {
-        "endpoint": string;
-        "templateRole": string;
         "showCancel": boolean;
     }
     interface VerdocsDateInputAttributes {
@@ -8536,10 +8531,6 @@ declare namespace LocalJSX {
         "helpText": string;
         "disabled": boolean;
         "required": boolean;
-    }
-    interface VerdocsDelegateDialogAttributes {
-        "endpoint": string;
-        "envelope": string;
     }
     interface VerdocsDialogAttributes {
         "persistent": boolean;
@@ -8554,7 +8545,6 @@ declare namespace LocalJSX {
         "hasCertificate": boolean;
     }
     interface VerdocsEnvelopeDocumentPageAttributes {
-        "endpoint": string;
         "envelopeId": string;
         "documentId": string;
         "pageNumber": number;
@@ -8563,30 +8553,25 @@ declare namespace LocalJSX {
         "type": 'original' | 'filled' | 'certificate';
     }
     interface VerdocsEnvelopeRecipientLinkAttributes {
-        "endpoint": string;
         "envelopeId": string;
         "roleName": string;
     }
     interface VerdocsEnvelopeRecipientSummaryAttributes {
-        "endpoint": string;
         "envelopeId": string;
         "canSendAnother": boolean;
         "canView": boolean;
         "canDone": boolean;
     }
     interface VerdocsEnvelopeSidebarAttributes {
-        "endpoint": string;
         "envelopeId": string;
     }
     interface VerdocsEnvelopeUpdateRecipientAttributes {
-        "endpoint": string;
         "envelopeId": string;
         "roleName": string;
     }
     interface VerdocsEnvelopesListAttributes {
-        "endpoint": string;
         "view": 'all' | 'inbox' | 'sent' | 'completed' | 'action' | 'waiting';
-        "status": string;
+        "status": TEnvelopeStatus | 'all';
         "sort": 'name' | 'created_at' | 'updated_at' | 'canceled_at' | 'status';
         "match": string;
         "showPagination": boolean;
@@ -8597,7 +8582,6 @@ declare namespace LocalJSX {
         "source": 'template' | 'envelope';
         "sourceid": string;
         "fieldname": string;
-        "field": string;
         "isPreview": boolean;
         "disabled": boolean;
         "editable": boolean;
@@ -8611,7 +8595,6 @@ declare namespace LocalJSX {
         "source": 'template' | 'envelope';
         "sourceid": string;
         "fieldname": string;
-        "field": string;
         "isPreview": boolean;
         "disabled": boolean;
         "done": boolean;
@@ -8632,14 +8615,12 @@ declare namespace LocalJSX {
         "xscale": number;
         "yscale": number;
         "pagenumber": number;
-        "field": string;
         "isPreview": boolean;
     }
     interface VerdocsFieldDropdownAttributes {
         "source": 'template' | 'envelope';
         "sourceid": string;
         "fieldname": string;
-        "field": string;
         "isPreview": boolean;
         "disabled": boolean;
         "editable": boolean;
@@ -8653,7 +8634,6 @@ declare namespace LocalJSX {
         "source": 'template' | 'envelope';
         "sourceid": string;
         "fieldname": string;
-        "field": string;
         "disabled": boolean;
         "initials": string;
         "editable": boolean;
@@ -8669,7 +8649,6 @@ declare namespace LocalJSX {
         "source": 'template' | 'envelope';
         "sourceid": string;
         "fieldname": string;
-        "field": string;
         "isPreview": boolean;
         "disabled": boolean;
         "done": boolean;
@@ -8694,7 +8673,6 @@ declare namespace LocalJSX {
         "source": 'template' | 'envelope';
         "sourceid": string;
         "fieldname": string;
-        "field": string;
         "isPreview": boolean;
         "disabled": boolean;
         "required": boolean;
@@ -8709,7 +8687,6 @@ declare namespace LocalJSX {
         "source": 'template' | 'envelope';
         "sourceid": string;
         "fieldname": string;
-        "field": string;
         "name": string;
         "disabled": boolean;
         "editable": boolean;
@@ -8722,11 +8699,9 @@ declare namespace LocalJSX {
         "isPreview": boolean;
     }
     interface VerdocsFieldTextareaAttributes {
-        "endpoint": string;
         "source": 'template' | 'envelope';
         "sourceid": string;
         "fieldname": string;
-        "field": string;
         "isPreview": boolean;
         "disabled": boolean;
         "editable": boolean;
@@ -8740,7 +8715,6 @@ declare namespace LocalJSX {
         "source": 'template' | 'envelope';
         "sourceid": string;
         "fieldname": string;
-        "field": string;
         "isPreview": boolean;
         "disabled": boolean;
         "multiline": boolean;
@@ -8755,7 +8729,6 @@ declare namespace LocalJSX {
         "source": 'template' | 'envelope';
         "sourceid": string;
         "fieldname": string;
-        "field": string;
         "isPreview": boolean;
         "disabled": boolean;
         "editable": boolean;
@@ -8765,9 +8738,6 @@ declare namespace LocalJSX {
         "yscale": number;
         "pagenumber": number;
     }
-    interface VerdocsFileChooserAttributes {
-        "endpoint": string;
-    }
     interface VerdocsFlagAttributes {
         "variant": 'fill' | 'next';
         "label": string;
@@ -8776,10 +8746,6 @@ declare namespace LocalJSX {
     interface VerdocsHelpIconAttributes {
         "text": string;
         "icon": string;
-    }
-    interface VerdocsIdScanDialogAttributes {
-        "endpoint": string;
-        "recipient": string;
     }
     interface VerdocsInitialDialogAttributes {
         "initials": string;
@@ -8792,7 +8758,6 @@ declare namespace LocalJSX {
         "mode": 'text' | 'choice' | 'identity';
         "label": string;
         "placeholder": string;
-        "recipient": string;
     }
     interface VerdocsMenuPanelAttributes {
         "side": 'left' | 'right';
@@ -8809,11 +8774,7 @@ declare namespace LocalJSX {
         "buttonLabel": string;
         "showCancel": boolean;
     }
-    interface VerdocsOrganizationCardAttributes {
-        "organization": string;
-    }
     interface VerdocsOtpDialogAttributes {
-        "endpoint": string;
         "method": 'email' | 'sms';
     }
     interface VerdocsPaginationAttributes {
@@ -8821,15 +8782,11 @@ declare namespace LocalJSX {
         "itemCount": number;
         "perPage": number;
     }
-    interface VerdocsPasscodeDialogAttributes {
-        "endpoint": string;
-    }
     interface VerdocsPortalAttributes {
         "anchor": string;
         "voffset": number;
     }
     interface VerdocsPreviewAttributes {
-        "endpoint": string;
         "templateId": string | null;
         "fieldStyle": 'recipient' | 'theme';
         "contrast": 'auto' | 'normal' | 'high';
@@ -8847,9 +8804,6 @@ declare namespace LocalJSX {
         "value": string;
         "placeholder": string;
     }
-    interface VerdocsQuickFunctionsAttributes {
-        "endpoint": string;
-    }
     interface VerdocsRadioButtonAttributes {
         "checked": boolean;
         "name": string;
@@ -8857,7 +8811,6 @@ declare namespace LocalJSX {
         "disabled": boolean;
     }
     interface VerdocsSearchBoxAttributes {
-        "endpoint": string;
         "placeholder": string;
         "type": TContentType;
         "query": string;
@@ -8869,14 +8822,12 @@ declare namespace LocalJSX {
         "disabled": boolean;
     }
     interface VerdocsSendAttributes {
-        "endpoint": string;
         "templateId": string | null;
         "environment": string;
         "showCancel": boolean;
         "brandKey": string;
     }
     interface VerdocsSignAttributes {
-        "endpoint": string;
         "envelopeId": string | null;
         "roleId": string | null;
         "inviteCode": string | null;
@@ -8884,7 +8835,6 @@ declare namespace LocalJSX {
         "toolbarStyle": 'controls' | 'menu';
     }
     interface VerdocsSignFooterAttributes {
-        "endpoint": string;
         "envelopeId": string;
         "isDone": boolean;
     }
@@ -8902,8 +8852,7 @@ declare namespace LocalJSX {
     interface VerdocsStatusIndicatorAttributes {
         "size": 'small' | 'normal';
         "theme": 'dark' | 'light';
-        "status": string;
-        "envelope": string;
+        "status": TEnvelopeStatus | TRecipientStatus | 'accepted';
     }
     interface VerdocsSwitchAttributes {
         "checked": boolean;
@@ -8914,23 +8863,16 @@ declare namespace LocalJSX {
         "selectedTab": number;
     }
     interface VerdocsTemplateAttachmentsAttributes {
-        "endpoint": string;
         "templateId": string;
     }
     interface VerdocsTemplateBuildTabsAttributes {
-        "endpoint": string;
         "templateId": string | null;
         "step": TVerdocsBuildStep;
     }
-    interface VerdocsTemplateCardAttributes {
-        "template": string;
-    }
     interface VerdocsTemplateCreateAttributes {
-        "endpoint": string;
         "maxSize": number;
     }
     interface VerdocsTemplateDocumentPageAttributes {
-        "endpoint": string;
         "editable": boolean;
         "disabled": boolean;
         "done": boolean;
@@ -8941,35 +8883,25 @@ declare namespace LocalJSX {
         "virtualHeight": number;
     }
     interface VerdocsTemplateFieldPropertiesAttributes {
-        "endpoint": string;
         "templateId": string;
         "fieldName": string;
         "helpText": string;
     }
     interface VerdocsTemplateFieldsAttributes {
-        "endpoint": string;
         "templateId": string | null;
         "toolbarTargetId": string | null;
     }
     interface VerdocsTemplateRolePropertiesAttributes {
-        "endpoint": string;
         "templateId": string;
         "roleName": string;
     }
     interface VerdocsTemplateRolesAttributes {
-        "endpoint": string;
         "templateId": string;
     }
     interface VerdocsTemplateSettingsAttributes {
-        "endpoint": string;
         "templateId": string;
     }
-    interface VerdocsTemplateStarAttributes {
-        "endpoint": string;
-        "template": string;
-    }
     interface VerdocsTemplatesListAttributes {
-        "endpoint": string;
         "visibility": 'private_shared' | 'private' | 'shared' | 'public';
         "starred": 'all' | 'starred' | 'unstarred';
         "sort": string;
@@ -9011,7 +8943,6 @@ declare namespace LocalJSX {
         "existingFile": string;
     }
     interface VerdocsViewAttributes {
-        "endpoint": string;
         "envelopeId": string;
         "headerTargetId": string | null;
     }
@@ -9029,7 +8960,7 @@ declare namespace LocalJSX {
         "verdocs-component-error": Omit<VerdocsComponentError, keyof VerdocsComponentErrorAttributes> & { [K in keyof VerdocsComponentError & keyof VerdocsComponentErrorAttributes]?: VerdocsComponentError[K] } & { [K in keyof VerdocsComponentError & keyof VerdocsComponentErrorAttributes as `attr:${K}`]?: VerdocsComponentErrorAttributes[K] } & { [K in keyof VerdocsComponentError & keyof VerdocsComponentErrorAttributes as `prop:${K}`]?: VerdocsComponentError[K] };
         "verdocs-contact-picker": Omit<VerdocsContactPicker, keyof VerdocsContactPickerAttributes> & { [K in keyof VerdocsContactPicker & keyof VerdocsContactPickerAttributes]?: VerdocsContactPicker[K] } & { [K in keyof VerdocsContactPicker & keyof VerdocsContactPickerAttributes as `attr:${K}`]?: VerdocsContactPickerAttributes[K] } & { [K in keyof VerdocsContactPicker & keyof VerdocsContactPickerAttributes as `prop:${K}`]?: VerdocsContactPicker[K] };
         "verdocs-date-input": Omit<VerdocsDateInput, keyof VerdocsDateInputAttributes> & { [K in keyof VerdocsDateInput & keyof VerdocsDateInputAttributes]?: VerdocsDateInput[K] } & { [K in keyof VerdocsDateInput & keyof VerdocsDateInputAttributes as `attr:${K}`]?: VerdocsDateInputAttributes[K] } & { [K in keyof VerdocsDateInput & keyof VerdocsDateInputAttributes as `prop:${K}`]?: VerdocsDateInput[K] };
-        "verdocs-delegate-dialog": Omit<VerdocsDelegateDialog, keyof VerdocsDelegateDialogAttributes> & { [K in keyof VerdocsDelegateDialog & keyof VerdocsDelegateDialogAttributes]?: VerdocsDelegateDialog[K] } & { [K in keyof VerdocsDelegateDialog & keyof VerdocsDelegateDialogAttributes as `attr:${K}`]?: VerdocsDelegateDialogAttributes[K] } & { [K in keyof VerdocsDelegateDialog & keyof VerdocsDelegateDialogAttributes as `prop:${K}`]?: VerdocsDelegateDialog[K] };
+        "verdocs-delegate-dialog": VerdocsDelegateDialog;
         "verdocs-dialog": Omit<VerdocsDialog, keyof VerdocsDialogAttributes> & { [K in keyof VerdocsDialog & keyof VerdocsDialogAttributes]?: VerdocsDialog[K] } & { [K in keyof VerdocsDialog & keyof VerdocsDialogAttributes as `attr:${K}`]?: VerdocsDialogAttributes[K] } & { [K in keyof VerdocsDialog & keyof VerdocsDialogAttributes as `prop:${K}`]?: VerdocsDialog[K] };
         "verdocs-disclosure-dialog": Omit<VerdocsDisclosureDialog, keyof VerdocsDisclosureDialogAttributes> & { [K in keyof VerdocsDisclosureDialog & keyof VerdocsDisclosureDialogAttributes]?: VerdocsDisclosureDialog[K] } & { [K in keyof VerdocsDisclosureDialog & keyof VerdocsDisclosureDialogAttributes as `attr:${K}`]?: VerdocsDisclosureDialogAttributes[K] } & { [K in keyof VerdocsDisclosureDialog & keyof VerdocsDisclosureDialogAttributes as `prop:${K}`]?: VerdocsDisclosureDialog[K] };
         "verdocs-download-dialog": Omit<VerdocsDownloadDialog, keyof VerdocsDownloadDialogAttributes> & { [K in keyof VerdocsDownloadDialog & keyof VerdocsDownloadDialogAttributes]?: VerdocsDownloadDialog[K] } & { [K in keyof VerdocsDownloadDialog & keyof VerdocsDownloadDialogAttributes as `attr:${K}`]?: VerdocsDownloadDialogAttributes[K] } & { [K in keyof VerdocsDownloadDialog & keyof VerdocsDownloadDialogAttributes as `prop:${K}`]?: VerdocsDownloadDialog[K] };
@@ -9051,26 +8982,26 @@ declare namespace LocalJSX {
         "verdocs-field-textarea": Omit<VerdocsFieldTextarea, keyof VerdocsFieldTextareaAttributes> & { [K in keyof VerdocsFieldTextarea & keyof VerdocsFieldTextareaAttributes]?: VerdocsFieldTextarea[K] } & { [K in keyof VerdocsFieldTextarea & keyof VerdocsFieldTextareaAttributes as `attr:${K}`]?: VerdocsFieldTextareaAttributes[K] } & { [K in keyof VerdocsFieldTextarea & keyof VerdocsFieldTextareaAttributes as `prop:${K}`]?: VerdocsFieldTextarea[K] };
         "verdocs-field-textbox": Omit<VerdocsFieldTextbox, keyof VerdocsFieldTextboxAttributes> & { [K in keyof VerdocsFieldTextbox & keyof VerdocsFieldTextboxAttributes]?: VerdocsFieldTextbox[K] } & { [K in keyof VerdocsFieldTextbox & keyof VerdocsFieldTextboxAttributes as `attr:${K}`]?: VerdocsFieldTextboxAttributes[K] } & { [K in keyof VerdocsFieldTextbox & keyof VerdocsFieldTextboxAttributes as `prop:${K}`]?: VerdocsFieldTextbox[K] };
         "verdocs-field-timestamp": Omit<VerdocsFieldTimestamp, keyof VerdocsFieldTimestampAttributes> & { [K in keyof VerdocsFieldTimestamp & keyof VerdocsFieldTimestampAttributes]?: VerdocsFieldTimestamp[K] } & { [K in keyof VerdocsFieldTimestamp & keyof VerdocsFieldTimestampAttributes as `attr:${K}`]?: VerdocsFieldTimestampAttributes[K] } & { [K in keyof VerdocsFieldTimestamp & keyof VerdocsFieldTimestampAttributes as `prop:${K}`]?: VerdocsFieldTimestamp[K] };
-        "verdocs-file-chooser": Omit<VerdocsFileChooser, keyof VerdocsFileChooserAttributes> & { [K in keyof VerdocsFileChooser & keyof VerdocsFileChooserAttributes]?: VerdocsFileChooser[K] } & { [K in keyof VerdocsFileChooser & keyof VerdocsFileChooserAttributes as `attr:${K}`]?: VerdocsFileChooserAttributes[K] } & { [K in keyof VerdocsFileChooser & keyof VerdocsFileChooserAttributes as `prop:${K}`]?: VerdocsFileChooser[K] };
+        "verdocs-file-chooser": VerdocsFileChooser;
         "verdocs-flag": Omit<VerdocsFlag, keyof VerdocsFlagAttributes> & { [K in keyof VerdocsFlag & keyof VerdocsFlagAttributes]?: VerdocsFlag[K] } & { [K in keyof VerdocsFlag & keyof VerdocsFlagAttributes as `attr:${K}`]?: VerdocsFlagAttributes[K] } & { [K in keyof VerdocsFlag & keyof VerdocsFlagAttributes as `prop:${K}`]?: VerdocsFlag[K] };
         "verdocs-help-icon": Omit<VerdocsHelpIcon, keyof VerdocsHelpIconAttributes> & { [K in keyof VerdocsHelpIcon & keyof VerdocsHelpIconAttributes]?: VerdocsHelpIcon[K] } & { [K in keyof VerdocsHelpIcon & keyof VerdocsHelpIconAttributes as `attr:${K}`]?: VerdocsHelpIconAttributes[K] } & { [K in keyof VerdocsHelpIcon & keyof VerdocsHelpIconAttributes as `prop:${K}`]?: VerdocsHelpIcon[K] };
-        "verdocs-id-scan-dialog": Omit<VerdocsIdScanDialog, keyof VerdocsIdScanDialogAttributes> & { [K in keyof VerdocsIdScanDialog & keyof VerdocsIdScanDialogAttributes]?: VerdocsIdScanDialog[K] } & { [K in keyof VerdocsIdScanDialog & keyof VerdocsIdScanDialogAttributes as `attr:${K}`]?: VerdocsIdScanDialogAttributes[K] } & { [K in keyof VerdocsIdScanDialog & keyof VerdocsIdScanDialogAttributes as `prop:${K}`]?: VerdocsIdScanDialog[K] };
+        "verdocs-id-scan-dialog": VerdocsIdScanDialog;
         "verdocs-initial-dialog": Omit<VerdocsInitialDialog, keyof VerdocsInitialDialogAttributes> & { [K in keyof VerdocsInitialDialog & keyof VerdocsInitialDialogAttributes]?: VerdocsInitialDialog[K] } & { [K in keyof VerdocsInitialDialog & keyof VerdocsInitialDialogAttributes as `attr:${K}`]?: VerdocsInitialDialogAttributes[K] } & { [K in keyof VerdocsInitialDialog & keyof VerdocsInitialDialogAttributes as `prop:${K}`]?: VerdocsInitialDialog[K] };
         "verdocs-kba-dialog": Omit<VerdocsKbaDialog, keyof VerdocsKbaDialogAttributes> & { [K in keyof VerdocsKbaDialog & keyof VerdocsKbaDialogAttributes]?: VerdocsKbaDialog[K] } & { [K in keyof VerdocsKbaDialog & keyof VerdocsKbaDialogAttributes as `attr:${K}`]?: VerdocsKbaDialogAttributes[K] } & { [K in keyof VerdocsKbaDialog & keyof VerdocsKbaDialogAttributes as `prop:${K}`]?: VerdocsKbaDialog[K] };
         "verdocs-loader": VerdocsLoader;
         "verdocs-menu-panel": Omit<VerdocsMenuPanel, keyof VerdocsMenuPanelAttributes> & { [K in keyof VerdocsMenuPanel & keyof VerdocsMenuPanelAttributes]?: VerdocsMenuPanel[K] } & { [K in keyof VerdocsMenuPanel & keyof VerdocsMenuPanelAttributes as `attr:${K}`]?: VerdocsMenuPanelAttributes[K] } & { [K in keyof VerdocsMenuPanel & keyof VerdocsMenuPanelAttributes as `prop:${K}`]?: VerdocsMenuPanel[K] };
         "verdocs-multiselect": Omit<VerdocsMultiselect, keyof VerdocsMultiselectAttributes> & { [K in keyof VerdocsMultiselect & keyof VerdocsMultiselectAttributes]?: VerdocsMultiselect[K] } & { [K in keyof VerdocsMultiselect & keyof VerdocsMultiselectAttributes as `attr:${K}`]?: VerdocsMultiselectAttributes[K] } & { [K in keyof VerdocsMultiselect & keyof VerdocsMultiselectAttributes as `prop:${K}`]?: VerdocsMultiselect[K] };
         "verdocs-ok-dialog": Omit<VerdocsOkDialog, keyof VerdocsOkDialogAttributes> & { [K in keyof VerdocsOkDialog & keyof VerdocsOkDialogAttributes]?: VerdocsOkDialog[K] } & { [K in keyof VerdocsOkDialog & keyof VerdocsOkDialogAttributes as `attr:${K}`]?: VerdocsOkDialogAttributes[K] } & { [K in keyof VerdocsOkDialog & keyof VerdocsOkDialogAttributes as `prop:${K}`]?: VerdocsOkDialog[K] };
-        "verdocs-organization-card": Omit<VerdocsOrganizationCard, keyof VerdocsOrganizationCardAttributes> & { [K in keyof VerdocsOrganizationCard & keyof VerdocsOrganizationCardAttributes]?: VerdocsOrganizationCard[K] } & { [K in keyof VerdocsOrganizationCard & keyof VerdocsOrganizationCardAttributes as `attr:${K}`]?: VerdocsOrganizationCardAttributes[K] } & { [K in keyof VerdocsOrganizationCard & keyof VerdocsOrganizationCardAttributes as `prop:${K}`]?: VerdocsOrganizationCard[K] };
+        "verdocs-organization-card": VerdocsOrganizationCard;
         "verdocs-otp-dialog": Omit<VerdocsOtpDialog, keyof VerdocsOtpDialogAttributes> & { [K in keyof VerdocsOtpDialog & keyof VerdocsOtpDialogAttributes]?: VerdocsOtpDialog[K] } & { [K in keyof VerdocsOtpDialog & keyof VerdocsOtpDialogAttributes as `attr:${K}`]?: VerdocsOtpDialogAttributes[K] } & { [K in keyof VerdocsOtpDialog & keyof VerdocsOtpDialogAttributes as `prop:${K}`]?: VerdocsOtpDialog[K] };
         "verdocs-pagination": Omit<VerdocsPagination, keyof VerdocsPaginationAttributes> & { [K in keyof VerdocsPagination & keyof VerdocsPaginationAttributes]?: VerdocsPagination[K] } & { [K in keyof VerdocsPagination & keyof VerdocsPaginationAttributes as `attr:${K}`]?: VerdocsPaginationAttributes[K] } & { [K in keyof VerdocsPagination & keyof VerdocsPaginationAttributes as `prop:${K}`]?: VerdocsPagination[K] };
-        "verdocs-passcode-dialog": Omit<VerdocsPasscodeDialog, keyof VerdocsPasscodeDialogAttributes> & { [K in keyof VerdocsPasscodeDialog & keyof VerdocsPasscodeDialogAttributes]?: VerdocsPasscodeDialog[K] } & { [K in keyof VerdocsPasscodeDialog & keyof VerdocsPasscodeDialogAttributes as `attr:${K}`]?: VerdocsPasscodeDialogAttributes[K] } & { [K in keyof VerdocsPasscodeDialog & keyof VerdocsPasscodeDialogAttributes as `prop:${K}`]?: VerdocsPasscodeDialog[K] };
+        "verdocs-passcode-dialog": VerdocsPasscodeDialog;
         "verdocs-portal": Omit<VerdocsPortal, keyof VerdocsPortalAttributes> & { [K in keyof VerdocsPortal & keyof VerdocsPortalAttributes]?: VerdocsPortal[K] } & { [K in keyof VerdocsPortal & keyof VerdocsPortalAttributes as `attr:${K}`]?: VerdocsPortalAttributes[K] } & { [K in keyof VerdocsPortal & keyof VerdocsPortalAttributes as `prop:${K}`]?: VerdocsPortal[K] };
         "verdocs-preview": Omit<VerdocsPreview, keyof VerdocsPreviewAttributes> & { [K in keyof VerdocsPreview & keyof VerdocsPreviewAttributes]?: VerdocsPreview[K] } & { [K in keyof VerdocsPreview & keyof VerdocsPreviewAttributes as `attr:${K}`]?: VerdocsPreviewAttributes[K] } & { [K in keyof VerdocsPreview & keyof VerdocsPreviewAttributes as `prop:${K}`]?: VerdocsPreview[K] };
         "verdocs-progress-bar": Omit<VerdocsProgressBar, keyof VerdocsProgressBarAttributes> & { [K in keyof VerdocsProgressBar & keyof VerdocsProgressBarAttributes]?: VerdocsProgressBar[K] } & { [K in keyof VerdocsProgressBar & keyof VerdocsProgressBarAttributes as `attr:${K}`]?: VerdocsProgressBarAttributes[K] } & { [K in keyof VerdocsProgressBar & keyof VerdocsProgressBarAttributes as `prop:${K}`]?: VerdocsProgressBar[K] };
         "verdocs-question-dialog": Omit<VerdocsQuestionDialog, keyof VerdocsQuestionDialogAttributes> & { [K in keyof VerdocsQuestionDialog & keyof VerdocsQuestionDialogAttributes]?: VerdocsQuestionDialog[K] } & { [K in keyof VerdocsQuestionDialog & keyof VerdocsQuestionDialogAttributes as `attr:${K}`]?: VerdocsQuestionDialogAttributes[K] } & { [K in keyof VerdocsQuestionDialog & keyof VerdocsQuestionDialogAttributes as `prop:${K}`]?: VerdocsQuestionDialog[K] };
         "verdocs-quick-filter": Omit<VerdocsQuickFilter, keyof VerdocsQuickFilterAttributes> & { [K in keyof VerdocsQuickFilter & keyof VerdocsQuickFilterAttributes]?: VerdocsQuickFilter[K] } & { [K in keyof VerdocsQuickFilter & keyof VerdocsQuickFilterAttributes as `attr:${K}`]?: VerdocsQuickFilterAttributes[K] } & { [K in keyof VerdocsQuickFilter & keyof VerdocsQuickFilterAttributes as `prop:${K}`]?: VerdocsQuickFilter[K] };
-        "verdocs-quick-functions": Omit<VerdocsQuickFunctions, keyof VerdocsQuickFunctionsAttributes> & { [K in keyof VerdocsQuickFunctions & keyof VerdocsQuickFunctionsAttributes]?: VerdocsQuickFunctions[K] } & { [K in keyof VerdocsQuickFunctions & keyof VerdocsQuickFunctionsAttributes as `attr:${K}`]?: VerdocsQuickFunctionsAttributes[K] } & { [K in keyof VerdocsQuickFunctions & keyof VerdocsQuickFunctionsAttributes as `prop:${K}`]?: VerdocsQuickFunctions[K] };
+        "verdocs-quick-functions": VerdocsQuickFunctions;
         "verdocs-radio-button": Omit<VerdocsRadioButton, keyof VerdocsRadioButtonAttributes> & { [K in keyof VerdocsRadioButton & keyof VerdocsRadioButtonAttributes]?: VerdocsRadioButton[K] } & { [K in keyof VerdocsRadioButton & keyof VerdocsRadioButtonAttributes as `attr:${K}`]?: VerdocsRadioButtonAttributes[K] } & { [K in keyof VerdocsRadioButton & keyof VerdocsRadioButtonAttributes as `prop:${K}`]?: VerdocsRadioButton[K] };
         "verdocs-search-box": Omit<VerdocsSearchBox, keyof VerdocsSearchBoxAttributes> & { [K in keyof VerdocsSearchBox & keyof VerdocsSearchBoxAttributes]?: VerdocsSearchBox[K] } & { [K in keyof VerdocsSearchBox & keyof VerdocsSearchBoxAttributes as `attr:${K}`]?: VerdocsSearchBoxAttributes[K] } & { [K in keyof VerdocsSearchBox & keyof VerdocsSearchBoxAttributes as `prop:${K}`]?: VerdocsSearchBox[K] };
         "verdocs-search-tabs": VerdocsSearchTabs;
@@ -9087,7 +9018,7 @@ declare namespace LocalJSX {
         "verdocs-tabs": Omit<VerdocsTabs, keyof VerdocsTabsAttributes> & { [K in keyof VerdocsTabs & keyof VerdocsTabsAttributes]?: VerdocsTabs[K] } & { [K in keyof VerdocsTabs & keyof VerdocsTabsAttributes as `attr:${K}`]?: VerdocsTabsAttributes[K] } & { [K in keyof VerdocsTabs & keyof VerdocsTabsAttributes as `prop:${K}`]?: VerdocsTabs[K] };
         "verdocs-template-attachments": Omit<VerdocsTemplateAttachments, keyof VerdocsTemplateAttachmentsAttributes> & { [K in keyof VerdocsTemplateAttachments & keyof VerdocsTemplateAttachmentsAttributes]?: VerdocsTemplateAttachments[K] } & { [K in keyof VerdocsTemplateAttachments & keyof VerdocsTemplateAttachmentsAttributes as `attr:${K}`]?: VerdocsTemplateAttachmentsAttributes[K] } & { [K in keyof VerdocsTemplateAttachments & keyof VerdocsTemplateAttachmentsAttributes as `prop:${K}`]?: VerdocsTemplateAttachments[K] };
         "verdocs-template-build-tabs": Omit<VerdocsTemplateBuildTabs, keyof VerdocsTemplateBuildTabsAttributes> & { [K in keyof VerdocsTemplateBuildTabs & keyof VerdocsTemplateBuildTabsAttributes]?: VerdocsTemplateBuildTabs[K] } & { [K in keyof VerdocsTemplateBuildTabs & keyof VerdocsTemplateBuildTabsAttributes as `attr:${K}`]?: VerdocsTemplateBuildTabsAttributes[K] } & { [K in keyof VerdocsTemplateBuildTabs & keyof VerdocsTemplateBuildTabsAttributes as `prop:${K}`]?: VerdocsTemplateBuildTabs[K] };
-        "verdocs-template-card": Omit<VerdocsTemplateCard, keyof VerdocsTemplateCardAttributes> & { [K in keyof VerdocsTemplateCard & keyof VerdocsTemplateCardAttributes]?: VerdocsTemplateCard[K] } & { [K in keyof VerdocsTemplateCard & keyof VerdocsTemplateCardAttributes as `attr:${K}`]?: VerdocsTemplateCardAttributes[K] } & { [K in keyof VerdocsTemplateCard & keyof VerdocsTemplateCardAttributes as `prop:${K}`]?: VerdocsTemplateCard[K] };
+        "verdocs-template-card": VerdocsTemplateCard;
         "verdocs-template-create": Omit<VerdocsTemplateCreate, keyof VerdocsTemplateCreateAttributes> & { [K in keyof VerdocsTemplateCreate & keyof VerdocsTemplateCreateAttributes]?: VerdocsTemplateCreate[K] } & { [K in keyof VerdocsTemplateCreate & keyof VerdocsTemplateCreateAttributes as `attr:${K}`]?: VerdocsTemplateCreateAttributes[K] } & { [K in keyof VerdocsTemplateCreate & keyof VerdocsTemplateCreateAttributes as `prop:${K}`]?: VerdocsTemplateCreate[K] };
         "verdocs-template-document-page": Omit<VerdocsTemplateDocumentPage, keyof VerdocsTemplateDocumentPageAttributes> & { [K in keyof VerdocsTemplateDocumentPage & keyof VerdocsTemplateDocumentPageAttributes]?: VerdocsTemplateDocumentPage[K] } & { [K in keyof VerdocsTemplateDocumentPage & keyof VerdocsTemplateDocumentPageAttributes as `attr:${K}`]?: VerdocsTemplateDocumentPageAttributes[K] } & { [K in keyof VerdocsTemplateDocumentPage & keyof VerdocsTemplateDocumentPageAttributes as `prop:${K}`]?: VerdocsTemplateDocumentPage[K] };
         "verdocs-template-field-properties": Omit<VerdocsTemplateFieldProperties, keyof VerdocsTemplateFieldPropertiesAttributes> & { [K in keyof VerdocsTemplateFieldProperties & keyof VerdocsTemplateFieldPropertiesAttributes]?: VerdocsTemplateFieldProperties[K] } & { [K in keyof VerdocsTemplateFieldProperties & keyof VerdocsTemplateFieldPropertiesAttributes as `attr:${K}`]?: VerdocsTemplateFieldPropertiesAttributes[K] } & { [K in keyof VerdocsTemplateFieldProperties & keyof VerdocsTemplateFieldPropertiesAttributes as `prop:${K}`]?: VerdocsTemplateFieldProperties[K] };
@@ -9095,7 +9026,7 @@ declare namespace LocalJSX {
         "verdocs-template-role-properties": Omit<VerdocsTemplateRoleProperties, keyof VerdocsTemplateRolePropertiesAttributes> & { [K in keyof VerdocsTemplateRoleProperties & keyof VerdocsTemplateRolePropertiesAttributes]?: VerdocsTemplateRoleProperties[K] } & { [K in keyof VerdocsTemplateRoleProperties & keyof VerdocsTemplateRolePropertiesAttributes as `attr:${K}`]?: VerdocsTemplateRolePropertiesAttributes[K] } & { [K in keyof VerdocsTemplateRoleProperties & keyof VerdocsTemplateRolePropertiesAttributes as `prop:${K}`]?: VerdocsTemplateRoleProperties[K] };
         "verdocs-template-roles": Omit<VerdocsTemplateRoles, keyof VerdocsTemplateRolesAttributes> & { [K in keyof VerdocsTemplateRoles & keyof VerdocsTemplateRolesAttributes]?: VerdocsTemplateRoles[K] } & { [K in keyof VerdocsTemplateRoles & keyof VerdocsTemplateRolesAttributes as `attr:${K}`]?: VerdocsTemplateRolesAttributes[K] } & { [K in keyof VerdocsTemplateRoles & keyof VerdocsTemplateRolesAttributes as `prop:${K}`]?: VerdocsTemplateRoles[K] };
         "verdocs-template-settings": Omit<VerdocsTemplateSettings, keyof VerdocsTemplateSettingsAttributes> & { [K in keyof VerdocsTemplateSettings & keyof VerdocsTemplateSettingsAttributes]?: VerdocsTemplateSettings[K] } & { [K in keyof VerdocsTemplateSettings & keyof VerdocsTemplateSettingsAttributes as `attr:${K}`]?: VerdocsTemplateSettingsAttributes[K] } & { [K in keyof VerdocsTemplateSettings & keyof VerdocsTemplateSettingsAttributes as `prop:${K}`]?: VerdocsTemplateSettings[K] };
-        "verdocs-template-star": Omit<VerdocsTemplateStar, keyof VerdocsTemplateStarAttributes> & { [K in keyof VerdocsTemplateStar & keyof VerdocsTemplateStarAttributes]?: VerdocsTemplateStar[K] } & { [K in keyof VerdocsTemplateStar & keyof VerdocsTemplateStarAttributes as `attr:${K}`]?: VerdocsTemplateStarAttributes[K] } & { [K in keyof VerdocsTemplateStar & keyof VerdocsTemplateStarAttributes as `prop:${K}`]?: VerdocsTemplateStar[K] };
+        "verdocs-template-star": VerdocsTemplateStar;
         "verdocs-template-tags": VerdocsTemplateTags;
         "verdocs-templates-list": Omit<VerdocsTemplatesList, keyof VerdocsTemplatesListAttributes> & { [K in keyof VerdocsTemplatesList & keyof VerdocsTemplatesListAttributes]?: VerdocsTemplatesList[K] } & { [K in keyof VerdocsTemplatesList & keyof VerdocsTemplatesListAttributes as `attr:${K}`]?: VerdocsTemplatesListAttributes[K] } & { [K in keyof VerdocsTemplatesList & keyof VerdocsTemplatesListAttributes as `prop:${K}`]?: VerdocsTemplatesList[K] };
         "verdocs-text-input": Omit<VerdocsTextInput, keyof VerdocsTextInputAttributes> & { [K in keyof VerdocsTextInput & keyof VerdocsTextInputAttributes]?: VerdocsTextInput[K] } & { [K in keyof VerdocsTextInput & keyof VerdocsTextInputAttributes as `attr:${K}`]?: VerdocsTextInputAttributes[K] } & { [K in keyof VerdocsTextInput & keyof VerdocsTextInputAttributes as `prop:${K}`]?: VerdocsTextInput[K] };
