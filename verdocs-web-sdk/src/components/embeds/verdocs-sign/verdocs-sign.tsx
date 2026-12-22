@@ -1659,6 +1659,7 @@ export class VerdocsSign {
                     state: recipDetails.state,
                     zip: recipDetails.zip,
                     dob: recipDetails.dob,
+                    ssn_last_4: recipDetails.ssn_last_4
                   });
                 }}
               />
@@ -1714,6 +1715,20 @@ export class VerdocsSign {
             </div>
           </div>
         </Host>
+      );
+    }
+
+    if (this.authStep === 'id') {
+      return (
+        <verdocs-id-scan-dialog
+          endpoint={this.endpoint}
+          onNext={e => this.processAuthResponse(e.detail.response)}
+          onVerificationFailed={() => {
+            this.fatalErrorHeader = 'Recipient Verification Failed';
+            this.fatalErrorMessage = 'We were unable to verify your identity. The sender has been notified.';
+            this.isDone = true;
+          }}
+        />
       );
     }
 
