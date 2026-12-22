@@ -865,6 +865,11 @@ export namespace Components {
          */
         "editable"?: boolean;
         /**
+          * The endpoint to use to communicate with Verdocs. If not set, the default endpoint will be used. This component self-manages its resize behavior when in edit-template mode, and uses this endpoint to save changes.
+          * @default VerdocsEndpoint.getDefault()
+         */
+        "endpoint": VerdocsEndpoint;
+        /**
           * If set, the field will be be scaled vertically by this factor.
          */
         "field"?: ITemplateField;
@@ -1002,6 +1007,11 @@ export namespace Components {
           * @default false
          */
         "editable"?: boolean;
+        /**
+          * The endpoint to use to communicate with Verdocs. If not set, the default endpoint will be used. This component self-manages its resize behavior when in edit-template mode, and uses this endpoint to save changes.
+          * @default VerdocsEndpoint.getDefault()
+         */
+        "endpoint": VerdocsEndpoint;
         /**
           * Override the field's settings. This is intended to be used during signing when fields are being mutated.
           * @default null
@@ -1244,6 +1254,11 @@ export namespace Components {
          */
         "editable"?: boolean;
         /**
+          * The endpoint to use to communicate with Verdocs. If not set, the default endpoint will be used. This component self-manages its resize behavior when in edit-template mode, and uses this endpoint to save changes.
+          * @default VerdocsEndpoint.getDefault()
+         */
+        "endpoint": VerdocsEndpoint;
+        /**
           * Override the field's settings. This is intended to be used during signing when fields are being mutated.
           * @default null
          */
@@ -1392,6 +1407,11 @@ export namespace Components {
           * @default false
          */
         "editable"?: boolean;
+        /**
+          * The endpoint to use to communicate with Verdocs. If not set, the default endpoint will be used. This component self-manages its resize behavior when in edit-template mode, and uses this endpoint to save changes.
+          * @default VerdocsEndpoint.getDefault()
+         */
+        "endpoint": VerdocsEndpoint;
         /**
           * Override the field's settings. This is intended to be used during signing when fields are being mutated.
           * @default null
@@ -6081,6 +6101,11 @@ declare namespace LocalJSX {
          */
         "editable"?: boolean;
         /**
+          * The endpoint to use to communicate with Verdocs. If not set, the default endpoint will be used. This component self-manages its resize behavior when in edit-template mode, and uses this endpoint to save changes.
+          * @default VerdocsEndpoint.getDefault()
+         */
+        "endpoint"?: VerdocsEndpoint;
+        /**
           * If set, the field will be be scaled vertically by this factor.
          */
         "field"?: ITemplateField;
@@ -6236,6 +6261,11 @@ declare namespace LocalJSX {
           * @default false
          */
         "editable"?: boolean;
+        /**
+          * The endpoint to use to communicate with Verdocs. If not set, the default endpoint will be used. This component self-manages its resize behavior when in edit-template mode, and uses this endpoint to save changes.
+          * @default VerdocsEndpoint.getDefault()
+         */
+        "endpoint"?: VerdocsEndpoint;
         /**
           * Override the field's settings. This is intended to be used during signing when fields are being mutated.
           * @default null
@@ -6509,6 +6539,11 @@ declare namespace LocalJSX {
          */
         "editable"?: boolean;
         /**
+          * The endpoint to use to communicate with Verdocs. If not set, the default endpoint will be used. This component self-manages its resize behavior when in edit-template mode, and uses this endpoint to save changes.
+          * @default VerdocsEndpoint.getDefault()
+         */
+        "endpoint"?: VerdocsEndpoint;
+        /**
           * Override the field's settings. This is intended to be used during signing when fields are being mutated.
           * @default null
          */
@@ -6676,6 +6711,11 @@ declare namespace LocalJSX {
           * @default false
          */
         "editable"?: boolean;
+        /**
+          * The endpoint to use to communicate with Verdocs. If not set, the default endpoint will be used. This component self-manages its resize behavior when in edit-template mode, and uses this endpoint to save changes.
+          * @default VerdocsEndpoint.getDefault()
+         */
+        "endpoint"?: VerdocsEndpoint;
         /**
           * Override the field's settings. This is intended to be used during signing when fields are being mutated.
           * @default null

@@ -1130,7 +1130,7 @@ export declare interface VerdocsFieldCheckbox extends Components.VerdocsFieldChe
 
 @ProxyCmp({
   defineCustomElementFn: defineVerdocsFieldDate,
-  inputs: ['disabled', 'done', 'editable', 'field', 'fieldname', 'isPreview', 'moveable', 'pagenumber', 'source', 'sourceid', 'xscale', 'yscale'],
+  inputs: ['disabled', 'done', 'editable', 'endpoint', 'field', 'fieldname', 'isPreview', 'moveable', 'pagenumber', 'source', 'sourceid', 'xscale', 'yscale'],
   methods: ['focusField', 'showSettingsPanel', 'hideSettingsPanel']
 })
 @Component({
@@ -1138,7 +1138,7 @@ export declare interface VerdocsFieldCheckbox extends Components.VerdocsFieldChe
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: '<ng-content></ng-content>',
   // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
-  inputs: ['disabled', 'done', 'editable', 'field', 'fieldname', 'isPreview', 'moveable', 'pagenumber', 'source', 'sourceid', 'xscale', 'yscale'],
+  inputs: ['disabled', 'done', 'editable', 'endpoint', 'field', 'fieldname', 'isPreview', 'moveable', 'pagenumber', 'source', 'sourceid', 'xscale', 'yscale'],
   outputs: ['settingsPress', 'settingsChanged', 'deleted'],
 })
 export class VerdocsFieldDate {
@@ -1220,7 +1220,7 @@ keypress.
 
 @ProxyCmp({
   defineCustomElementFn: defineVerdocsFieldInitial,
-  inputs: ['disabled', 'done', 'editable', 'field', 'fieldname', 'initialid', 'initials', 'isPreview', 'moveable', 'pagenumber', 'source', 'sourceid', 'xscale', 'yscale'],
+  inputs: ['disabled', 'done', 'editable', 'endpoint', 'field', 'fieldname', 'initialid', 'initials', 'isPreview', 'moveable', 'pagenumber', 'source', 'sourceid', 'xscale', 'yscale'],
   methods: ['focusField', 'showSettingsPanel', 'hideSettingsPanel']
 })
 @Component({
@@ -1228,7 +1228,7 @@ keypress.
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: '<ng-content></ng-content>',
   // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
-  inputs: ['disabled', 'done', 'editable', 'field', 'fieldname', 'initialid', 'initials', 'isPreview', 'moveable', 'pagenumber', 'source', 'sourceid', 'xscale', 'yscale'],
+  inputs: ['disabled', 'done', 'editable', 'endpoint', 'field', 'fieldname', 'initialid', 'initials', 'isPreview', 'moveable', 'pagenumber', 'source', 'sourceid', 'xscale', 'yscale'],
   outputs: ['adopt', 'exit', 'fieldChange', 'settingsChanged', 'settingsPress', 'deleted'],
 })
 export class VerdocsFieldInitial {
@@ -1359,7 +1359,7 @@ export declare interface VerdocsFieldRadio extends Components.VerdocsFieldRadio 
 
 @ProxyCmp({
   defineCustomElementFn: defineVerdocsFieldSignature,
-  inputs: ['disabled', 'done', 'editable', 'field', 'fieldname', 'isPreview', 'moveable', 'name', 'pagenumber', 'signatureid', 'source', 'sourceid', 'xscale', 'yscale'],
+  inputs: ['disabled', 'done', 'editable', 'endpoint', 'field', 'fieldname', 'isPreview', 'moveable', 'name', 'pagenumber', 'signatureid', 'source', 'sourceid', 'xscale', 'yscale'],
   methods: ['focusField', 'showSettingsPanel', 'hideSettingsPanel']
 })
 @Component({
@@ -1367,7 +1367,7 @@ export declare interface VerdocsFieldRadio extends Components.VerdocsFieldRadio 
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: '<ng-content></ng-content>',
   // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
-  inputs: ['disabled', 'done', 'editable', 'field', 'fieldname', 'isPreview', 'moveable', 'name', 'pagenumber', 'signatureid', 'source', 'sourceid', 'xscale', 'yscale'],
+  inputs: ['disabled', 'done', 'editable', 'endpoint', 'field', 'fieldname', 'isPreview', 'moveable', 'name', 'pagenumber', 'signatureid', 'source', 'sourceid', 'xscale', 'yscale'],
   outputs: ['fieldChange', 'settingsPress', 'settingsChanged', 'deleted', 'adopt'],
 })
 export class VerdocsFieldSignature {
@@ -1450,7 +1450,7 @@ export declare interface VerdocsFieldTextarea extends Components.VerdocsFieldTex
 
 @ProxyCmp({
   defineCustomElementFn: defineVerdocsFieldTextbox,
-  inputs: ['disabled', 'done', 'editable', 'field', 'fieldname', 'isPreview', 'moveable', 'multiline', 'pagenumber', 'source', 'sourceid', 'xscale', 'yscale'],
+  inputs: ['disabled', 'done', 'editable', 'endpoint', 'field', 'fieldname', 'isPreview', 'moveable', 'multiline', 'pagenumber', 'source', 'sourceid', 'xscale', 'yscale'],
   methods: ['focusField', 'showSettingsPanel', 'hideSettingsPanel']
 })
 @Component({
@@ -1458,7 +1458,7 @@ export declare interface VerdocsFieldTextarea extends Components.VerdocsFieldTex
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: '<ng-content></ng-content>',
   // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
-  inputs: ['disabled', 'done', 'editable', 'field', 'fieldname', 'isPreview', 'moveable', 'multiline', 'pagenumber', 'source', 'sourceid', 'xscale', 'yscale'],
+  inputs: ['disabled', 'done', 'editable', 'endpoint', 'field', 'fieldname', 'isPreview', 'moveable', 'multiline', 'pagenumber', 'source', 'sourceid', 'xscale', 'yscale'],
   outputs: ['settingsChanged', 'deleted'],
 })
 export class VerdocsFieldTextbox {
