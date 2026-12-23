@@ -64,11 +64,12 @@ jest.mock('@verdocs/js-sdk', () => {
     envelopeRecipientSubmit: jest.fn(),
     envelopeRecipientAgree: jest.fn(),
     envelopeRecipientDecline: jest.fn(),
+    verifySigner: jest.fn(),
   };
 });
 
 import {newSpecPage} from '@stencil/core/testing';
-import {envelopeRecipientAgree, envelopeRecipientDecline, envelopeRecipientSubmit, getEnvelope, ISignerTokenResponse, startSigningSession} from '@verdocs/js-sdk';
+import {envelopeRecipientAgree, envelopeRecipientDecline, envelopeRecipientSubmit, getEnvelope, ISignerTokenResponse, startSigningSession, verifySigner} from '@verdocs/js-sdk';
 import {VerdocsToast} from '../../../utils/Toast';
 import {VerdocsSign} from './verdocs-sign';
 
@@ -356,6 +357,96 @@ describe('verdocs-sign', () => {
 
       expect(envelopeRecipientDecline).toHaveBeenCalledTimes(1);
       expect(envelopeUpdatedSpy.mock.calls[0][0].event).toBe('declined');
+    });
+  });
+
+  describe('KBA', () => {
+    const QUESTIONS = [{type: 'street', prompt: 'Which street have you lived on?', answer: ['Elm', 'Oak']}];
+    const IDENTITY = {auth_method: 'kba', first_name: 'Pat', last_name: 'Signer'} as any;
+
+    const loadKBA = (kba: string) => loadInstance({agreed: true, auth_step: 'kba', auth_method_states: {kba}, kba_questions: kba ? QUESTIONS : null} as any);
+
+    const respondWith = (kba: string) =>
+      (verifySigner as jest.Mock).mockResolvedValue({
+        ...mockSessionResponse,
+        recipient: {...mockRecipient, agreed: true, auth_step: 'kba', auth_method_states: {kba}, kba_questions: kba ? QUESTIONS : null},
+      });
+
+    const settle = () => new Promise(resolve => setTimeout(resolve, 0));
+
+    it('asks challenge questions from the first one after the main questions', async () => {
+      const {page, instance} = await loadKBA('questions');
+      instance.kbaChoices = ['Elm'];
+      respondWith('challenge');
+
+      instance.handleAuthenticateSigner({auth_method: 'kba', responses: []} as any);
+      await settle();
+      await page.waitForChanges();
+
+      const dialog = page.root.querySelector('verdocs-kba-dialog') as any;
+      expect(instance.kbaChoices).toEqual([]);
+      expect(dialog.getAttribute('helptitle')).toEqual('Just a couple more questions');
+      expect(page.root.querySelector('verdocs-spinner')).toBeNull();
+    });
+
+    it('returns the signer to the identity step with a message when they have another attempt', async () => {
+      const {page, instance} = await loadKBA('questions');
+      respondWith('');
+
+      instance.handleAuthenticateSigner({auth_method: 'kba', responses: []} as any);
+      await settle();
+      await page.waitForChanges();
+
+      expect(page.root.querySelector('verdocs-kba-dialog').getAttribute('mode')).toEqual('identity');
+      expect(VerdocsToast).toHaveBeenCalledWith(expect.stringContaining('check your details and try again'), {style: 'info'});
+      expect(instance.isDone).toBe(false);
+    });
+
+    it("doesn't show the retry message when the signer moves on to questions", async () => {
+      const {instance} = await loadKBA('');
+      respondWith('questions');
+
+      instance.handleAuthenticateSigner(IDENTITY);
+      await settle();
+
+      expect(VerdocsToast).not.toHaveBeenCalled();
+    });
+
+    it('sends one attempt when the signer submits twice, and allows another once it settles', async () => {
+      const {instance} = await loadKBA('');
+      respondWith('');
+
+      instance.handleAuthenticateSigner(IDENTITY);
+      instance.handleAuthenticateSigner(IDENTITY);
+      expect(verifySigner).toHaveBeenCalledTimes(1);
+
+      await settle();
+      instance.handleAuthenticateSigner(IDENTITY);
+      expect(verifySigner).toHaveBeenCalledTimes(2);
+      await settle();
+    });
+
+    it('shows the questions again after an error, instead of a spinner', async () => {
+      const {page, instance} = await loadKBA('questions');
+      instance.kbaChoices = ['Elm'];
+      (verifySigner as jest.Mock).mockRejectedValue(new Error('Network Error'));
+
+      instance.handleAuthenticateSigner({auth_method: 'kba', responses: []} as any);
+      await settle();
+      await page.waitForChanges();
+
+      expect(page.root.querySelector('verdocs-kba-dialog')).toBeTruthy();
+      expect(page.root.querySelector('verdocs-spinner')).toBeNull();
+    });
+  });
+
+  describe('delegating', () => {
+    it.each([
+      [false, true],
+      [true, false],
+    ])('when the recipient must match is %s, offers delegation: %s', async (match_identifiers, expected) => {
+      const {instance} = await loadInstance({delegator: true, match_identifiers} as any);
+      expect(instance.canDelegate()).toBe(expected);
     });
   });
 

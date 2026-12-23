@@ -502,14 +502,14 @@ export declare interface VerdocsComponentError extends Components.VerdocsCompone
 
 @ProxyCmp({
   defineCustomElementFn: defineVerdocsContactPicker,
-  inputs: ['contactSuggestions', 'endpoint', 'showCancel', 'templateRole']
+  inputs: ['contactSuggestions', 'endpoint', 'requireMatch', 'showCancel', 'templateRole']
 })
 @Component({
   selector: 'verdocs-contact-picker',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: '<ng-content></ng-content>',
   // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
-  inputs: ['contactSuggestions', 'endpoint', 'showCancel', 'templateRole'],
+  inputs: ['contactSuggestions', 'endpoint', 'requireMatch', 'showCancel', 'templateRole'],
   outputs: ['searchContacts', 'exit', 'next'],
 })
 export class VerdocsContactPicker {
