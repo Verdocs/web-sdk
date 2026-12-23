@@ -149,6 +149,7 @@ export const VerdocsContactPicker: StencilVueComponent<JSX.VerdocsContactPicker>
   'endpoint',
   'templateRole',
   'contactSuggestions',
+  'requireMatch',
   'showCancel',
   'searchContacts',
   'exit',

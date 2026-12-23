@@ -80,6 +80,12 @@ export class VerdocsContactPicker {
   @Prop() contactSuggestions: TPickerContact[] = [];
 
   /**
+   * Whether the sender's organization requires recipient matching. If set, KBA and ID check recipients must match,
+   * and the sender can't turn it off.
+   */
+  @Prop() requireMatch = false;
+
+  /**
    * Whether to show a Cancel button beside Done.
    */
   @Prop() showCancel = true;
@@ -201,14 +207,14 @@ export class VerdocsContactPicker {
 
     this.showSuggestions = false;
     // The DOB and SSN last 4 are only used for matching, so they aren't sent when matching is off
-    const matching = this.match_identifiers && this.auth_methods.includes('kba');
+    const matching = this.isMatching();
     this.next?.emit({
       first_name: this.first_name,
       last_name: this.last_name,
       email: this.email,
       phone: this.phone,
       message: this.message,
-      delegator: this.delegator,
+      delegator: this.delegator && !matching,
       name_locked: this.name_locked,
       auth_methods: this.auth_methods,
       passcode: this.passcode,
@@ -236,6 +242,15 @@ export class VerdocsContactPicker {
     } else {
       this.auth_methods = [...this.auth_methods, method];
     }
+  }
+
+  // Only KBA and ID checks compare the signer's details to the sender's
+  hasMatchMethod() {
+    return this.auth_methods.includes('kba') || this.auth_methods.includes('id');
+  }
+
+  isMatching() {
+    return this.hasMatchMethod() && (this.requireMatch || this.match_identifiers);
   }
 
   // TODO: Decide whether we want to keep these mutually-exclusive
@@ -270,12 +285,17 @@ export class VerdocsContactPicker {
       suggestion => !this.first_name || suggestion.first_name?.toLowerCase().includes(this.first_name.toLowerCase()),
     );
 
+    const matching = this.isMatching();
+    const hasMatchValues = !matching || (!!this.dob && !!this.ssn_last_4);
+
     const hasAuthRequirements = this.auth_methods.every(method => {
       switch (method) {
         case 'passcode':
           return !!this.passcode;
         case 'kba':
-          return !!this.first_name && !!this.last_name && (!this.match_identifiers || (!!this.dob && !!this.ssn_last_4));
+          return !!this.first_name && !!this.last_name && hasMatchValues;
+        case 'id':
+          return hasMatchValues;
         case 'email':
           return !!this.email;
         case 'sms':
@@ -297,7 +317,7 @@ export class VerdocsContactPicker {
       {label: 'ID check', value: 'id', locked: !this.activeEntitlements.id_auth}, // TODO: Uncomment with ID Verification
     ];
 
-    const signingOption: TSigningOption = this.delegator ? 'delegator' : this.name_locked ? 'name_locked' : 'none';
+    const signingOption: TSigningOption = this.delegator && !matching ? 'delegator' : this.name_locked ? 'name_locked' : 'none';
 
     return (
       <form onSubmit={e => e.preventDefault()} autocomplete="off">
@@ -422,19 +442,20 @@ export class VerdocsContactPicker {
               )}
             </div>
 
-            {(this.auth_methods.includes('id') || this.auth_methods.includes('kba')) && (
+            {this.hasMatchMethod() && (
               <div class="identification-data">
                 <div class="group">
                   <div class="group-label">Identification Data</div>
                   <verdocs-checkbox
                     name="match-identifiers"
-                    label="Recipient must match"
+                    label={this.requireMatch ? 'Recipient must match (required by your organization)' : 'Recipient must match'}
                     size="small"
                     value="on"
-                    checked={this.match_identifiers}
+                    checked={matching}
+                    disabled={this.requireMatch}
                     onInput={(e: any) => (this.match_identifiers = e.target.checked)}
                   />
-                  {this.match_identifiers && (
+                  {matching && (
                     <div class="field">
                       <label htmlFor={this.dobFieldId}>DOB</label>
                       <input
@@ -450,7 +471,7 @@ export class VerdocsContactPicker {
                       />
                     </div>
                   )}
-                  {this.match_identifiers && (
+                  {matching && (
                     <div class="field">
                       <label htmlFor={this.ssnLast4FieldId}>SSN Last Four</label>
                       <input
@@ -475,7 +496,10 @@ export class VerdocsContactPicker {
               <div class="group-label">Signing options</div>
               <div class="pills">
                 {this.renderPill('None', signingOption === 'none', () => this.setSigningOption('none'))}
-                {this.renderPill('May delegate', signingOption === 'delegator', () => this.setSigningOption('delegator'))}
+                {this.renderPill('May delegate', signingOption === 'delegator', () => this.setSigningOption('delegator'), {
+                  locked: matching,
+                  title: matching ? "Recipients who must match can't delegate." : undefined,
+                })}
                 {this.renderPill('Name locked', signingOption === 'name_locked', () => this.setSigningOption('name_locked'))}
               </div>
             </div>

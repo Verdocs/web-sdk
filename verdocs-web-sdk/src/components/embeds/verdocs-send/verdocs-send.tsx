@@ -612,6 +612,7 @@ export class VerdocsSend {
           onNext={e => this.handleSelectContact(e, role)}
           contactSuggestions={this.sessionContacts}
           templateRole={(this.rolesCompleted[role.id] ?? role) as IRecipient}
+          requireMatch={!!this.organization?.require_recipient_match}
           onSearchContacts={e => this.searchContacts?.emit(e.detail)}
         />
         {this.rolesCompleted[role.id] && this.template?.roles?.find(templateRole => templateRole.name === role.role_name)?.required === false && (
