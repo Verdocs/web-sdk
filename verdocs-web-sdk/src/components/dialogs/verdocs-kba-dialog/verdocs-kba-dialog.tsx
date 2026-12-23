@@ -148,7 +148,7 @@ export class VerdocsKbaDialog {
   private dobMask?: InputMask<any>;
 
   componentWillLoad() {
-    this.updatedRecipient = {...(this.recipient || {})} as IRecipient;
+    this.updatedRecipient = {...(this.recipient || {}), dob: '', ssn_last_4: ''} as IRecipient;
   }
 
   disconnectedCallback() {
