@@ -168,6 +168,7 @@ export class VerdocsSign {
   private fieldSaves: Promise<void> = Promise.resolve();
   private fieldSaveVersions = new Map<string, number>();
   private failedFieldSaves = new Map<string, {value: string; prepared: boolean}>();
+  private authenticating = false;
 
   async componentDidLoad() {
     this.updateZoomFromWindow();
@@ -1343,6 +1344,8 @@ export class VerdocsSign {
   }
 
   handleAuthenticateSigner(params: TAuthenticateRecipientRequest) {
+    if (this.authenticating) return;
+    this.authenticating = true;
     console.log('[SIGN] Submitting authentication step', params);
     verifySigner(this.endpoint, params)
       .then(r => {

@@ -189,10 +189,10 @@ export class VerdocsBuild {
   @Output() cancel = new EventEmitter<VerdocsBuildCustomEvent<any>>();
   @Output() sdkError = new EventEmitter<VerdocsBuildCustomEvent<IVerdocsBuildSDKError>>();
   @Output() stepChanged = new EventEmitter<VerdocsBuildCustomEvent<IVerdocsBuildTVerdocsBuildStep>>();
-  @Output() send = new EventEmitter<VerdocsBuildCustomEvent<{recipients: IVerdocsBuildICreateEnvelopeRecipientFromTemplate[]; name: string; template_id: string}>>();
-  @Output() templateUpdated = new EventEmitter<VerdocsBuildCustomEvent<{endpoint: IVerdocsBuildVerdocsEndpoint; template: IVerdocsBuildITemplate; event: string}>>();
-  @Output() templateCreated = new EventEmitter<VerdocsBuildCustomEvent<{endpoint: IVerdocsBuildVerdocsEndpoint; template: IVerdocsBuildITemplate; event: string}>>();
-  @Output() rolesUpdated = new EventEmitter<VerdocsBuildCustomEvent<{endpoint: IVerdocsBuildVerdocsEndpoint; templateId: string; event: 'added' | 'deleted' | 'updated'; roles: IVerdocsBuildIRole[]}>>();
+  @Output() send = new EventEmitter<VerdocsBuildCustomEvent<{recipients: ICreateEnvelopeRecipientFromTemplate[]; name: string; template_id: string}>>();
+  @Output() templateUpdated = new EventEmitter<VerdocsBuildCustomEvent<{endpoint: VerdocsEndpoint; template: ITemplate; event: string}>>();
+  @Output() templateCreated = new EventEmitter<VerdocsBuildCustomEvent<{endpoint: VerdocsEndpoint; template: ITemplate; event: string}>>();
+  @Output() rolesUpdated = new EventEmitter<VerdocsBuildCustomEvent<{endpoint: VerdocsEndpoint; templateId: string; event: 'added' | 'deleted' | 'updated'; roles: IRole[]}>>();
   constructor(c: ChangeDetectorRef, r: ElementRef, protected z: NgZone) {
     c.detach();
     this.el = r.nativeElement;
@@ -203,10 +203,6 @@ export class VerdocsBuild {
 import type { VerdocsBuildCustomEvent } from '@verdocs/web-sdk/components';
 import type { SDKError as IVerdocsBuildSDKError } from '@verdocs/web-sdk/components';
 import type { TVerdocsBuildStep as IVerdocsBuildTVerdocsBuildStep } from '@verdocs/web-sdk/components';
-import type { ICreateEnvelopeRecipientFromTemplate as IVerdocsBuildICreateEnvelopeRecipientFromTemplate } from '@verdocs/web-sdk/components';
-import type { VerdocsEndpoint as IVerdocsBuildVerdocsEndpoint } from '@verdocs/web-sdk/components';
-import type { ITemplate as IVerdocsBuildITemplate } from '@verdocs/web-sdk/components';
-import type { IRole as IVerdocsBuildIRole } from '@verdocs/web-sdk/components';
 
 export declare interface VerdocsBuild extends Components.VerdocsBuild {
   /**
@@ -225,19 +221,19 @@ terminate the process, and the calling application should correct the condition 
   /**
    * The user completed the Send form and clicked send.
    */
-  send: EventEmitter<VerdocsBuildCustomEvent<{recipients: IVerdocsBuildICreateEnvelopeRecipientFromTemplate[]; name: string; template_id: string}>>;
+  send: EventEmitter<VerdocsBuildCustomEvent<{recipients: ICreateEnvelopeRecipientFromTemplate[]; name: string; template_id: string}>>;
   /**
    * Event fired when the template is updated in any way. May be used for tasks such as cache invalidation or reporting to other systems.
    */
-  templateUpdated: EventEmitter<VerdocsBuildCustomEvent<{endpoint: IVerdocsBuildVerdocsEndpoint; template: IVerdocsBuildITemplate; event: string}>>;
+  templateUpdated: EventEmitter<VerdocsBuildCustomEvent<{endpoint: VerdocsEndpoint; template: ITemplate; event: string}>>;
   /**
    * Event fired when the template is created by the upload step.
    */
-  templateCreated: EventEmitter<VerdocsBuildCustomEvent<{endpoint: IVerdocsBuildVerdocsEndpoint; template: IVerdocsBuildITemplate; event: string}>>;
+  templateCreated: EventEmitter<VerdocsBuildCustomEvent<{endpoint: VerdocsEndpoint; template: ITemplate; event: string}>>;
   /**
    * Event fired when roles are updated in the roles step.
    */
-  rolesUpdated: EventEmitter<VerdocsBuildCustomEvent<{endpoint: IVerdocsBuildVerdocsEndpoint; templateId: string; event: 'added' | 'deleted' | 'updated'; roles: IVerdocsBuildIRole[]}>>;
+  rolesUpdated: EventEmitter<VerdocsBuildCustomEvent<{endpoint: VerdocsEndpoint; templateId: string; event: 'added' | 'deleted' | 'updated'; roles: IRole[]}>>;
 }
 
 
@@ -258,10 +254,10 @@ export class VerdocsBuilder {
   @Output() cancel = new EventEmitter<VerdocsBuilderCustomEvent<any>>();
   @Output() sdkError = new EventEmitter<VerdocsBuilderCustomEvent<IVerdocsBuilderSDKError>>();
   @Output() stepChanged = new EventEmitter<VerdocsBuilderCustomEvent<IVerdocsBuilderTVerdocsBuildStep>>();
-  @Output() send = new EventEmitter<VerdocsBuilderCustomEvent<{recipients: IVerdocsBuilderICreateEnvelopeRecipientFromTemplate[]; name: string; template_id: string}>>();
-  @Output() templateUpdated = new EventEmitter<VerdocsBuilderCustomEvent<{endpoint: IVerdocsBuilderVerdocsEndpoint; template: IVerdocsBuilderITemplate; event: string}>>();
-  @Output() templateCreated = new EventEmitter<VerdocsBuilderCustomEvent<{endpoint: IVerdocsBuilderVerdocsEndpoint; template: IVerdocsBuilderITemplate; event: string}>>();
-  @Output() rolesUpdated = new EventEmitter<VerdocsBuilderCustomEvent<{endpoint: IVerdocsBuilderVerdocsEndpoint; templateId: string; event: 'added' | 'deleted' | 'updated'; roles: IVerdocsBuilderIRole[]}>>();
+  @Output() send = new EventEmitter<VerdocsBuilderCustomEvent<{recipients: ICreateEnvelopeRecipientFromTemplate[]; name: string; template_id: string}>>();
+  @Output() templateUpdated = new EventEmitter<VerdocsBuilderCustomEvent<{endpoint: VerdocsEndpoint; template: ITemplate; event: string}>>();
+  @Output() templateCreated = new EventEmitter<VerdocsBuilderCustomEvent<{endpoint: VerdocsEndpoint; template: ITemplate; event: string}>>();
+  @Output() rolesUpdated = new EventEmitter<VerdocsBuilderCustomEvent<{endpoint: VerdocsEndpoint; templateId: string; event: 'added' | 'deleted' | 'updated'; roles: IRole[]}>>();
   constructor(c: ChangeDetectorRef, r: ElementRef, protected z: NgZone) {
     c.detach();
     this.el = r.nativeElement;
@@ -272,10 +268,6 @@ export class VerdocsBuilder {
 import type { VerdocsBuilderCustomEvent } from '@verdocs/web-sdk/components';
 import type { SDKError as IVerdocsBuilderSDKError } from '@verdocs/web-sdk/components';
 import type { TVerdocsBuildStep as IVerdocsBuilderTVerdocsBuildStep } from '@verdocs/web-sdk/components';
-import type { ICreateEnvelopeRecipientFromTemplate as IVerdocsBuilderICreateEnvelopeRecipientFromTemplate } from '@verdocs/web-sdk/components';
-import type { VerdocsEndpoint as IVerdocsBuilderVerdocsEndpoint } from '@verdocs/web-sdk/components';
-import type { ITemplate as IVerdocsBuilderITemplate } from '@verdocs/web-sdk/components';
-import type { IRole as IVerdocsBuilderIRole } from '@verdocs/web-sdk/components';
 
 export declare interface VerdocsBuilder extends Components.VerdocsBuilder {
   /**
@@ -294,19 +286,19 @@ terminate the process, and the calling application should correct the condition 
   /**
    * The user completed the Send form and clicked send.
    */
-  send: EventEmitter<VerdocsBuilderCustomEvent<{recipients: IVerdocsBuilderICreateEnvelopeRecipientFromTemplate[]; name: string; template_id: string}>>;
+  send: EventEmitter<VerdocsBuilderCustomEvent<{recipients: ICreateEnvelopeRecipientFromTemplate[]; name: string; template_id: string}>>;
   /**
    * Event fired when the template is updated in any way. May be used for tasks such as cache invalidation or reporting to other systems.
    */
-  templateUpdated: EventEmitter<VerdocsBuilderCustomEvent<{endpoint: IVerdocsBuilderVerdocsEndpoint; template: IVerdocsBuilderITemplate; event: string}>>;
+  templateUpdated: EventEmitter<VerdocsBuilderCustomEvent<{endpoint: VerdocsEndpoint; template: ITemplate; event: string}>>;
   /**
    * Event fired when the template is created by the upload step.
    */
-  templateCreated: EventEmitter<VerdocsBuilderCustomEvent<{endpoint: IVerdocsBuilderVerdocsEndpoint; template: IVerdocsBuilderITemplate; event: string}>>;
+  templateCreated: EventEmitter<VerdocsBuilderCustomEvent<{endpoint: VerdocsEndpoint; template: ITemplate; event: string}>>;
   /**
    * Event fired when roles are updated in the roles step.
    */
-  rolesUpdated: EventEmitter<VerdocsBuilderCustomEvent<{endpoint: IVerdocsBuilderVerdocsEndpoint; templateId: string; event: 'added' | 'deleted' | 'updated'; roles: IVerdocsBuilderIRole[]}>>;
+  rolesUpdated: EventEmitter<VerdocsBuilderCustomEvent<{endpoint: VerdocsEndpoint; templateId: string; event: 'added' | 'deleted' | 'updated'; roles: IRole[]}>>;
 }
 
 
@@ -325,7 +317,7 @@ terminate the process, and the calling application should correct the condition 
 export class VerdocsBuilderFields {
   protected el: HTMLVerdocsBuilderFieldsElement;
   @Output() sdkError = new EventEmitter<VerdocsBuilderFieldsCustomEvent<IVerdocsBuilderFieldsSDKError>>();
-  @Output() templateUpdated = new EventEmitter<VerdocsBuilderFieldsCustomEvent<{endpoint: IVerdocsBuilderFieldsVerdocsEndpoint; template: IVerdocsBuilderFieldsITemplate; event: 'added-field' | 'updated-field' | 'deleted-field'}>>();
+  @Output() templateUpdated = new EventEmitter<VerdocsBuilderFieldsCustomEvent<{endpoint: VerdocsEndpoint; template: ITemplate; event: 'added-field' | 'updated-field' | 'deleted-field'}>>();
   constructor(c: ChangeDetectorRef, r: ElementRef, protected z: NgZone) {
     c.detach();
     this.el = r.nativeElement;
@@ -335,8 +327,6 @@ export class VerdocsBuilderFields {
 
 import type { VerdocsBuilderFieldsCustomEvent } from '@verdocs/web-sdk/components';
 import type { SDKError as IVerdocsBuilderFieldsSDKError } from '@verdocs/web-sdk/components';
-import type { VerdocsEndpoint as IVerdocsBuilderFieldsVerdocsEndpoint } from '@verdocs/web-sdk/components';
-import type { ITemplate as IVerdocsBuilderFieldsITemplate } from '@verdocs/web-sdk/components';
 
 export declare interface VerdocsBuilderFields extends Components.VerdocsBuilderFields {
   /**
@@ -347,7 +337,7 @@ terminate the process, and the calling application should correct the condition 
   /**
    * Event fired when the template is updated in any way. May be used for tasks such as cache invalidation or reporting to other systems.
    */
-  templateUpdated: EventEmitter<VerdocsBuilderFieldsCustomEvent<{endpoint: IVerdocsBuilderFieldsVerdocsEndpoint; template: IVerdocsBuilderFieldsITemplate; event: 'added-field' | 'updated-field' | 'deleted-field'}>>;
+  templateUpdated: EventEmitter<VerdocsBuilderFieldsCustomEvent<{endpoint: VerdocsEndpoint; template: ITemplate; event: 'added-field' | 'updated-field' | 'deleted-field'}>>;
 }
 
 
@@ -436,9 +426,9 @@ export declare interface VerdocsCheckbox extends Components.VerdocsCheckbox {}
 export class VerdocsClickwrap {
   protected el: HTMLVerdocsClickwrapElement;
   @Output() current = new EventEmitter<VerdocsClickwrapCustomEvent<void>>();
-  @Output() shown = new EventEmitter<VerdocsClickwrapCustomEvent<IVerdocsClickwrapIClickwrapPublicSession>>();
-  @Output() accepted = new EventEmitter<VerdocsClickwrapCustomEvent<IVerdocsClickwrapIClickwrapOutcomeResult>>();
-  @Output() declined = new EventEmitter<VerdocsClickwrapCustomEvent<IVerdocsClickwrapIClickwrapOutcomeResult>>();
+  @Output() shown = new EventEmitter<VerdocsClickwrapCustomEvent<IClickwrapPublicSession>>();
+  @Output() accepted = new EventEmitter<VerdocsClickwrapCustomEvent<IClickwrapOutcomeResult>>();
+  @Output() declined = new EventEmitter<VerdocsClickwrapCustomEvent<IClickwrapOutcomeResult>>();
   @Output() sdkError = new EventEmitter<VerdocsClickwrapCustomEvent<IVerdocsClickwrapSDKError>>();
   constructor(c: ChangeDetectorRef, r: ElementRef, protected z: NgZone) {
     c.detach();
@@ -448,8 +438,6 @@ export class VerdocsClickwrap {
 
 
 import type { VerdocsClickwrapCustomEvent } from '@verdocs/web-sdk/components';
-import type { IClickwrapPublicSession as IVerdocsClickwrapIClickwrapPublicSession } from '@verdocs/web-sdk/components';
-import type { IClickwrapOutcomeResult as IVerdocsClickwrapIClickwrapOutcomeResult } from '@verdocs/web-sdk/components';
 import type { SDKError as IVerdocsClickwrapSDKError } from '@verdocs/web-sdk/components';
 
 export declare interface VerdocsClickwrap extends Components.VerdocsClickwrap {
@@ -460,15 +448,15 @@ export declare interface VerdocsClickwrap extends Components.VerdocsClickwrap {
   /**
    * Event fired once the terms are on screen.
    */
-  shown: EventEmitter<VerdocsClickwrapCustomEvent<IVerdocsClickwrapIClickwrapPublicSession>>;
+  shown: EventEmitter<VerdocsClickwrapCustomEvent<IClickwrapPublicSession>>;
   /**
    * Event fired when the person accepts and the record is saved.
    */
-  accepted: EventEmitter<VerdocsClickwrapCustomEvent<IVerdocsClickwrapIClickwrapOutcomeResult>>;
+  accepted: EventEmitter<VerdocsClickwrapCustomEvent<IClickwrapOutcomeResult>>;
   /**
    * Event fired when the person declines and the record is saved.
    */
-  declined: EventEmitter<VerdocsClickwrapCustomEvent<IVerdocsClickwrapIClickwrapOutcomeResult>>;
+  declined: EventEmitter<VerdocsClickwrapCustomEvent<IClickwrapOutcomeResult>>;
   /**
    * Event fired if an error occurs, such as an expired token or a failed save. The component stays usable after a
 failed save, so the person can try again.
@@ -799,7 +787,7 @@ export declare interface VerdocsEnvelopeDocumentPage extends Components.VerdocsE
 })
 export class VerdocsEnvelopeRecipientLink {
   protected el: HTMLVerdocsEnvelopeRecipientLinkElement;
-  @Output() next = new EventEmitter<VerdocsEnvelopeRecipientLinkCustomEvent<{envelope: IVerdocsEnvelopeRecipientLinkIEnvelope}>>();
+  @Output() next = new EventEmitter<VerdocsEnvelopeRecipientLinkCustomEvent<{envelope: IEnvelope}>>();
   @Output() sdkError = new EventEmitter<VerdocsEnvelopeRecipientLinkCustomEvent<IVerdocsEnvelopeRecipientLinkSDKError>>();
   constructor(c: ChangeDetectorRef, r: ElementRef, protected z: NgZone) {
     c.detach();
@@ -809,7 +797,6 @@ export class VerdocsEnvelopeRecipientLink {
 
 
 import type { VerdocsEnvelopeRecipientLinkCustomEvent } from '@verdocs/web-sdk/components';
-import type { IEnvelope as IVerdocsEnvelopeRecipientLinkIEnvelope } from '@verdocs/web-sdk/components';
 import type { SDKError as IVerdocsEnvelopeRecipientLinkSDKError } from '@verdocs/web-sdk/components';
 
 export declare interface VerdocsEnvelopeRecipientLink extends Components.VerdocsEnvelopeRecipientLink {
@@ -817,7 +804,7 @@ export declare interface VerdocsEnvelopeRecipientLink extends Components.Verdocs
    * Event fired when the user clicks Done to proceed. It is up to the host application
 to redirect the user to the appropriate next workflow step.
    */
-  next: EventEmitter<VerdocsEnvelopeRecipientLinkCustomEvent<{envelope: IVerdocsEnvelopeRecipientLinkIEnvelope}>>;
+  next: EventEmitter<VerdocsEnvelopeRecipientLinkCustomEvent<{envelope: IEnvelope}>>;
   /**
    * Event fired if an error occurs. The event details will contain information about the error. Most errors will
 terminate the process, and the calling application should correct the condition and re-render the component.
@@ -840,9 +827,9 @@ terminate the process, and the calling application should correct the condition 
 })
 export class VerdocsEnvelopeRecipientSummary {
   protected el: HTMLVerdocsEnvelopeRecipientSummaryElement;
-  @Output() another = new EventEmitter<VerdocsEnvelopeRecipientSummaryCustomEvent<{envelope: IVerdocsEnvelopeRecipientSummaryIEnvelope}>>();
-  @Output() view = new EventEmitter<VerdocsEnvelopeRecipientSummaryCustomEvent<{envelope: IVerdocsEnvelopeRecipientSummaryIEnvelope}>>();
-  @Output() next = new EventEmitter<VerdocsEnvelopeRecipientSummaryCustomEvent<{envelope: IVerdocsEnvelopeRecipientSummaryIEnvelope}>>();
+  @Output() another = new EventEmitter<VerdocsEnvelopeRecipientSummaryCustomEvent<{envelope: IEnvelope}>>();
+  @Output() view = new EventEmitter<VerdocsEnvelopeRecipientSummaryCustomEvent<{envelope: IEnvelope}>>();
+  @Output() next = new EventEmitter<VerdocsEnvelopeRecipientSummaryCustomEvent<{envelope: IEnvelope}>>();
   @Output() sdkError = new EventEmitter<VerdocsEnvelopeRecipientSummaryCustomEvent<IVerdocsEnvelopeRecipientSummarySDKError>>();
   constructor(c: ChangeDetectorRef, r: ElementRef, protected z: NgZone) {
     c.detach();
@@ -852,7 +839,6 @@ export class VerdocsEnvelopeRecipientSummary {
 
 
 import type { VerdocsEnvelopeRecipientSummaryCustomEvent } from '@verdocs/web-sdk/components';
-import type { IEnvelope as IVerdocsEnvelopeRecipientSummaryIEnvelope } from '@verdocs/web-sdk/components';
 import type { SDKError as IVerdocsEnvelopeRecipientSummarySDKError } from '@verdocs/web-sdk/components';
 
 export declare interface VerdocsEnvelopeRecipientSummary extends Components.VerdocsEnvelopeRecipientSummary {
@@ -860,17 +846,17 @@ export declare interface VerdocsEnvelopeRecipientSummary extends Components.Verd
    * Event fired when the user clicks Send Another to proceed. It is up to the host application
 to redirect the user to the appropriate next workflow step.
    */
-  another: EventEmitter<VerdocsEnvelopeRecipientSummaryCustomEvent<{envelope: IVerdocsEnvelopeRecipientSummaryIEnvelope}>>;
+  another: EventEmitter<VerdocsEnvelopeRecipientSummaryCustomEvent<{envelope: IEnvelope}>>;
   /**
    * Event fired when the user clicks Send Another to proceed. It is up to the host application
 to redirect the user to the appropriate next workflow step.
    */
-  view: EventEmitter<VerdocsEnvelopeRecipientSummaryCustomEvent<{envelope: IVerdocsEnvelopeRecipientSummaryIEnvelope}>>;
+  view: EventEmitter<VerdocsEnvelopeRecipientSummaryCustomEvent<{envelope: IEnvelope}>>;
   /**
    * Event fired when the user clicks Done to proceed. It is up to the host application
 to redirect the user to the appropriate next workflow step.
    */
-  next: EventEmitter<VerdocsEnvelopeRecipientSummaryCustomEvent<{envelope: IVerdocsEnvelopeRecipientSummaryIEnvelope}>>;
+  next: EventEmitter<VerdocsEnvelopeRecipientSummaryCustomEvent<{envelope: IEnvelope}>>;
   /**
    * Event fired if an error occurs. The event details will contain information about the error. Most errors will
 terminate the process, and the calling application should correct the condition and re-render the component.
@@ -894,9 +880,9 @@ terminate the process, and the calling application should correct the condition 
 export class VerdocsEnvelopeSidebar {
   protected el: HTMLVerdocsEnvelopeSidebarElement;
   @Output() sdkError = new EventEmitter<VerdocsEnvelopeSidebarCustomEvent<IVerdocsEnvelopeSidebarSDKError>>();
-  @Output() envelopeUpdated = new EventEmitter<VerdocsEnvelopeSidebarCustomEvent<{endpoint: IVerdocsEnvelopeSidebarVerdocsEndpoint; envelope: IVerdocsEnvelopeSidebarIEnvelope; event: string}>>();
+  @Output() envelopeUpdated = new EventEmitter<VerdocsEnvelopeSidebarCustomEvent<{endpoint: VerdocsEndpoint; envelope: IEnvelope; event: string}>>();
   @Output() toggle = new EventEmitter<VerdocsEnvelopeSidebarCustomEvent<{open: boolean}>>();
-  @Output() another = new EventEmitter<VerdocsEnvelopeSidebarCustomEvent<{envelope: IVerdocsEnvelopeSidebarIEnvelope}>>();
+  @Output() another = new EventEmitter<VerdocsEnvelopeSidebarCustomEvent<{envelope: IEnvelope}>>();
   constructor(c: ChangeDetectorRef, r: ElementRef, protected z: NgZone) {
     c.detach();
     this.el = r.nativeElement;
@@ -906,8 +892,6 @@ export class VerdocsEnvelopeSidebar {
 
 import type { VerdocsEnvelopeSidebarCustomEvent } from '@verdocs/web-sdk/components';
 import type { SDKError as IVerdocsEnvelopeSidebarSDKError } from '@verdocs/web-sdk/components';
-import type { VerdocsEndpoint as IVerdocsEnvelopeSidebarVerdocsEndpoint } from '@verdocs/web-sdk/components';
-import type { IEnvelope as IVerdocsEnvelopeSidebarIEnvelope } from '@verdocs/web-sdk/components';
 
 export declare interface VerdocsEnvelopeSidebar extends Components.VerdocsEnvelopeSidebar {
   /**
@@ -918,7 +902,7 @@ terminate the process, and the calling application should correct the condition 
   /**
    * Event fired when the envelope is updated in any way. May be used for tasks such as cache invalidation or reporting to other systems.
    */
-  envelopeUpdated: EventEmitter<VerdocsEnvelopeSidebarCustomEvent<{endpoint: IVerdocsEnvelopeSidebarVerdocsEndpoint; envelope: IVerdocsEnvelopeSidebarIEnvelope; event: string}>>;
+  envelopeUpdated: EventEmitter<VerdocsEnvelopeSidebarCustomEvent<{endpoint: VerdocsEndpoint; envelope: IEnvelope; event: string}>>;
   /**
    * Event fired when the sidebar is opened or closed.
    */
@@ -927,7 +911,7 @@ terminate the process, and the calling application should correct the condition 
    * Event fired when the user clicks Send Another in the Manage Recipients dialog. It is up to the host application
 to redirect the user to the appropriate next workflow step.
    */
-  another: EventEmitter<VerdocsEnvelopeSidebarCustomEvent<{envelope: IVerdocsEnvelopeSidebarIEnvelope}>>;
+  another: EventEmitter<VerdocsEnvelopeSidebarCustomEvent<{envelope: IEnvelope}>>;
 }
 
 
@@ -945,7 +929,7 @@ to redirect the user to the appropriate next workflow step.
 })
 export class VerdocsEnvelopeUpdateRecipient {
   protected el: HTMLVerdocsEnvelopeUpdateRecipientElement;
-  @Output() next = new EventEmitter<VerdocsEnvelopeUpdateRecipientCustomEvent<{action: 'cancel' | 'save'; originalRecipient: IVerdocsEnvelopeUpdateRecipientIRecipient; updatedRecipient: IVerdocsEnvelopeUpdateRecipientIRecipient}>>();
+  @Output() next = new EventEmitter<VerdocsEnvelopeUpdateRecipientCustomEvent<{action: 'cancel' | 'save'; originalRecipient: IRecipient; updatedRecipient: IRecipient}>>();
   @Output() sdkError = new EventEmitter<VerdocsEnvelopeUpdateRecipientCustomEvent<IVerdocsEnvelopeUpdateRecipientSDKError>>();
   constructor(c: ChangeDetectorRef, r: ElementRef, protected z: NgZone) {
     c.detach();
@@ -955,7 +939,6 @@ export class VerdocsEnvelopeUpdateRecipient {
 
 
 import type { VerdocsEnvelopeUpdateRecipientCustomEvent } from '@verdocs/web-sdk/components';
-import type { IRecipient as IVerdocsEnvelopeUpdateRecipientIRecipient } from '@verdocs/web-sdk/components';
 import type { SDKError as IVerdocsEnvelopeUpdateRecipientSDKError } from '@verdocs/web-sdk/components';
 
 export declare interface VerdocsEnvelopeUpdateRecipient extends Components.VerdocsEnvelopeUpdateRecipient {
@@ -963,7 +946,7 @@ export declare interface VerdocsEnvelopeUpdateRecipient extends Components.Verdo
    * Event fired when the user clicks Done to proceed. It is up to the host application
 to save any updates and proceed to the next step.
    */
-  next: EventEmitter<VerdocsEnvelopeUpdateRecipientCustomEvent<{action: 'cancel' | 'save'; originalRecipient: IVerdocsEnvelopeUpdateRecipientIRecipient; updatedRecipient: IVerdocsEnvelopeUpdateRecipientIRecipient}>>;
+  next: EventEmitter<VerdocsEnvelopeUpdateRecipientCustomEvent<{action: 'cancel' | 'save'; originalRecipient: IRecipient; updatedRecipient: IRecipient}>>;
   /**
    * Event fired if an error occurs. The event details will contain information about the error. Most errors will
 terminate the process, and the calling application should correct the condition and re-render the component.
@@ -987,12 +970,12 @@ terminate the process, and the calling application should correct the condition 
 export class VerdocsEnvelopesList {
   protected el: HTMLVerdocsEnvelopesListElement;
   @Output() changeView = new EventEmitter<VerdocsEnvelopesListCustomEvent<'all' | 'inbox' | 'sent' | 'completed' | 'action' | 'waiting'>>();
-  @Output() changeStatus = new EventEmitter<VerdocsEnvelopesListCustomEvent<IVerdocsEnvelopesListTEnvelopeStatus | 'all'>>();
+  @Output() changeStatus = new EventEmitter<VerdocsEnvelopesListCustomEvent<TEnvelopeStatus | 'all'>>();
   @Output() changeSort = new EventEmitter<VerdocsEnvelopesListCustomEvent<'name' | 'created_at' | 'updated_at' | 'canceled_at' | 'status'>>();
   @Output() changeMatch = new EventEmitter<VerdocsEnvelopesListCustomEvent<string>>();
   @Output() sdkError = new EventEmitter<VerdocsEnvelopesListCustomEvent<IVerdocsEnvelopesListSDKError>>();
-  @Output() viewEnvelope = new EventEmitter<VerdocsEnvelopesListCustomEvent<{endpoint: IVerdocsEnvelopesListVerdocsEndpoint; envelope: IVerdocsEnvelopesListIEnvelope}>>();
-  @Output() finishEnvelope = new EventEmitter<VerdocsEnvelopesListCustomEvent<{endpoint: IVerdocsEnvelopesListVerdocsEndpoint; envelope: IVerdocsEnvelopesListIEnvelope}>>();
+  @Output() viewEnvelope = new EventEmitter<VerdocsEnvelopesListCustomEvent<{endpoint: VerdocsEndpoint; envelope: IEnvelope}>>();
+  @Output() finishEnvelope = new EventEmitter<VerdocsEnvelopesListCustomEvent<{endpoint: VerdocsEndpoint; envelope: IEnvelope}>>();
   constructor(c: ChangeDetectorRef, r: ElementRef, protected z: NgZone) {
     c.detach();
     this.el = r.nativeElement;
@@ -1001,10 +984,7 @@ export class VerdocsEnvelopesList {
 
 
 import type { VerdocsEnvelopesListCustomEvent } from '@verdocs/web-sdk/components';
-import type { TEnvelopeStatus as IVerdocsEnvelopesListTEnvelopeStatus } from '@verdocs/web-sdk/components';
 import type { SDKError as IVerdocsEnvelopesListSDKError } from '@verdocs/web-sdk/components';
-import type { VerdocsEndpoint as IVerdocsEnvelopesListVerdocsEndpoint } from '@verdocs/web-sdk/components';
-import type { IEnvelope as IVerdocsEnvelopesListIEnvelope } from '@verdocs/web-sdk/components';
 
 export declare interface VerdocsEnvelopesList extends Components.VerdocsEnvelopesList {
   /**
@@ -1014,7 +994,7 @@ export declare interface VerdocsEnvelopesList extends Components.VerdocsEnvelope
   /**
    * Event fired when the user changes their status filter. Host applications can use this to save the user's preferences.
    */
-  changeStatus: EventEmitter<VerdocsEnvelopesListCustomEvent<IVerdocsEnvelopesListTEnvelopeStatus | 'all'>>;
+  changeStatus: EventEmitter<VerdocsEnvelopesListCustomEvent<TEnvelopeStatus | 'all'>>;
   /**
    * Event fired when the user changes their sort order. Host applications can use this to save the user's preferences.
    */
@@ -1035,11 +1015,11 @@ terminate the process, and the calling application should correct the condition 
    * Event fired when the user clicks an activity entry. Typically the host application will use this to navigate
 to the envelope detail view.
    */
-  viewEnvelope: EventEmitter<VerdocsEnvelopesListCustomEvent<{endpoint: IVerdocsEnvelopesListVerdocsEndpoint; envelope: IVerdocsEnvelopesListIEnvelope}>>;
+  viewEnvelope: EventEmitter<VerdocsEnvelopesListCustomEvent<{endpoint: VerdocsEndpoint; envelope: IEnvelope}>>;
   /**
    * Event fired when the user clicks to finish the envelope.
    */
-  finishEnvelope: EventEmitter<VerdocsEnvelopesListCustomEvent<{endpoint: IVerdocsEnvelopesListVerdocsEndpoint; envelope: IVerdocsEnvelopesListIEnvelope}>>;
+  finishEnvelope: EventEmitter<VerdocsEnvelopesListCustomEvent<{endpoint: VerdocsEndpoint; envelope: IEnvelope}>>;
 }
 
 
@@ -1058,7 +1038,7 @@ to the envelope detail view.
 })
 export class VerdocsFieldAttachment {
   protected el: HTMLVerdocsFieldAttachmentElement;
-  @Output() settingsChanged = new EventEmitter<VerdocsFieldAttachmentCustomEvent<{fieldName: string; field: IVerdocsFieldAttachmentITemplateField}>>();
+  @Output() settingsChanged = new EventEmitter<VerdocsFieldAttachmentCustomEvent<{fieldName: string; field: ITemplateField}>>();
   @Output() attached = new EventEmitter<VerdocsFieldAttachmentCustomEvent<IVerdocsFieldAttachmentISelectedFile>>();
   @Output() deleted = new EventEmitter<VerdocsFieldAttachmentCustomEvent<{fieldName: string}>>();
   constructor(c: ChangeDetectorRef, r: ElementRef, protected z: NgZone) {
@@ -1069,14 +1049,13 @@ export class VerdocsFieldAttachment {
 
 
 import type { VerdocsFieldAttachmentCustomEvent } from '@verdocs/web-sdk/components';
-import type { ITemplateField as IVerdocsFieldAttachmentITemplateField } from '@verdocs/web-sdk/components';
 import type { ISelectedFile as IVerdocsFieldAttachmentISelectedFile } from '@verdocs/web-sdk/components';
 
 export declare interface VerdocsFieldAttachment extends Components.VerdocsFieldAttachment {
   /**
    * Event fired when the field's settings are changed.
    */
-  settingsChanged: EventEmitter<VerdocsFieldAttachmentCustomEvent<{fieldName: string; field: IVerdocsFieldAttachmentITemplateField}>>;
+  settingsChanged: EventEmitter<VerdocsFieldAttachmentCustomEvent<{fieldName: string; field: ITemplateField}>>;
   /**
    * Event fired when a file is attached by the signer.
    */
@@ -1104,7 +1083,7 @@ Build) not for any attachments (during signing).
 })
 export class VerdocsFieldCheckbox {
   protected el: HTMLVerdocsFieldCheckboxElement;
-  @Output() settingsChanged = new EventEmitter<VerdocsFieldCheckboxCustomEvent<{fieldName: string; field: IVerdocsFieldCheckboxITemplateField}>>();
+  @Output() settingsChanged = new EventEmitter<VerdocsFieldCheckboxCustomEvent<{fieldName: string; field: ITemplateField}>>();
   @Output() deleted = new EventEmitter<VerdocsFieldCheckboxCustomEvent<{fieldName: string}>>();
   constructor(c: ChangeDetectorRef, r: ElementRef, protected z: NgZone) {
     c.detach();
@@ -1114,13 +1093,12 @@ export class VerdocsFieldCheckbox {
 
 
 import type { VerdocsFieldCheckboxCustomEvent } from '@verdocs/web-sdk/components';
-import type { ITemplateField as IVerdocsFieldCheckboxITemplateField } from '@verdocs/web-sdk/components';
 
 export declare interface VerdocsFieldCheckbox extends Components.VerdocsFieldCheckbox {
   /**
    * Event fired when the field's settings are changed.
    */
-  settingsChanged: EventEmitter<VerdocsFieldCheckboxCustomEvent<{fieldName: string; field: IVerdocsFieldCheckboxITemplateField}>>;
+  settingsChanged: EventEmitter<VerdocsFieldCheckboxCustomEvent<{fieldName: string; field: ITemplateField}>>;
   /**
    * Event fired when the field is deleted.
    */
@@ -1144,7 +1122,7 @@ export declare interface VerdocsFieldCheckbox extends Components.VerdocsFieldChe
 export class VerdocsFieldDate {
   protected el: HTMLVerdocsFieldDateElement;
   @Output() settingsPress = new EventEmitter<VerdocsFieldDateCustomEvent<any>>();
-  @Output() settingsChanged = new EventEmitter<VerdocsFieldDateCustomEvent<{fieldName: string; field: IVerdocsFieldDateITemplateField}>>();
+  @Output() settingsChanged = new EventEmitter<VerdocsFieldDateCustomEvent<{fieldName: string; field: ITemplateField}>>();
   @Output() deleted = new EventEmitter<VerdocsFieldDateCustomEvent<{fieldName: string}>>();
   constructor(c: ChangeDetectorRef, r: ElementRef, protected z: NgZone) {
     c.detach();
@@ -1154,7 +1132,6 @@ export class VerdocsFieldDate {
 
 
 import type { VerdocsFieldDateCustomEvent } from '@verdocs/web-sdk/components';
-import type { ITemplateField as IVerdocsFieldDateITemplateField } from '@verdocs/web-sdk/components';
 
 export declare interface VerdocsFieldDate extends Components.VerdocsFieldDate {
   /**
@@ -1164,7 +1141,7 @@ export declare interface VerdocsFieldDate extends Components.VerdocsFieldDate {
   /**
    * Event fired when the field's settings are changed.
    */
-  settingsChanged: EventEmitter<VerdocsFieldDateCustomEvent<{fieldName: string; field: IVerdocsFieldDateITemplateField}>>;
+  settingsChanged: EventEmitter<VerdocsFieldDateCustomEvent<{fieldName: string; field: ITemplateField}>>;
   /**
    * Event fired when the field is deleted.
    */
@@ -1188,7 +1165,7 @@ export declare interface VerdocsFieldDate extends Components.VerdocsFieldDate {
 export class VerdocsFieldDropdown {
   protected el: HTMLVerdocsFieldDropdownElement;
   @Output() fieldChange = new EventEmitter<VerdocsFieldDropdownCustomEvent<string>>();
-  @Output() settingsChanged = new EventEmitter<VerdocsFieldDropdownCustomEvent<{fieldName: string; field: IVerdocsFieldDropdownITemplateField}>>();
+  @Output() settingsChanged = new EventEmitter<VerdocsFieldDropdownCustomEvent<{fieldName: string; field: ITemplateField}>>();
   @Output() deleted = new EventEmitter<VerdocsFieldDropdownCustomEvent<{fieldName: string}>>();
   constructor(c: ChangeDetectorRef, r: ElementRef, protected z: NgZone) {
     c.detach();
@@ -1198,7 +1175,6 @@ export class VerdocsFieldDropdown {
 
 
 import type { VerdocsFieldDropdownCustomEvent } from '@verdocs/web-sdk/components';
-import type { ITemplateField as IVerdocsFieldDropdownITemplateField } from '@verdocs/web-sdk/components';
 
 export declare interface VerdocsFieldDropdown extends Components.VerdocsFieldDropdown {
   /**
@@ -1210,7 +1186,7 @@ keypress.
   /**
    * Event fired when the field's settings are changed.
    */
-  settingsChanged: EventEmitter<VerdocsFieldDropdownCustomEvent<{fieldName: string; field: IVerdocsFieldDropdownITemplateField}>>;
+  settingsChanged: EventEmitter<VerdocsFieldDropdownCustomEvent<{fieldName: string; field: ITemplateField}>>;
   /**
    * Event fired when the field is deleted.
    */
@@ -1236,7 +1212,7 @@ export class VerdocsFieldInitial {
   @Output() adopt = new EventEmitter<VerdocsFieldInitialCustomEvent<string>>();
   @Output() exit = new EventEmitter<VerdocsFieldInitialCustomEvent<any>>();
   @Output() fieldChange = new EventEmitter<VerdocsFieldInitialCustomEvent<string>>();
-  @Output() settingsChanged = new EventEmitter<VerdocsFieldInitialCustomEvent<{fieldName: string; field: IVerdocsFieldInitialITemplateField}>>();
+  @Output() settingsChanged = new EventEmitter<VerdocsFieldInitialCustomEvent<{fieldName: string; field: ITemplateField}>>();
   @Output() settingsPress = new EventEmitter<VerdocsFieldInitialCustomEvent<any>>();
   @Output() deleted = new EventEmitter<VerdocsFieldInitialCustomEvent<{fieldName: string}>>();
   constructor(c: ChangeDetectorRef, r: ElementRef, protected z: NgZone) {
@@ -1247,7 +1223,6 @@ export class VerdocsFieldInitial {
 
 
 import type { VerdocsFieldInitialCustomEvent } from '@verdocs/web-sdk/components';
-import type { ITemplateField as IVerdocsFieldInitialITemplateField } from '@verdocs/web-sdk/components';
 
 export declare interface VerdocsFieldInitial extends Components.VerdocsFieldInitial {
   /**
@@ -1267,7 +1242,7 @@ keypress.
   /**
    * Event fired when the field's settings are changed.
    */
-  settingsChanged: EventEmitter<VerdocsFieldInitialCustomEvent<{fieldName: string; field: IVerdocsFieldInitialITemplateField}>>;
+  settingsChanged: EventEmitter<VerdocsFieldInitialCustomEvent<{fieldName: string; field: ITemplateField}>>;
   /**
    * Event fired on every character entered into / deleted from the field.
    */
@@ -1294,7 +1269,7 @@ keypress.
 })
 export class VerdocsFieldPayment {
   protected el: HTMLVerdocsFieldPaymentElement;
-  @Output() settingsChanged = new EventEmitter<VerdocsFieldPaymentCustomEvent<{fieldName: string; field: IVerdocsFieldPaymentITemplateField}>>();
+  @Output() settingsChanged = new EventEmitter<VerdocsFieldPaymentCustomEvent<{fieldName: string; field: ITemplateField}>>();
   @Output() deleted = new EventEmitter<VerdocsFieldPaymentCustomEvent<{fieldName: string}>>();
   constructor(c: ChangeDetectorRef, r: ElementRef, protected z: NgZone) {
     c.detach();
@@ -1304,13 +1279,12 @@ export class VerdocsFieldPayment {
 
 
 import type { VerdocsFieldPaymentCustomEvent } from '@verdocs/web-sdk/components';
-import type { ITemplateField as IVerdocsFieldPaymentITemplateField } from '@verdocs/web-sdk/components';
 
 export declare interface VerdocsFieldPayment extends Components.VerdocsFieldPayment {
   /**
    * Event fired when the field's settings are changed.
    */
-  settingsChanged: EventEmitter<VerdocsFieldPaymentCustomEvent<{fieldName: string; field: IVerdocsFieldPaymentITemplateField}>>;
+  settingsChanged: EventEmitter<VerdocsFieldPaymentCustomEvent<{fieldName: string; field: ITemplateField}>>;
   /**
    * Event fired when the field is deleted.
    */
@@ -1333,7 +1307,7 @@ export declare interface VerdocsFieldPayment extends Components.VerdocsFieldPaym
 })
 export class VerdocsFieldRadio {
   protected el: HTMLVerdocsFieldRadioElement;
-  @Output() settingsChanged = new EventEmitter<VerdocsFieldRadioCustomEvent<{fieldName: string; field: IVerdocsFieldRadioITemplateField}>>();
+  @Output() settingsChanged = new EventEmitter<VerdocsFieldRadioCustomEvent<{fieldName: string; field: ITemplateField}>>();
   @Output() deleted = new EventEmitter<VerdocsFieldRadioCustomEvent<{fieldName: string}>>();
   constructor(c: ChangeDetectorRef, r: ElementRef, protected z: NgZone) {
     c.detach();
@@ -1343,13 +1317,12 @@ export class VerdocsFieldRadio {
 
 
 import type { VerdocsFieldRadioCustomEvent } from '@verdocs/web-sdk/components';
-import type { ITemplateField as IVerdocsFieldRadioITemplateField } from '@verdocs/web-sdk/components';
 
 export declare interface VerdocsFieldRadio extends Components.VerdocsFieldRadio {
   /**
    * Event fired when the field's settings are changed.
    */
-  settingsChanged: EventEmitter<VerdocsFieldRadioCustomEvent<{fieldName: string; field: IVerdocsFieldRadioITemplateField}>>;
+  settingsChanged: EventEmitter<VerdocsFieldRadioCustomEvent<{fieldName: string; field: ITemplateField}>>;
   /**
    * Event fired when the field is deleted.
    */
@@ -1374,7 +1347,7 @@ export class VerdocsFieldSignature {
   protected el: HTMLVerdocsFieldSignatureElement;
   @Output() fieldChange = new EventEmitter<VerdocsFieldSignatureCustomEvent<string>>();
   @Output() settingsPress = new EventEmitter<VerdocsFieldSignatureCustomEvent<any>>();
-  @Output() settingsChanged = new EventEmitter<VerdocsFieldSignatureCustomEvent<{fieldName: string; field: IVerdocsFieldSignatureITemplateField}>>();
+  @Output() settingsChanged = new EventEmitter<VerdocsFieldSignatureCustomEvent<{fieldName: string; field: ITemplateField}>>();
   @Output() deleted = new EventEmitter<VerdocsFieldSignatureCustomEvent<{fieldName: string}>>();
   @Output() adopt = new EventEmitter<VerdocsFieldSignatureCustomEvent<any>>();
   constructor(c: ChangeDetectorRef, r: ElementRef, protected z: NgZone) {
@@ -1385,7 +1358,6 @@ export class VerdocsFieldSignature {
 
 
 import type { VerdocsFieldSignatureCustomEvent } from '@verdocs/web-sdk/components';
-import type { ITemplateField as IVerdocsFieldSignatureITemplateField } from '@verdocs/web-sdk/components';
 
 export declare interface VerdocsFieldSignature extends Components.VerdocsFieldSignature {
   /**
@@ -1399,7 +1371,7 @@ export declare interface VerdocsFieldSignature extends Components.VerdocsFieldSi
   /**
    * Event fired when the field's settings are changed.
    */
-  settingsChanged: EventEmitter<VerdocsFieldSignatureCustomEvent<{fieldName: string; field: IVerdocsFieldSignatureITemplateField}>>;
+  settingsChanged: EventEmitter<VerdocsFieldSignatureCustomEvent<{fieldName: string; field: ITemplateField}>>;
   /**
    * Event fired when the field is deleted.
    */
@@ -1424,7 +1396,7 @@ export declare interface VerdocsFieldSignature extends Components.VerdocsFieldSi
 })
 export class VerdocsFieldTextarea {
   protected el: HTMLVerdocsFieldTextareaElement;
-  @Output() settingsChanged = new EventEmitter<VerdocsFieldTextareaCustomEvent<{fieldName: string; field: IVerdocsFieldTextareaITemplateField}>>();
+  @Output() settingsChanged = new EventEmitter<VerdocsFieldTextareaCustomEvent<{fieldName: string; field: ITemplateField}>>();
   @Output() deleted = new EventEmitter<VerdocsFieldTextareaCustomEvent<{fieldName: string}>>();
   constructor(c: ChangeDetectorRef, r: ElementRef, protected z: NgZone) {
     c.detach();
@@ -1434,13 +1406,12 @@ export class VerdocsFieldTextarea {
 
 
 import type { VerdocsFieldTextareaCustomEvent } from '@verdocs/web-sdk/components';
-import type { ITemplateField as IVerdocsFieldTextareaITemplateField } from '@verdocs/web-sdk/components';
 
 export declare interface VerdocsFieldTextarea extends Components.VerdocsFieldTextarea {
   /**
    * Event fired when the field's settings are changed.
    */
-  settingsChanged: EventEmitter<VerdocsFieldTextareaCustomEvent<{fieldName: string; field: IVerdocsFieldTextareaITemplateField}>>;
+  settingsChanged: EventEmitter<VerdocsFieldTextareaCustomEvent<{fieldName: string; field: ITemplateField}>>;
   /**
    * Event fired when the field is deleted.
    */
@@ -1463,7 +1434,7 @@ export declare interface VerdocsFieldTextarea extends Components.VerdocsFieldTex
 })
 export class VerdocsFieldTextbox {
   protected el: HTMLVerdocsFieldTextboxElement;
-  @Output() settingsChanged = new EventEmitter<VerdocsFieldTextboxCustomEvent<{fieldName: string; field: IVerdocsFieldTextboxITemplateField}>>();
+  @Output() settingsChanged = new EventEmitter<VerdocsFieldTextboxCustomEvent<{fieldName: string; field: ITemplateField}>>();
   @Output() deleted = new EventEmitter<VerdocsFieldTextboxCustomEvent<{fieldName: string}>>();
   constructor(c: ChangeDetectorRef, r: ElementRef, protected z: NgZone) {
     c.detach();
@@ -1473,13 +1444,12 @@ export class VerdocsFieldTextbox {
 
 
 import type { VerdocsFieldTextboxCustomEvent } from '@verdocs/web-sdk/components';
-import type { ITemplateField as IVerdocsFieldTextboxITemplateField } from '@verdocs/web-sdk/components';
 
 export declare interface VerdocsFieldTextbox extends Components.VerdocsFieldTextbox {
   /**
    * Event fired when the field's settings are changed.
    */
-  settingsChanged: EventEmitter<VerdocsFieldTextboxCustomEvent<{fieldName: string; field: IVerdocsFieldTextboxITemplateField}>>;
+  settingsChanged: EventEmitter<VerdocsFieldTextboxCustomEvent<{fieldName: string; field: ITemplateField}>>;
   /**
    * Event fired when the field is deleted.
    */
@@ -1502,7 +1472,7 @@ export declare interface VerdocsFieldTextbox extends Components.VerdocsFieldText
 })
 export class VerdocsFieldTimestamp {
   protected el: HTMLVerdocsFieldTimestampElement;
-  @Output() settingsChanged = new EventEmitter<VerdocsFieldTimestampCustomEvent<{fieldName: string; field: IVerdocsFieldTimestampITemplateField}>>();
+  @Output() settingsChanged = new EventEmitter<VerdocsFieldTimestampCustomEvent<{fieldName: string; field: ITemplateField}>>();
   @Output() deleted = new EventEmitter<VerdocsFieldTimestampCustomEvent<{fieldName: string}>>();
   constructor(c: ChangeDetectorRef, r: ElementRef, protected z: NgZone) {
     c.detach();
@@ -1512,13 +1482,12 @@ export class VerdocsFieldTimestamp {
 
 
 import type { VerdocsFieldTimestampCustomEvent } from '@verdocs/web-sdk/components';
-import type { ITemplateField as IVerdocsFieldTimestampITemplateField } from '@verdocs/web-sdk/components';
 
 export declare interface VerdocsFieldTimestamp extends Components.VerdocsFieldTimestamp {
   /**
    * Event fired when the field's settings are changed.
    */
-  settingsChanged: EventEmitter<VerdocsFieldTimestampCustomEvent<{fieldName: string; field: IVerdocsFieldTimestampITemplateField}>>;
+  settingsChanged: EventEmitter<VerdocsFieldTimestampCustomEvent<{fieldName: string; field: ITemplateField}>>;
   /**
    * Event fired when the field is deleted.
    */
@@ -1672,8 +1641,8 @@ representation of the initials adopted.
 export class VerdocsKbaDialog {
   protected el: HTMLVerdocsKbaDialogElement;
   @Output() exit = new EventEmitter<VerdocsKbaDialogCustomEvent<any>>();
-  @Output() pinEntered = new EventEmitter<VerdocsKbaDialogCustomEvent<IVerdocsKbaDialogstring | IRecipient>>();
-  @Output() next = new EventEmitter<VerdocsKbaDialogCustomEvent<IVerdocsKbaDialogstring | IVerdocsKbaDialogIRecipient | string[]>>();
+  @Output() pinEntered = new EventEmitter<VerdocsKbaDialogCustomEvent<string | IRecipient>>();
+  @Output() next = new EventEmitter<VerdocsKbaDialogCustomEvent<string | IRecipient | string[]>>();
   constructor(c: ChangeDetectorRef, r: ElementRef, protected z: NgZone) {
     c.detach();
     this.el = r.nativeElement;
@@ -1682,7 +1651,6 @@ export class VerdocsKbaDialog {
 
 
 import type { VerdocsKbaDialogCustomEvent } from '@verdocs/web-sdk/components';
-import type { IRecipient as IVerdocsKbaDialogIRecipient } from '@verdocs/web-sdk/components';
 
 export declare interface VerdocsKbaDialog extends Components.VerdocsKbaDialog {
   /**
@@ -1693,12 +1661,12 @@ export declare interface VerdocsKbaDialog extends Components.VerdocsKbaDialog {
    * Event fired when the dialog is closed. The event data will contain the value selected,
 or the new recipient details if the mode is 'identity'.
    */
-  pinEntered: EventEmitter<VerdocsKbaDialogCustomEvent<IVerdocsKbaDialogstring | IRecipient>>;
+  pinEntered: EventEmitter<VerdocsKbaDialogCustomEvent<string | IRecipient>>;
   /**
    * Event fired when the dialog is closed. The event data will contain the value selected,
 or the new recipient details if the mode is 'identity'.
    */
-  next: EventEmitter<VerdocsKbaDialogCustomEvent<IVerdocsKbaDialogstring | IVerdocsKbaDialogIRecipient | string[]>>;
+  next: EventEmitter<VerdocsKbaDialogCustomEvent<string | IRecipient | string[]>>;
 }
 
 
@@ -1859,7 +1827,7 @@ export declare interface VerdocsOrganizationCard extends Components.VerdocsOrgan
 export class VerdocsOtpDialog {
   protected el: HTMLVerdocsOtpDialogElement;
   @Output() exit = new EventEmitter<VerdocsOtpDialogCustomEvent<any>>();
-  @Output() next = new EventEmitter<VerdocsOtpDialogCustomEvent<{response: IVerdocsOtpDialogISignerTokenResponse}>>();
+  @Output() next = new EventEmitter<VerdocsOtpDialogCustomEvent<{response: ISignerTokenResponse}>>();
   constructor(c: ChangeDetectorRef, r: ElementRef, protected z: NgZone) {
     c.detach();
     this.el = r.nativeElement;
@@ -1868,7 +1836,6 @@ export class VerdocsOtpDialog {
 
 
 import type { VerdocsOtpDialogCustomEvent } from '@verdocs/web-sdk/components';
-import type { ISignerTokenResponse as IVerdocsOtpDialogISignerTokenResponse } from '@verdocs/web-sdk/components';
 
 export declare interface VerdocsOtpDialog extends Components.VerdocsOtpDialog {
   /**
@@ -1878,7 +1845,7 @@ export declare interface VerdocsOtpDialog extends Components.VerdocsOtpDialog {
   /**
    * Event fired when the process has completed successfully.
    */
-  next: EventEmitter<VerdocsOtpDialogCustomEvent<{response: IVerdocsOtpDialogISignerTokenResponse}>>;
+  next: EventEmitter<VerdocsOtpDialogCustomEvent<{response: ISignerTokenResponse}>>;
 }
 
 
@@ -1929,7 +1896,7 @@ export declare interface VerdocsPagination extends Components.VerdocsPagination 
 export class VerdocsPasscodeDialog {
   protected el: HTMLVerdocsPasscodeDialogElement;
   @Output() exit = new EventEmitter<VerdocsPasscodeDialogCustomEvent<any>>();
-  @Output() next = new EventEmitter<VerdocsPasscodeDialogCustomEvent<{response: IVerdocsPasscodeDialogISignerTokenResponse}>>();
+  @Output() next = new EventEmitter<VerdocsPasscodeDialogCustomEvent<{response: ISignerTokenResponse}>>();
   constructor(c: ChangeDetectorRef, r: ElementRef, protected z: NgZone) {
     c.detach();
     this.el = r.nativeElement;
@@ -1938,7 +1905,6 @@ export class VerdocsPasscodeDialog {
 
 
 import type { VerdocsPasscodeDialogCustomEvent } from '@verdocs/web-sdk/components';
-import type { ISignerTokenResponse as IVerdocsPasscodeDialogISignerTokenResponse } from '@verdocs/web-sdk/components';
 
 export declare interface VerdocsPasscodeDialog extends Components.VerdocsPasscodeDialog {
   /**
@@ -1948,7 +1914,7 @@ export declare interface VerdocsPasscodeDialog extends Components.VerdocsPasscod
   /**
    * Event fired when the process has completed successfully.
    */
-  next: EventEmitter<VerdocsPasscodeDialogCustomEvent<{response: IVerdocsPasscodeDialogISignerTokenResponse}>>;
+  next: EventEmitter<VerdocsPasscodeDialogCustomEvent<{response: ISignerTokenResponse}>>;
 }
 
 
@@ -2334,8 +2300,8 @@ the `contactSuggestions` property.
 export class VerdocsSign {
   protected el: HTMLVerdocsSignElement;
   @Output() sdkError = new EventEmitter<VerdocsSignCustomEvent<IVerdocsSignSDKError>>();
-  @Output() envelopeLoaded = new EventEmitter<VerdocsSignCustomEvent<{endpoint: IVerdocsSignVerdocsEndpoint; envelope: IVerdocsSignIEnvelope}>>();
-  @Output() envelopeUpdated = new EventEmitter<VerdocsSignCustomEvent<{endpoint: IVerdocsSignVerdocsEndpoint; envelope: IVerdocsSignIEnvelope; event: string}>>();
+  @Output() envelopeLoaded = new EventEmitter<VerdocsSignCustomEvent<{endpoint: VerdocsEndpoint; envelope: IEnvelope}>>();
+  @Output() envelopeUpdated = new EventEmitter<VerdocsSignCustomEvent<{endpoint: VerdocsEndpoint; envelope: IEnvelope; event: string}>>();
   @Output() fieldNotVisible = new EventEmitter<VerdocsSignCustomEvent<IVerdocsSignIFieldNotVisible>>();
   constructor(c: ChangeDetectorRef, r: ElementRef, protected z: NgZone) {
     c.detach();
@@ -2346,8 +2312,6 @@ export class VerdocsSign {
 
 import type { VerdocsSignCustomEvent } from '@verdocs/web-sdk/components';
 import type { SDKError as IVerdocsSignSDKError } from '@verdocs/web-sdk/components';
-import type { VerdocsEndpoint as IVerdocsSignVerdocsEndpoint } from '@verdocs/web-sdk/components';
-import type { IEnvelope as IVerdocsSignIEnvelope } from '@verdocs/web-sdk/components';
 import type { IFieldNotVisible as IVerdocsSignIFieldNotVisible } from '@verdocs/web-sdk/components';
 
 export declare interface VerdocsSign extends Components.VerdocsSign {
@@ -2359,11 +2323,11 @@ terminate the process, and the calling application should correct the condition 
   /**
    * Event fired when the envelope is loaded for the first time.
    */
-  envelopeLoaded: EventEmitter<VerdocsSignCustomEvent<{endpoint: IVerdocsSignVerdocsEndpoint; envelope: IVerdocsSignIEnvelope}>>;
+  envelopeLoaded: EventEmitter<VerdocsSignCustomEvent<{endpoint: VerdocsEndpoint; envelope: IEnvelope}>>;
   /**
    * Event fired when the envelope is updated in any way.
    */
-  envelopeUpdated: EventEmitter<VerdocsSignCustomEvent<{endpoint: IVerdocsSignVerdocsEndpoint; envelope: IVerdocsSignIEnvelope; event: string}>>;
+  envelopeUpdated: EventEmitter<VerdocsSignCustomEvent<{endpoint: VerdocsEndpoint; envelope: IEnvelope; event: string}>>;
   /**
    * Event fired when one of the signer's fields doesn't appear on its page, with where it should have been. Never includes values.
    */
@@ -2668,8 +2632,8 @@ to the template preview. This is also fired when the user selects "Preview/Send"
 export class VerdocsTemplateAttachments {
   protected el: HTMLVerdocsTemplateAttachmentsElement;
   @Output() exit = new EventEmitter<VerdocsTemplateAttachmentsCustomEvent<any>>();
-  @Output() next = new EventEmitter<VerdocsTemplateAttachmentsCustomEvent<{template: IVerdocsTemplateAttachmentsITemplate}>>();
-  @Output() templateUpdated = new EventEmitter<VerdocsTemplateAttachmentsCustomEvent<{endpoint: IVerdocsTemplateAttachmentsVerdocsEndpoint; template: IVerdocsTemplateAttachmentsITemplate; event: string}>>();
+  @Output() next = new EventEmitter<VerdocsTemplateAttachmentsCustomEvent<{template: ITemplate}>>();
+  @Output() templateUpdated = new EventEmitter<VerdocsTemplateAttachmentsCustomEvent<{endpoint: VerdocsEndpoint; template: ITemplate; event: string}>>();
   @Output() sdkError = new EventEmitter<VerdocsTemplateAttachmentsCustomEvent<IVerdocsTemplateAttachmentsSDKError>>();
   constructor(c: ChangeDetectorRef, r: ElementRef, protected z: NgZone) {
     c.detach();
@@ -2679,8 +2643,6 @@ export class VerdocsTemplateAttachments {
 
 
 import type { VerdocsTemplateAttachmentsCustomEvent } from '@verdocs/web-sdk/components';
-import type { ITemplate as IVerdocsTemplateAttachmentsITemplate } from '@verdocs/web-sdk/components';
-import type { VerdocsEndpoint as IVerdocsTemplateAttachmentsVerdocsEndpoint } from '@verdocs/web-sdk/components';
 import type { SDKError as IVerdocsTemplateAttachmentsSDKError } from '@verdocs/web-sdk/components';
 
 export declare interface VerdocsTemplateAttachments extends Components.VerdocsTemplateAttachments {
@@ -2691,11 +2653,11 @@ export declare interface VerdocsTemplateAttachments extends Components.VerdocsTe
   /**
    * Event fired when the user clicks the next button.
    */
-  next: EventEmitter<VerdocsTemplateAttachmentsCustomEvent<{template: IVerdocsTemplateAttachmentsITemplate}>>;
+  next: EventEmitter<VerdocsTemplateAttachmentsCustomEvent<{template: ITemplate}>>;
   /**
    * Event fired when the user updates the template.
    */
-  templateUpdated: EventEmitter<VerdocsTemplateAttachmentsCustomEvent<{endpoint: IVerdocsTemplateAttachmentsVerdocsEndpoint; template: IVerdocsTemplateAttachmentsITemplate; event: string}>>;
+  templateUpdated: EventEmitter<VerdocsTemplateAttachmentsCustomEvent<{endpoint: VerdocsEndpoint; template: ITemplate; event: string}>>;
   /**
    * Event fired if an error occurs. The event details will contain information about the error. Most errors will
 terminate the process, and the calling application should correct the condition and re-render the component.
@@ -2782,9 +2744,9 @@ export declare interface VerdocsTemplateCard extends Components.VerdocsTemplateC
 export class VerdocsTemplateCreate {
   protected el: HTMLVerdocsTemplateCreateElement;
   @Output() exit = new EventEmitter<VerdocsTemplateCreateCustomEvent<any>>();
-  @Output() next = new EventEmitter<VerdocsTemplateCreateCustomEvent<IVerdocsTemplateCreateITemplate>>();
+  @Output() next = new EventEmitter<VerdocsTemplateCreateCustomEvent<ITemplate>>();
   @Output() sdkError = new EventEmitter<VerdocsTemplateCreateCustomEvent<IVerdocsTemplateCreateSDKError>>();
-  @Output() templateCreated = new EventEmitter<VerdocsTemplateCreateCustomEvent<{endpoint: IVerdocsTemplateCreateVerdocsEndpoint; template: IVerdocsTemplateCreateITemplate; templateId: string}>>();
+  @Output() templateCreated = new EventEmitter<VerdocsTemplateCreateCustomEvent<{endpoint: VerdocsEndpoint; template: ITemplate; templateId: string}>>();
   constructor(c: ChangeDetectorRef, r: ElementRef, protected z: NgZone) {
     c.detach();
     this.el = r.nativeElement;
@@ -2793,9 +2755,7 @@ export class VerdocsTemplateCreate {
 
 
 import type { VerdocsTemplateCreateCustomEvent } from '@verdocs/web-sdk/components';
-import type { ITemplate as IVerdocsTemplateCreateITemplate } from '@verdocs/web-sdk/components';
 import type { SDKError as IVerdocsTemplateCreateSDKError } from '@verdocs/web-sdk/components';
-import type { VerdocsEndpoint as IVerdocsTemplateCreateVerdocsEndpoint } from '@verdocs/web-sdk/components';
 
 export declare interface VerdocsTemplateCreate extends Components.VerdocsTemplateCreate {
   /**
@@ -2805,7 +2765,7 @@ export declare interface VerdocsTemplateCreate extends Components.VerdocsTemplat
   /**
    * Event fired when the user changes the type.
    */
-  next: EventEmitter<VerdocsTemplateCreateCustomEvent<IVerdocsTemplateCreateITemplate>>;
+  next: EventEmitter<VerdocsTemplateCreateCustomEvent<ITemplate>>;
   /**
    * Event fired if an error occurs. The event details will contain information about the error. Most errors will
 terminate the process, and the calling application should correct the condition and re-render the component.
@@ -2814,7 +2774,7 @@ terminate the process, and the calling application should correct the condition 
   /**
    * Event fired when the user updates the template.
    */
-  templateCreated: EventEmitter<VerdocsTemplateCreateCustomEvent<{endpoint: IVerdocsTemplateCreateVerdocsEndpoint; template: IVerdocsTemplateCreateITemplate; templateId: string}>>;
+  templateCreated: EventEmitter<VerdocsTemplateCreateCustomEvent<{endpoint: VerdocsEndpoint; template: ITemplate; templateId: string}>>;
 }
 
 
@@ -2867,7 +2827,7 @@ export class VerdocsTemplateFieldProperties {
   protected el: HTMLVerdocsTemplateFieldPropertiesElement;
   @Output() close = new EventEmitter<VerdocsTemplateFieldPropertiesCustomEvent<any>>();
   @Output() delete = new EventEmitter<VerdocsTemplateFieldPropertiesCustomEvent<{templateId: string; roleName: string}>>();
-  @Output() settingsChanged = new EventEmitter<VerdocsTemplateFieldPropertiesCustomEvent<{fieldName: string; field: IVerdocsTemplateFieldPropertiesITemplateField}>>();
+  @Output() settingsChanged = new EventEmitter<VerdocsTemplateFieldPropertiesCustomEvent<{fieldName: string; field: ITemplateField}>>();
   @Output() sdkError = new EventEmitter<VerdocsTemplateFieldPropertiesCustomEvent<IVerdocsTemplateFieldPropertiesSDKError>>();
   constructor(c: ChangeDetectorRef, r: ElementRef, protected z: NgZone) {
     c.detach();
@@ -2877,7 +2837,6 @@ export class VerdocsTemplateFieldProperties {
 
 
 import type { VerdocsTemplateFieldPropertiesCustomEvent } from '@verdocs/web-sdk/components';
-import type { ITemplateField as IVerdocsTemplateFieldPropertiesITemplateField } from '@verdocs/web-sdk/components';
 import type { SDKError as IVerdocsTemplateFieldPropertiesSDKError } from '@verdocs/web-sdk/components';
 
 export declare interface VerdocsTemplateFieldProperties extends Components.VerdocsTemplateFieldProperties {
@@ -2893,7 +2852,7 @@ the role will have already been deleted server-side.
   /**
    * Event fired when the field's settings are changed.
    */
-  settingsChanged: EventEmitter<VerdocsTemplateFieldPropertiesCustomEvent<{fieldName: string; field: IVerdocsTemplateFieldPropertiesITemplateField}>>;
+  settingsChanged: EventEmitter<VerdocsTemplateFieldPropertiesCustomEvent<{fieldName: string; field: ITemplateField}>>;
   /**
    * Event fired if an error occurs. The event details will contain information about the error. Most errors will
 terminate the process, and the calling application should correct the condition and re-render the component.
@@ -2917,7 +2876,7 @@ terminate the process, and the calling application should correct the condition 
 export class VerdocsTemplateFields {
   protected el: HTMLVerdocsTemplateFieldsElement;
   @Output() sdkError = new EventEmitter<VerdocsTemplateFieldsCustomEvent<IVerdocsTemplateFieldsSDKError>>();
-  @Output() templateUpdated = new EventEmitter<VerdocsTemplateFieldsCustomEvent<{endpoint: IVerdocsTemplateFieldsVerdocsEndpoint; template: IVerdocsTemplateFieldsITemplate; event: 'added-field' | 'updated-field' | 'deleted-field'}>>();
+  @Output() templateUpdated = new EventEmitter<VerdocsTemplateFieldsCustomEvent<{endpoint: VerdocsEndpoint; template: ITemplate; event: 'added-field' | 'updated-field' | 'deleted-field'}>>();
   constructor(c: ChangeDetectorRef, r: ElementRef, protected z: NgZone) {
     c.detach();
     this.el = r.nativeElement;
@@ -2927,8 +2886,6 @@ export class VerdocsTemplateFields {
 
 import type { VerdocsTemplateFieldsCustomEvent } from '@verdocs/web-sdk/components';
 import type { SDKError as IVerdocsTemplateFieldsSDKError } from '@verdocs/web-sdk/components';
-import type { VerdocsEndpoint as IVerdocsTemplateFieldsVerdocsEndpoint } from '@verdocs/web-sdk/components';
-import type { ITemplate as IVerdocsTemplateFieldsITemplate } from '@verdocs/web-sdk/components';
 
 export declare interface VerdocsTemplateFields extends Components.VerdocsTemplateFields {
   /**
@@ -2939,7 +2896,7 @@ terminate the process, and the calling application should correct the condition 
   /**
    * Event fired when the template is updated in any way. May be used for tasks such as cache invalidation or reporting to other systems.
    */
-  templateUpdated: EventEmitter<VerdocsTemplateFieldsCustomEvent<{endpoint: IVerdocsTemplateFieldsVerdocsEndpoint; template: IVerdocsTemplateFieldsITemplate; event: 'added-field' | 'updated-field' | 'deleted-field'}>>;
+  templateUpdated: EventEmitter<VerdocsTemplateFieldsCustomEvent<{endpoint: VerdocsEndpoint; template: ITemplate; event: 'added-field' | 'updated-field' | 'deleted-field'}>>;
 }
 
 
@@ -3005,7 +2962,7 @@ export class VerdocsTemplateRoles {
   @Output() next = new EventEmitter<VerdocsTemplateRolesCustomEvent<any>>();
   @Output() exit = new EventEmitter<VerdocsTemplateRolesCustomEvent<any>>();
   @Output() sdkError = new EventEmitter<VerdocsTemplateRolesCustomEvent<IVerdocsTemplateRolesSDKError>>();
-  @Output() rolesUpdated = new EventEmitter<VerdocsTemplateRolesCustomEvent<{endpoint: IVerdocsTemplateRolesVerdocsEndpoint; templateId: string; event: 'added' | 'deleted' | 'updated'; roles: IVerdocsTemplateRolesIRole[]}>>();
+  @Output() rolesUpdated = new EventEmitter<VerdocsTemplateRolesCustomEvent<{endpoint: VerdocsEndpoint; templateId: string; event: 'added' | 'deleted' | 'updated'; roles: IRole[]}>>();
   constructor(c: ChangeDetectorRef, r: ElementRef, protected z: NgZone) {
     c.detach();
     this.el = r.nativeElement;
@@ -3015,8 +2972,6 @@ export class VerdocsTemplateRoles {
 
 import type { VerdocsTemplateRolesCustomEvent } from '@verdocs/web-sdk/components';
 import type { SDKError as IVerdocsTemplateRolesSDKError } from '@verdocs/web-sdk/components';
-import type { VerdocsEndpoint as IVerdocsTemplateRolesVerdocsEndpoint } from '@verdocs/web-sdk/components';
-import type { IRole as IVerdocsTemplateRolesIRole } from '@verdocs/web-sdk/components';
 
 export declare interface VerdocsTemplateRoles extends Components.VerdocsTemplateRoles {
   /**
@@ -3035,7 +2990,7 @@ terminate the process, and the calling application should correct the condition 
   /**
    * Event fired when the template is updated in any way. May be used for tasks such as cache invalidation or reporting to other systems.
    */
-  rolesUpdated: EventEmitter<VerdocsTemplateRolesCustomEvent<{endpoint: IVerdocsTemplateRolesVerdocsEndpoint; templateId: string; event: 'added' | 'deleted' | 'updated'; roles: IVerdocsTemplateRolesIRole[]}>>;
+  rolesUpdated: EventEmitter<VerdocsTemplateRolesCustomEvent<{endpoint: VerdocsEndpoint; templateId: string; event: 'added' | 'deleted' | 'updated'; roles: IRole[]}>>;
 }
 
 
@@ -3056,7 +3011,7 @@ export class VerdocsTemplateSettings {
   @Output() next = new EventEmitter<VerdocsTemplateSettingsCustomEvent<any>>();
   @Output() exit = new EventEmitter<VerdocsTemplateSettingsCustomEvent<any>>();
   @Output() sdkError = new EventEmitter<VerdocsTemplateSettingsCustomEvent<IVerdocsTemplateSettingsSDKError>>();
-  @Output() templateUpdated = new EventEmitter<VerdocsTemplateSettingsCustomEvent<{endpoint: IVerdocsTemplateSettingsVerdocsEndpoint; template: IVerdocsTemplateSettingsITemplate; event: string}>>();
+  @Output() templateUpdated = new EventEmitter<VerdocsTemplateSettingsCustomEvent<{endpoint: VerdocsEndpoint; template: ITemplate; event: string}>>();
   constructor(c: ChangeDetectorRef, r: ElementRef, protected z: NgZone) {
     c.detach();
     this.el = r.nativeElement;
@@ -3066,8 +3021,6 @@ export class VerdocsTemplateSettings {
 
 import type { VerdocsTemplateSettingsCustomEvent } from '@verdocs/web-sdk/components';
 import type { SDKError as IVerdocsTemplateSettingsSDKError } from '@verdocs/web-sdk/components';
-import type { VerdocsEndpoint as IVerdocsTemplateSettingsVerdocsEndpoint } from '@verdocs/web-sdk/components';
-import type { ITemplate as IVerdocsTemplateSettingsITemplate } from '@verdocs/web-sdk/components';
 
 export declare interface VerdocsTemplateSettings extends Components.VerdocsTemplateSettings {
   /**
@@ -3086,7 +3039,7 @@ terminate the process, and the calling application should correct the condition 
   /**
    * Event fired when the template is updated in any way. May be used for tasks such as cache invalidation or reporting to other systems.
    */
-  templateUpdated: EventEmitter<VerdocsTemplateSettingsCustomEvent<{endpoint: IVerdocsTemplateSettingsVerdocsEndpoint; template: IVerdocsTemplateSettingsITemplate; event: string}>>;
+  templateUpdated: EventEmitter<VerdocsTemplateSettingsCustomEvent<{endpoint: VerdocsEndpoint; template: ITemplate; event: string}>>;
 }
 
 
@@ -3168,11 +3121,11 @@ export declare interface VerdocsTemplateTags extends Components.VerdocsTemplateT
 export class VerdocsTemplatesList {
   protected el: HTMLVerdocsTemplatesListElement;
   @Output() sdkError = new EventEmitter<VerdocsTemplatesListCustomEvent<IVerdocsTemplatesListSDKError>>();
-  @Output() viewTemplate = new EventEmitter<VerdocsTemplatesListCustomEvent<{endpoint: IVerdocsTemplatesListVerdocsEndpoint; template: IVerdocsTemplatesListITemplate}>>();
-  @Output() signNow = new EventEmitter<VerdocsTemplatesListCustomEvent<{endpoint: IVerdocsTemplatesListVerdocsEndpoint; template: IVerdocsTemplatesListITemplate}>>();
-  @Output() submittedData = new EventEmitter<VerdocsTemplatesListCustomEvent<{endpoint: IVerdocsTemplatesListVerdocsEndpoint; template: IVerdocsTemplatesListITemplate}>>();
-  @Output() editTemplate = new EventEmitter<VerdocsTemplatesListCustomEvent<{endpoint: IVerdocsTemplatesListVerdocsEndpoint; template: IVerdocsTemplatesListITemplate}>>();
-  @Output() templateDeleted = new EventEmitter<VerdocsTemplatesListCustomEvent<{endpoint: IVerdocsTemplatesListVerdocsEndpoint; template: IVerdocsTemplatesListITemplate}>>();
+  @Output() viewTemplate = new EventEmitter<VerdocsTemplatesListCustomEvent<{endpoint: VerdocsEndpoint; template: ITemplate}>>();
+  @Output() signNow = new EventEmitter<VerdocsTemplatesListCustomEvent<{endpoint: VerdocsEndpoint; template: ITemplate}>>();
+  @Output() submittedData = new EventEmitter<VerdocsTemplatesListCustomEvent<{endpoint: VerdocsEndpoint; template: ITemplate}>>();
+  @Output() editTemplate = new EventEmitter<VerdocsTemplatesListCustomEvent<{endpoint: VerdocsEndpoint; template: ITemplate}>>();
+  @Output() templateDeleted = new EventEmitter<VerdocsTemplatesListCustomEvent<{endpoint: VerdocsEndpoint; template: ITemplate}>>();
   @Output() changeSort = new EventEmitter<VerdocsTemplatesListCustomEvent<string>>();
   @Output() changeVisibility = new EventEmitter<VerdocsTemplatesListCustomEvent<'private_shared' | 'private' | 'shared' | 'public'>>();
   @Output() changeStarred = new EventEmitter<VerdocsTemplatesListCustomEvent<'all' | 'starred' | 'unstarred'>>();
@@ -3186,8 +3139,6 @@ export class VerdocsTemplatesList {
 
 import type { VerdocsTemplatesListCustomEvent } from '@verdocs/web-sdk/components';
 import type { SDKError as IVerdocsTemplatesListSDKError } from '@verdocs/web-sdk/components';
-import type { VerdocsEndpoint as IVerdocsTemplatesListVerdocsEndpoint } from '@verdocs/web-sdk/components';
-import type { ITemplate as IVerdocsTemplatesListITemplate } from '@verdocs/web-sdk/components';
 
 export declare interface VerdocsTemplatesList extends Components.VerdocsTemplatesList {
   /**
@@ -3199,24 +3150,24 @@ terminate the process, and the calling application should correct the condition 
    * Event fired when the user clicks a template to view it. Typically the host application will use this to navigate
 to the template preview. This is also fired when the user selects "Preview/Send" fropm the dropdown menu.
    */
-  viewTemplate: EventEmitter<VerdocsTemplatesListCustomEvent<{endpoint: IVerdocsTemplatesListVerdocsEndpoint; template: IVerdocsTemplatesListITemplate}>>;
+  viewTemplate: EventEmitter<VerdocsTemplatesListCustomEvent<{endpoint: VerdocsEndpoint; template: ITemplate}>>;
   /**
    * Event fired when the user clicks to sign a template now.
    */
-  signNow: EventEmitter<VerdocsTemplatesListCustomEvent<{endpoint: IVerdocsTemplatesListVerdocsEndpoint; template: IVerdocsTemplatesListITemplate}>>;
+  signNow: EventEmitter<VerdocsTemplatesListCustomEvent<{endpoint: VerdocsEndpoint; template: ITemplate}>>;
   /**
    * Event fired when the user clicks to sign a template now.
    */
-  submittedData: EventEmitter<VerdocsTemplatesListCustomEvent<{endpoint: IVerdocsTemplatesListVerdocsEndpoint; template: IVerdocsTemplatesListITemplate}>>;
+  submittedData: EventEmitter<VerdocsTemplatesListCustomEvent<{endpoint: VerdocsEndpoint; template: ITemplate}>>;
   /**
    * Event fired when the user chooses the Edit option from the dropdown menu.
    */
-  editTemplate: EventEmitter<VerdocsTemplatesListCustomEvent<{endpoint: IVerdocsTemplatesListVerdocsEndpoint; template: IVerdocsTemplatesListITemplate}>>;
+  editTemplate: EventEmitter<VerdocsTemplatesListCustomEvent<{endpoint: VerdocsEndpoint; template: ITemplate}>>;
   /**
    * Event fired when the user chooses the Delete option from the dropdown menu. When this is fired, the template
 will already have been deleted. The host application should remove it from the list or refresh the list.
    */
-  templateDeleted: EventEmitter<VerdocsTemplatesListCustomEvent<{endpoint: IVerdocsTemplatesListVerdocsEndpoint; template: IVerdocsTemplatesListITemplate}>>;
+  templateDeleted: EventEmitter<VerdocsTemplatesListCustomEvent<{endpoint: VerdocsEndpoint; template: ITemplate}>>;
   /**
    * Event fired when the user changes their sort order. Host applications can use this to save the user's preferences.
    */
@@ -3398,7 +3349,7 @@ responsible for the actual removal.
 export class VerdocsView {
   protected el: HTMLVerdocsViewElement;
   @Output() sdkError = new EventEmitter<VerdocsViewCustomEvent<IVerdocsViewSDKError>>();
-  @Output() envelopeUpdated = new EventEmitter<VerdocsViewCustomEvent<{endpoint: IVerdocsViewVerdocsEndpoint; envelope: IVerdocsViewIEnvelope; event: string}>>();
+  @Output() envelopeUpdated = new EventEmitter<VerdocsViewCustomEvent<{endpoint: VerdocsEndpoint; envelope: IEnvelope; event: string}>>();
   @Output() another = new EventEmitter<VerdocsViewCustomEvent<any>>();
   @Output() view = new EventEmitter<VerdocsViewCustomEvent<any>>();
   @Output() next = new EventEmitter<VerdocsViewCustomEvent<any>>();
@@ -3411,8 +3362,6 @@ export class VerdocsView {
 
 import type { VerdocsViewCustomEvent } from '@verdocs/web-sdk/components';
 import type { SDKError as IVerdocsViewSDKError } from '@verdocs/web-sdk/components';
-import type { VerdocsEndpoint as IVerdocsViewVerdocsEndpoint } from '@verdocs/web-sdk/components';
-import type { IEnvelope as IVerdocsViewIEnvelope } from '@verdocs/web-sdk/components';
 
 export declare interface VerdocsView extends Components.VerdocsView {
   /**
@@ -3423,7 +3372,7 @@ terminate the process, and the calling application should correct the condition 
   /**
    * Event fired when the envelope is updated in any way. May be used for tasks such as cache invalidation or reporting to other systems.
    */
-  envelopeUpdated: EventEmitter<VerdocsViewCustomEvent<{endpoint: IVerdocsViewVerdocsEndpoint; envelope: IVerdocsViewIEnvelope; event: string}>>;
+  envelopeUpdated: EventEmitter<VerdocsViewCustomEvent<{endpoint: VerdocsEndpoint; envelope: IEnvelope; event: string}>>;
   /**
    * Event fired when the user clicks Send Another to proceed. It is up to the host application
 to redirect the user to the appropriate next workflow step.
