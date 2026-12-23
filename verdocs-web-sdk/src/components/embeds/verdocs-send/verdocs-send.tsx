@@ -606,6 +606,7 @@ export class VerdocsSend {
         {this.renderDetailHeader([<span class="role-dot" style={{backgroundColor: `var(--verdocs-recipient-${n})`}} />, role.role_name])}
         <verdocs-contact-picker
           key={role.id}
+          endpoint={this.endpoint}
           showCancel={false}
           onExit={() => this.showView('main')}
           onNext={e => this.handleSelectContact(e, role)}

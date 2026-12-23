@@ -188,6 +188,7 @@ export class VerdocsPreview {
 
                 return (
                   <verdocs-template-document-page
+                    endpoint={this.endpoint}
                     templateId={document.template_id}
                     documentId={document.id}
                     pageNumber={pageNumber}

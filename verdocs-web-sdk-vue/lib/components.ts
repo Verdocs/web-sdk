@@ -118,6 +118,28 @@ export const VerdocsCheckbox: StencilVueComponent<JSX.VerdocsCheckbox> = /*@__PU
 ]);
 
 
+export const VerdocsClickwrap: StencilVueComponent<JSX.VerdocsClickwrap> = /*@__PURE__*/ defineContainer<JSX.VerdocsClickwrap>('verdocs-clickwrap', undefined, [
+  'endpoint',
+  'token',
+  'surface',
+  'acceptLabel',
+  'declineLabel',
+  'checkboxLabel',
+  'heading',
+  'current',
+  'shown',
+  'accepted',
+  'declined',
+  'sdkError'
+], [
+  'current',
+  'shown',
+  'accepted',
+  'declined',
+  'sdkError'
+]);
+
+
 export const VerdocsComponentError: StencilVueComponent<JSX.VerdocsComponentError> = /*@__PURE__*/ defineContainer<JSX.VerdocsComponentError>('verdocs-component-error', undefined, [
   'message'
 ]);
@@ -345,6 +367,7 @@ export const VerdocsFieldCheckbox: StencilVueComponent<JSX.VerdocsFieldCheckbox>
 
 
 export const VerdocsFieldDate: StencilVueComponent<JSX.VerdocsFieldDate> = /*@__PURE__*/ defineContainer<JSX.VerdocsFieldDate>('verdocs-field-date', undefined, [
+  'endpoint',
   'source',
   'sourceid',
   'fieldname',
@@ -391,6 +414,7 @@ export const VerdocsFieldDropdown: StencilVueComponent<JSX.VerdocsFieldDropdown>
 
 
 export const VerdocsFieldInitial: StencilVueComponent<JSX.VerdocsFieldInitial> = /*@__PURE__*/ defineContainer<JSX.VerdocsFieldInitial>('verdocs-field-initial', undefined, [
+  'endpoint',
   'source',
   'sourceid',
   'fieldname',
@@ -478,6 +502,7 @@ export const VerdocsFieldRadio: StencilVueComponent<JSX.VerdocsFieldRadio> = /*@
 
 
 export const VerdocsFieldSignature: StencilVueComponent<JSX.VerdocsFieldSignature> = /*@__PURE__*/ defineContainer<JSX.VerdocsFieldSignature>('verdocs-field-signature', undefined, [
+  'endpoint',
   'source',
   'sourceid',
   'fieldname',
@@ -529,6 +554,7 @@ export const VerdocsFieldTextarea: StencilVueComponent<JSX.VerdocsFieldTextarea>
 
 
 export const VerdocsFieldTextbox: StencilVueComponent<JSX.VerdocsFieldTextbox> = /*@__PURE__*/ defineContainer<JSX.VerdocsFieldTextbox>('verdocs-field-textbox', undefined, [
+  'endpoint',
   'source',
   'sourceid',
   'fieldname',
@@ -1164,6 +1190,7 @@ export const VerdocsView: StencilVueComponent<JSX.VerdocsView> = /*@__PURE__*/ d
   'endpoint',
   'envelopeId',
   'headerTargetId',
+  'brand',
   'sdkError',
   'envelopeUpdated',
   'another',
