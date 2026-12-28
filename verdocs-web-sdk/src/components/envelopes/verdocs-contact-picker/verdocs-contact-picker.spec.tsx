@@ -63,6 +63,20 @@ describe('verdocs-contact-picker', () => {
     expect(await isDisabled({})).toBe(false);
     expect(await isDisabled({ dob: '' })).toBe(true);
     expect(await isDisabled({ ssn_last_4: '' })).toBe(true);
+    expect(await isDisabled({ ssn_last_4: '123' })).toBe(true);
+    expect(await isDisabled({ ssn_last_4: '12a4' })).toBe(true);
+  });
+
+  it('only takes digits for the SSN last 4', async () => {
+    const page = await load({ ...ROLE, match_identifiers: true });
+    const input = page.root.querySelector('input[type="password"]') as HTMLInputElement;
+
+    input.value = '56a';
+    input.dispatchEvent(new Event('input'));
+    await page.waitForChanges();
+
+    expect(input.value).toEqual('56');
+    expect((page.rootInstance as VerdocsContactPicker).ssn_last_4).toEqual('56');
   });
 
   it('turns matching on and locks it when the organization requires it', async () => {

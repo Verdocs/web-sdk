@@ -1351,7 +1351,6 @@ export class VerdocsSign {
   }
 
   handleAuthenticateSigner(params: TAuthenticateRecipientRequest) {
-    console.log('[SIGN] Submitting authentication step', params);
     if (this.authenticating) return;
     this.authenticating = true;
     verifySigner(this.endpoint, params)

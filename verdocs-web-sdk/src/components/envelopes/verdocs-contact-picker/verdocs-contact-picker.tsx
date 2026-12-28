@@ -196,6 +196,12 @@ export class VerdocsContactPicker {
     this.searchContacts?.emit({query: this.last_name});
   }
 
+  handleSsnLast4Change(e: any) {
+    // Set the input too: when only a non-digit was typed, the state doesn't change, so nothing would re-render to remove it
+    e.target.value = e.target.value.replace(/\D/g, '');
+    this.ssn_last_4 = e.target.value;
+  }
+
   handleCancel(e: any) {
     e.stopPropagation();
     this.showSuggestions = false;
@@ -286,7 +292,7 @@ export class VerdocsContactPicker {
     );
 
     const matching = this.isMatching();
-    const hasMatchValues = !matching || (!!this.dob && !!this.ssn_last_4);
+    const hasMatchValues = !matching || (!!this.dob && /^\d{4}$/.test(this.ssn_last_4));
 
     const hasAuthRequirements = this.auth_methods.every(method => {
       switch (method) {
@@ -478,12 +484,13 @@ export class VerdocsContactPicker {
                         id={this.ssnLast4FieldId}
                         name={this.ssnLast4FieldId}
                         type="password"
+                        inputMode="numeric"
                         data-lpignore="true"
                         autoComplete="blocked"
                         aria-autocomplete="none"
                         value={this.ssn_last_4}
                         onFocus={() => (this.showSuggestions = false)}
-                        onInput={(e: any) => (this.ssn_last_4 = e.target.value)}
+                        onInput={(e: any) => this.handleSsnLast4Change(e)}
                         maxLength={4}
                       />
                     </div>
