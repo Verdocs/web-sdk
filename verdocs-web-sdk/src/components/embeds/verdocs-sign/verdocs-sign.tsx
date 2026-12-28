@@ -1664,6 +1664,7 @@ export class VerdocsSign {
             <div class="kba">
               <verdocs-kba-dialog
                 mode="identity"
+                steps={1}
                 helptitle="Document requires identity verification"
                 helptext="Please complete your contact details to proceed."
                 recipient={this.recipient}

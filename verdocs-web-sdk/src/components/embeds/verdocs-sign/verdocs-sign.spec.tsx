@@ -389,6 +389,17 @@ describe('verdocs-sign', () => {
       expect(page.root.querySelector('verdocs-spinner')).toBeNull();
     });
 
+    // With retries, a count here would read as "attempt 1 of 3"
+    it('counts steps on the questions but not on the identity step', async () => {
+      const identity = await loadKBA('');
+      await identity.page.waitForChanges();
+      expect(identity.page.root.querySelector('verdocs-kba-dialog').getAttribute('steps')).toEqual('1');
+
+      const questions = await loadKBA('questions');
+      await questions.page.waitForChanges();
+      expect(questions.page.root.querySelector('verdocs-kba-dialog').getAttribute('steps')).toEqual(String(QUESTIONS.length));
+    });
+
     it('returns the signer to the identity step with a message when they have another attempt', async () => {
       const {page, instance} = await loadKBA('questions');
       respondWith('');
