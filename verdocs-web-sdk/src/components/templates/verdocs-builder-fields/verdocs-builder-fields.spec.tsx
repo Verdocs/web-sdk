@@ -637,6 +637,16 @@ describe('verdocs-builder-fields', () => {
     page.win.localStorage.removeItem('verdocs-builder-zoom');
   });
 
+  it('loads its pages from its own endpoint', async () => {
+    jest.spyOn(Store, 'subscribe').mockImplementation((_table, _row, _getter, _force, callback: any) => {
+      callback({...template, documents: [{id: 'D1', pages: 1, page_sizes: {1: {width: 612, height: 792}}}]});
+      return 'listener';
+    });
+    const page = await newSpecPage({components: [VerdocsBuilderFields], html: '<verdocs-builder-fields template-id="T1"></verdocs-builder-fields>'});
+
+    expect((page.root.querySelector('verdocs-template-document-page') as any).endpoint).toBe(page.rootInstance.endpoint);
+  });
+
   it('switches contrast with its prop', async () => {
     const page = await newSpecPage({components: [VerdocsBuilderFields], html: '<verdocs-builder-fields contrast="high"></verdocs-builder-fields>'});
     const contrastClasses = () => page.root.className.split(' ').filter(name => name.startsWith('contrast-'));

@@ -1,6 +1,6 @@
 {
   "name": "@verdocs/web-sdk-react",
-  "version": "6.20.3",
+  "version": "6.20.9",
   "description": "Verdocs Web SDK for React",
   "license": "MIT",
   "main": "./dist/index.js",
@@ -10,6 +10,7 @@
     "dist/"
   ],
   "scripts": {
+    "prepublishOnly": "node ../scripts/check-no-local-links.mjs",
     "push": "npm i && npm run build && npm publish",
     "push-beta": "npm i && npm run build && npm publish --tag beta",
     "build": "npm run clean && npm run compile",
@@ -19,8 +20,8 @@
     "rollup": "rollup -c"
   },
   "dependencies": {
-    "@stencil/react-output-target": "^1.5.3",
-    "@verdocs/web-sdk": "^6.20.3"
+    "@stencil/react-output-target": "^1.9.0",
+    "@verdocs/web-sdk": "^6.20.9"
   },
   "peerDependencies": {
     "react": "^18.0.0 || ^19.0.0",

@@ -4156,6 +4156,7 @@ export class VerdocsBuilderFields {
                   )}
 
                   <verdocs-template-document-page
+                    endpoint={this.endpoint}
                     templateId={this.templateId}
                     documentId={document.id}
                     pageNumber={page}

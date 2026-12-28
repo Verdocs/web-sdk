@@ -117,12 +117,7 @@ const createPage = async (options: CreatePageOptions = {}) => {
 
   return newSpecPage({
     components: [VerdocsView],
-    template: () => (
-      <verdocs-view
-        envelope-id={shouldLoad ? (options.envelopeId ?? 'env-1') : ''}
-        header-target-id={options.headerTargetId}
-      ></verdocs-view>
-    ),
+    template: () => <verdocs-view envelope-id={shouldLoad ? (options.envelopeId ?? 'env-1') : ''} header-target-id={options.headerTargetId}></verdocs-view>,
   });
 };
 
@@ -207,6 +202,17 @@ describe('verdocs-view', () => {
       const expected = 1;
 
       expect(page.root.querySelectorAll('verdocs-sign-footer').length).toBe(expected);
+    });
+
+    it('passes its brand to the sign footer', async () => {
+      (getMyRecipient as jest.Mock).mockReturnValue({id: 'recipient-1'});
+      const {page, instance} = await loadEnvelopeView();
+      const expected = {key: 'acme', powered_by_label: 'Acme'};
+
+      instance.brand = expected;
+      await page.waitForChanges();
+
+      expect((page.root.querySelector('verdocs-sign-footer') as any).brand).toEqual(expected);
     });
 
     it('does not render certificate documents as pages', async () => {
@@ -338,13 +344,16 @@ describe('verdocs-view', () => {
 
   describe('handleOptionSelected', () => {
     it('opens the download dialog and starts polling when download is selected', async () => {
-      const {instance} = await loadEnvelopeView({}, {
-        ...mockEnvelope,
-        status: 'pending',
-        signed: false,
-        documents: [attachmentDocument],
-        recipients: [{status: 'submitted'}],
-      });
+      const {instance} = await loadEnvelopeView(
+        {},
+        {
+          ...mockEnvelope,
+          status: 'pending',
+          signed: false,
+          documents: [attachmentDocument],
+          recipients: [{status: 'submitted'}],
+        },
+      );
       const startPollingSpy = jest.spyOn(instance, 'startPolling');
       const expected = {
         showDownloadDialog: true,
@@ -464,13 +473,16 @@ describe('verdocs-view', () => {
 
   describe('startPolling and stopPolling', () => {
     it('starts polling when recipients submitted but certificate is not ready', async () => {
-      const {instance} = await loadEnvelopeView({}, {
-        ...mockEnvelope,
-        status: 'pending',
-        signed: false,
-        documents: [attachmentDocument],
-        recipients: [{status: 'submitted'}],
-      });
+      const {instance} = await loadEnvelopeView(
+        {},
+        {
+          ...mockEnvelope,
+          status: 'pending',
+          signed: false,
+          documents: [attachmentDocument],
+          recipients: [{status: 'submitted'}],
+        },
+      );
       const intervalSpy = jest.spyOn(global, 'setInterval');
       const expected = true;
 
@@ -497,13 +509,16 @@ describe('verdocs-view', () => {
     });
 
     it('does not start polling when recipients have not all submitted', async () => {
-      const {instance} = await loadEnvelopeView({}, {
-        ...mockEnvelope,
-        status: 'pending',
-        signed: false,
-        documents: [attachmentDocument],
-        recipients: [{status: 'pending'}],
-      });
+      const {instance} = await loadEnvelopeView(
+        {},
+        {
+          ...mockEnvelope,
+          status: 'pending',
+          signed: false,
+          documents: [attachmentDocument],
+          recipients: [{status: 'pending'}],
+        },
+      );
       const expected = false;
 
       instance.startPolling();
@@ -568,13 +583,16 @@ describe('verdocs-view', () => {
     it('refreshes the envelope on each polling interval', async () => {
       const updatedEnvelope = {...mockEnvelope, signed: true};
       (getEnvelope as jest.Mock).mockResolvedValue(updatedEnvelope);
-      const {instance} = await loadEnvelopeView({}, {
-        ...mockEnvelope,
-        status: 'pending',
-        signed: false,
-        documents: [attachmentDocument],
-        recipients: [{status: 'submitted'}],
-      });
+      const {instance} = await loadEnvelopeView(
+        {},
+        {
+          ...mockEnvelope,
+          status: 'pending',
+          signed: false,
+          documents: [attachmentDocument],
+          recipients: [{status: 'submitted'}],
+        },
+      );
       jest.useFakeTimers();
       const expected = updatedEnvelope;
 
@@ -593,13 +611,16 @@ describe('verdocs-view', () => {
     });
 
     it('stops polling when the interval is cleared', async () => {
-      const {instance} = await loadEnvelopeView({}, {
-        ...mockEnvelope,
-        status: 'pending',
-        signed: false,
-        documents: [attachmentDocument],
-        recipients: [{status: 'submitted'}],
-      });
+      const {instance} = await loadEnvelopeView(
+        {},
+        {
+          ...mockEnvelope,
+          status: 'pending',
+          signed: false,
+          documents: [attachmentDocument],
+          recipients: [{status: 'submitted'}],
+        },
+      );
       const clearIntervalSpy = jest.spyOn(global, 'clearInterval');
       const expected = false;
 
@@ -630,10 +651,13 @@ describe('verdocs-view', () => {
     });
 
     it('shows an info toast when the certificate is not available', async () => {
-      const {instance} = await loadEnvelopeView({}, {
-        ...mockEnvelope,
-        documents: [attachmentDocument],
-      });
+      const {instance} = await loadEnvelopeView(
+        {},
+        {
+          ...mockEnvelope,
+          documents: [attachmentDocument],
+        },
+      );
       const expected = 'Certificate not yet available.';
 
       await instance.handleDownloadDocuments({
@@ -711,13 +735,16 @@ describe('verdocs-view', () => {
 
   describe('download dialog interactions', () => {
     it('shows the download dialog when the toolbar download button is clicked', async () => {
-      const {page, instance} = await loadEnvelopeView({}, {
-        ...mockEnvelope,
-        status: 'pending',
-        signed: false,
-        documents: [attachmentDocument],
-        recipients: [{status: 'submitted'}],
-      });
+      const {page, instance} = await loadEnvelopeView(
+        {},
+        {
+          ...mockEnvelope,
+          status: 'pending',
+          signed: false,
+          documents: [attachmentDocument],
+          recipients: [{status: 'submitted'}],
+        },
+      );
       const expected = true;
 
       page.root.querySelector('.icon-button.download')?.dispatchEvent(new MouseEvent('click', {bubbles: true}));
@@ -768,13 +795,16 @@ describe('verdocs-view', () => {
     });
 
     it('closes the download dialog and stops polling on exit', async () => {
-      const {page, instance} = await loadEnvelopeView({}, {
-        ...mockEnvelope,
-        status: 'pending',
-        signed: false,
-        documents: [attachmentDocument],
-        recipients: [{status: 'submitted'}],
-      });
+      const {page, instance} = await loadEnvelopeView(
+        {},
+        {
+          ...mockEnvelope,
+          status: 'pending',
+          signed: false,
+          documents: [attachmentDocument],
+          recipients: [{status: 'submitted'}],
+        },
+      );
       const stopPollingSpy = jest.spyOn(instance, 'stopPolling');
       const expected = {
         showDownloadDialog: false,
@@ -805,13 +835,16 @@ describe('verdocs-view', () => {
 
   describe('disconnectedCallback', () => {
     it('stops polling when the component is disconnected', async () => {
-      const {page, instance} = await loadEnvelopeView({}, {
-        ...mockEnvelope,
-        status: 'pending',
-        signed: false,
-        documents: [attachmentDocument],
-        recipients: [{status: 'submitted'}],
-      });
+      const {page, instance} = await loadEnvelopeView(
+        {},
+        {
+          ...mockEnvelope,
+          status: 'pending',
+          signed: false,
+          documents: [attachmentDocument],
+          recipients: [{status: 'submitted'}],
+        },
+      );
       const stopPollingSpy = jest.spyOn(instance, 'stopPolling');
 
       instance.startPolling();

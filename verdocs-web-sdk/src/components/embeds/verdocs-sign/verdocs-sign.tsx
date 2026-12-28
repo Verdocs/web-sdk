@@ -1,7 +1,7 @@
 import {Element, Event, EventEmitter, Host, Fragment, Component, Prop, State, h} from '@stencil/core';
 import {fullNameToInitials, startSigningSession, deleteEnvelopeFieldAttachment, formatFullName, getCertificateReturnUrl, consumeCertificateResult} from '@verdocs/js-sdk';
-import {updateEnvelopeField, sortFields, IKBAQuestion, ISignerTokenResponse, delegateRecipient,TCertificateState, getCertificateState} from '@verdocs/js-sdk';
-import {startCertificateSession} from '@verdocs/js-sdk'
+import {updateEnvelopeField, sortFields, IKBAQuestion, ISignerTokenResponse, delegateRecipient, TCertificateState, getCertificateState} from '@verdocs/js-sdk';
+import {startCertificateSession} from '@verdocs/js-sdk';
 import {verifySigner, IEnvelope, IEnvelopeField, IRecipient, TAuthenticateRecipientRequest, getEnvelope} from '@verdocs/js-sdk';
 import {createInitials, createSignature, envelopeRecipientAgree, envelopeRecipientDecline, envelopeRecipientSubmit} from '@verdocs/js-sdk';
 import {askQuestion, DEFAULT_DISCLOSURES, integerSequence, isFieldFilled, isFieldValid, getCombinedEnvelopeDocumentDownloadLink, parseFieldNumber} from '@verdocs/js-sdk';
@@ -14,6 +14,8 @@ import {VerdocsDownloadDialogCustomEvent} from '../../../components';
 import {VerdocsToast} from '../../../utils/Toast';
 import {SDKError} from '../../../utils/errors';
 import {Store} from '../../../utils/Datastore';
+
+const FIELD_SAVE_ATTEMPTS = 4;
 
 const ToolbarMinusIcon = `<svg width="20" height="20" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path d="M11 8C11.2761 8 11.5 8.22386 11.5 8.5C11.5 8.77614 11.2761 9 11 9H6C5.72386 9 5.5 8.77614 5.5 8.5C5.5 8.22386 5.72386 8 6 8H11ZM14 8.5C14 5.46243 11.5376 3 8.5 3C5.46243 3 3 5.46243 3 8.5C3 11.5376 5.46243 14 8.5 14C9.83879 14 11.0659 13.5217 12.0196 12.7266L16.1464 16.8536L16.2157 16.9114C16.4106 17.0464 16.68 17.0271 16.8536 16.8536C17.0488 16.6583 17.0488 16.3417 16.8536 16.1464L12.7266 12.0196C13.5217 11.0659 14 9.83879 14 8.5ZM4 8.5C4 6.01472 6.01472 4 8.5 4C10.9853 4 13 6.01472 13 8.5C13 10.9853 10.9853 13 8.5 13C6.01472 13 4 10.9853 4 8.5Z" fill="#424242" /></svg>`;
 const ToolbarPlusIcon = `<svg width="20" height="20" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path d="M11.5 8.5C11.5 8.22386 11.2761 8 11 8H9V6C9 5.72386 8.77614 5.5 8.5 5.5C8.22386 5.5 8 5.72386 8 6V8H6C5.72386 8 5.5 8.22386 5.5 8.5C5.5 8.77614 5.72386 9 6 9H8V11C8 11.2761 8.22386 11.5 8.5 11.5C8.77614 11.5 9 11.2761 9 11V9H11C11.2761 9 11.5 8.77614 11.5 8.5ZM8.5 3C11.5376 3 14 5.46243 14 8.5C14 9.83879 13.5217 11.0659 12.7266 12.0196L16.8536 16.1464C17.0488 16.3417 17.0488 16.6583 16.8536 16.8536C16.68 17.0271 16.4106 17.0464 16.2157 16.9114L16.1464 16.8536L12.0196 12.7266C11.0659 13.5217 9.83879 14 8.5 14C5.46243 14 3 11.5376 3 8.5C3 5.46243 5.46243 3 8.5 3ZM8.5 4C6.01472 4 4 6.01472 4 8.5C4 10.9853 6.01472 13 8.5 13C10.9853 13 13 10.9853 13 8.5C13 6.01472 10.9853 4 8.5 4Z" fill="#424242" /></svg>`;
@@ -168,6 +170,9 @@ export class VerdocsSign {
   private observer: IntersectionObserver;
   private pollingInterval: any = null;
   private qesPollingInterval: any = null;
+  private fieldSaves: Promise<void> = Promise.resolve();
+  private fieldSaveVersions = new Map<string, number>();
+  private failedFieldSaves = new Map<string, {value: string; prepared: boolean}>();
 
   async componentDidLoad() {
     this.updateZoomFromWindow();
@@ -332,9 +337,12 @@ export class VerdocsSign {
         const {certificate_state} = await getCertificateState(this.endpoint);
         // The API failed the attempt (recipient:aes_error/qes_error), e.g. the signer chose a method below their level
         if (this.qesState === 'in_progress' && certificate_state === 'ready') {
-          VerdocsToast(`We couldn't accept your eID signature as ${this.certificateLevel() === 'advanced' ? 'an advanced' : 'a qualified'} signature. Please sign with your eID again.`, {
-            style: 'error',
-          });
+          VerdocsToast(
+            `We couldn't accept your eID signature as ${this.certificateLevel() === 'advanced' ? 'an advanced' : 'a qualified'} signature. Please sign with your eID again.`,
+            {
+              style: 'error',
+            },
+          );
         }
         this.qesState = certificate_state;
 
@@ -762,6 +770,18 @@ export class VerdocsSign {
 
   updateRecipientFieldValue(fieldName: string, updateResult: any) {
     console.log('[SIGN] updateRecipientFieldValue', fieldName, updateResult);
+
+    // The server keeps one pick among a signer's radios in the same group, and counts ungrouped ones as a group
+    const saved = this.getRecipientFields().find(field => field.name === fieldName);
+    if (saved?.type === 'radio' && updateResult.value === 'true') {
+      this.getRecipientFields()
+        .filter(other => other !== saved && other.type === 'radio' && other.group === saved.group && other.value === 'true')
+        .forEach(other => {
+          other.value = null;
+          updateDocumentFieldValue(other);
+        });
+    }
+
     this.getRecipientFields().forEach(oldField => {
       if (oldField.name === fieldName) {
         oldField.value = updateResult.value;
@@ -797,24 +817,47 @@ export class VerdocsSign {
     // logic to the fields.
     const field = this.getRecipientFields().find(field => field.name === fieldName);
     if (field?.readonly) {
-      return;
+      return Promise.resolve();
     }
 
-    console.log('[SIGN] saveFieldChange', fieldName, {value, prepared});
-    updateEnvelopeField(this.endpoint, this.envelopeId, this.roleId, fieldName, value, prepared)
-      .then(updateResult => this.updateRecipientFieldValue(fieldName, updateResult))
-      .catch(e => {
-        if (e.response?.status === 401 && e.response?.data?.error === 'jwt expired') {
-          console.log('[SIGN] Signing session expired');
-          this.fatalErrorHeader = 'Signing Session Expired';
-          this.fatalErrorMessage = 'Please reload your browser to continue.';
-        } else {
-          console.log('[SIGN] Server error', e);
-          VerdocsToast('Unable to save change, please try again later', {style: 'error'});
-        }
+    // Saves go out one at a time so they reach the server in order, and a newer value replaces one still waiting
+    const version = (this.fieldSaveVersions.get(fieldName) || 0) + 1;
+    this.fieldSaveVersions.set(fieldName, version);
 
-        this.sdkError?.emit(new SDKError(e.message, e.response?.status, e.response?.data));
-      });
+    this.fieldSaves = this.fieldSaves.then(async () => {
+      for (let attempt = 1; this.fieldSaveVersions.get(fieldName) === version; attempt++) {
+        try {
+          console.log('[SIGN] saveFieldChange', fieldName, {value, prepared, attempt});
+          const updateResult = await updateEnvelopeField(this.endpoint, this.envelopeId, this.roleId, fieldName, value, prepared);
+          this.failedFieldSaves.delete(fieldName);
+          this.updateRecipientFieldValue(fieldName, updateResult);
+          return;
+        } catch (e) {
+          // Dropped connections, timeouts, and server hiccups usually pass, so we retry those quietly
+          const status = e.response?.status;
+          if ((!status || status === 429 || status >= 500) && attempt < FIELD_SAVE_ATTEMPTS) {
+            console.log('[SIGN] Retrying field save', fieldName, {status, attempt});
+            await new Promise(resolve => setTimeout(resolve, 1000 * 2 ** (attempt - 1)));
+            continue;
+          }
+
+          this.failedFieldSaves.set(fieldName, {value, prepared});
+          if (status === 401) {
+            console.log('[SIGN] Signing session expired');
+            this.fatalErrorHeader = 'Signing Session Expired';
+            this.fatalErrorMessage = 'Please reload your browser to continue.';
+          } else {
+            console.log('[SIGN] Server error', e);
+            VerdocsToast('Unable to save change, please try again later', {style: 'error'});
+          }
+
+          this.sdkError?.emit(new SDKError(e.message, e.response?.status, e.response?.data));
+          return;
+        }
+      }
+    });
+
+    return this.fieldSaves;
   }
 
   async handleFieldChange(field: IEnvelopeField, e: any) {
@@ -828,6 +871,11 @@ export class VerdocsSign {
       // TODO: Remove legacy type when no longer needed
       case 'textarea':
       case 'textbox': {
+        // The field's host takes focus too, and focus leaving it has no value to save
+        if (typeof value !== 'string') {
+          return;
+        }
+
         // Number fields store the plain number, whatever the signer's locale made it look like
         const format = field.config?.type === 'textbox' || field.config?.type === 'textarea' ? field.config.number : undefined;
         const number = format ? parseFieldNumber(format, value) : null;
@@ -858,31 +906,27 @@ export class VerdocsSign {
 
         if (e.detail === null) {
           console.log('[SIGN] Clearing initial');
-          const updateResult = await updateEnvelopeField(this.endpoint, this.envelopeId, this.roleId, field.name, null, false);
-          return this.updateRecipientFieldValue(field.name, updateResult);
+          return this.saveFieldChange(field.name, null, false);
         }
 
         // If we already have an initials block, apply it
         if (this.initialId) {
           console.log('[SIGN] Reusing initial', this.initialId);
-          const updateResult = await updateEnvelopeField(this.endpoint, this.envelopeId, this.roleId, field.name, this.initialId, false);
-          return this.updateRecipientFieldValue(field.name, updateResult);
+          return this.saveFieldChange(field.name, this.initialId, false);
         }
 
         // If it's a UUID, it's an existing initial ID we can just reuse
         if (typeof e.detail === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(e.detail)) {
           console.log('[SIGN] Reusing initial', e.detail);
-          const updateResult = await updateEnvelopeField(this.endpoint, this.envelopeId, this.roleId, field.name, e.detail, false);
           this.initialId = e.detail;
-          return this.updateRecipientFieldValue(field.name, updateResult);
+          return this.saveFieldChange(field.name, e.detail, false);
         }
 
         this.showSpinner = true;
         const initialsBlob = await (await fetch(e.detail)).blob();
         return createInitials(this.endpoint, 'initial', initialsBlob) //
           .then(async newInitials => {
-            const updateResult = await updateEnvelopeField(this.endpoint, this.envelopeId, this.roleId, field.name, newInitials.id, false);
-            this.updateRecipientFieldValue(field.name, updateResult);
+            await this.saveFieldChange(field.name, newInitials.id, false);
             this.initialId = newInitials.id;
             this.showSpinner = false;
           })
@@ -903,23 +947,20 @@ export class VerdocsSign {
 
         if (e.detail === null) {
           console.log('[SIGN] Clearing signature');
-          const updateResult = await updateEnvelopeField(this.endpoint, this.envelopeId, this.roleId, field.name, null, false);
-          return this.updateRecipientFieldValue(field.name, updateResult);
+          return this.saveFieldChange(field.name, null, false);
         }
 
         // If we already have a signature block, apply it
         if (this.signatureId) {
           console.log('[SIGN] Reusing signature', this.signatureId);
-          const updateResult = await updateEnvelopeField(this.endpoint, this.envelopeId, this.roleId, field.name, this.signatureId, false);
-          return this.updateRecipientFieldValue(field.name, updateResult);
+          return this.saveFieldChange(field.name, this.signatureId, false);
         }
 
         // If it's a UUID, it's an existing signature ID we can just reuse
         if (typeof e.detail === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(e.detail)) {
           console.log('[SIGN] Reusing signature', e.detail);
-          const updateResult = await updateEnvelopeField(this.endpoint, this.envelopeId, this.roleId, field.name, e.detail, false);
           this.signatureId = e.detail;
-          return this.updateRecipientFieldValue(field.name, updateResult);
+          return this.saveFieldChange(field.name, e.detail, false);
         }
 
         this.showSpinner = true;
@@ -928,8 +969,7 @@ export class VerdocsSign {
         return createSignature(this.endpoint, 'signature', signatureBlob) //
           .then(async newSignature => {
             console.log('Signature update result', newSignature);
-            const updateResult = await updateEnvelopeField(this.endpoint, this.envelopeId, this.roleId, field.name, newSignature.id, false);
-            this.updateRecipientFieldValue(field.name, updateResult);
+            await this.saveFieldChange(field.name, newSignature.id, false);
             this.signatureId = newSignature.id;
             this.showSpinner = false;
           })
@@ -980,6 +1020,16 @@ export class VerdocsSign {
         document.getElementById('air-datepicker-global-container')?.remove();
 
         this.submitting = true;
+
+        // A signed document has to match what the signer saw, so every entry has to be saved first
+        await this.fieldSaves;
+        await Promise.all([...this.failedFieldSaves].map(([fieldName, {value, prepared}]) => this.saveFieldChange(fieldName, value, prepared)));
+        if (this.failedFieldSaves.size) {
+          console.log('[SIGN] Not submitting with unsaved fields', [...this.failedFieldSaves.keys()]);
+          this.submitting = false;
+          return;
+        }
+
         const localeData = Intl.DateTimeFormat().resolvedOptions();
         const result = await envelopeRecipientSubmit(this.endpoint, this.envelopeId, this.roleId, {locale: localeData.locale, timezone: localeData.timeZone});
         console.log('[SIGN] Submitted successfully', result);
@@ -1040,7 +1090,7 @@ export class VerdocsSign {
       return;
     }
 
-    const invalidFields = this.getRecipientFields().filter(field => !isFieldValid(field, this.getRecipientFields()));
+    const invalidFields = this.getInvalidFields();
     if (invalidFields.length < 1) {
       this.nextButtonLabel = this.recipient?.type === 'approver' ? 'Approve' : 'Finish';
       if (!this.nextSubmits) {
@@ -1075,9 +1125,15 @@ export class VerdocsSign {
     }
   }
 
+  // js-sdk wants each required ungrouped radio picked, but one pick is all the server keeps between them
+  getInvalidFields() {
+    const fields = this.getRecipientFields();
+    return fields.filter(field => !isFieldValid(field, fields) && !(field.type === 'radio' && this.isFieldActuallyFilled(field)));
+  }
+
   isFieldActuallyFilled(field: IEnvelopeField) {
-    if (field.type === 'radio' && field.group) {
-      const groupFilled = this.getRecipientFields().some(f => f.group === field.group && f.value === 'true');
+    if (field.type === 'radio') {
+      const groupFilled = this.getRecipientFields().some(f => f.type === 'radio' && f.group === field.group && f.value === 'true');
       if (groupFilled) {
         return true;
       }
@@ -1564,7 +1620,7 @@ export class VerdocsSign {
         <Host class={{agreed: this.agreed}}>
           {qesOwed && this.renderQesStep(qesState)}
 
-          <verdocs-view endpoint={this.endpoint} envelopeId={this.envelopeId} onSdkError={e => this.sdkError?.emit(e.detail)} />
+          <verdocs-view endpoint={this.endpoint} envelopeId={this.envelopeId} brand={this.brand} onSdkError={e => this.sdkError?.emit(e.detail)} />
 
           {this.showDone && (
             <verdocs-ok-dialog
@@ -1822,7 +1878,7 @@ export class VerdocsSign {
       inProgressMenuOptions.unshift({id: 'delegate', label: 'Delegate'});
     }
 
-    const invalidFields = this.getRecipientFields().filter(field => !isFieldValid(field, this.getRecipientFields()));
+    const invalidFields = this.getInvalidFields();
     invalidFields.length > 0
       ? console.log(
           '[SIGN] Invalid fields remaining',
@@ -2049,8 +2105,7 @@ export class VerdocsSign {
                 if (fieldObj) {
                   const id = fieldObj.type === 'signature' ? this.signatureId : fieldObj.type === 'initial' ? this.initialId : null;
                   if (id) {
-                    const updateResult = await updateEnvelopeField(this.endpoint, this.envelopeId, this.roleId, fieldObj.name, id, false);
-                    this.updateRecipientFieldValue(fieldObj.name, updateResult);
+                    await this.saveFieldChange(fieldObj.name, id, false);
                   }
                 }
                 this.focusedField = '';
