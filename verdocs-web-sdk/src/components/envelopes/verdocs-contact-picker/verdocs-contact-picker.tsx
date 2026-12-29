@@ -246,9 +246,9 @@ export class VerdocsContactPicker {
     }
   }
 
-  // Only KBA and ID checks compare the signer's details to the sender's
+  // Only KBA compares the signer's details to the sender's. TODO: Add 'id' once the API matches ID check recipients too.
   hasMatchMethod() {
-    return this.auth_methods.includes('kba') || this.auth_methods.includes('id');
+    return this.auth_methods.includes('kba');
   }
 
   isMatching() {

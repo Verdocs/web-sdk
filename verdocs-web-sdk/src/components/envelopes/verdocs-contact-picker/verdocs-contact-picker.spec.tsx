@@ -45,17 +45,9 @@ describe('verdocs-contact-picker', () => {
     expect(detail.ssn_last_4).toEqual('1234');
   });
 
-  it('sends the DOB and SSN last 4 for ID check recipients too', async () => {
-    const detail = await submit({ ...ROLE, auth_methods: ['id'], match_identifiers: true });
-
-    expect(detail.match_identifiers).toBe(true);
-    expect(detail.dob).toEqual('1982-01-13');
-    expect(detail.ssn_last_4).toEqual('1234');
-  });
-
-  it.each(['kba', 'id'])("won't let the sender finish a matching %s recipient without both values", async method => {
+  it("won't let the sender finish a matching recipient without both values", async () => {
     const isDisabled = async (values: any) => {
-      const page = await load({ ...ROLE, auth_methods: [method], match_identifiers: true, ...values });
+      const page = await load({ ...ROLE, match_identifiers: true, ...values });
       const buttons = Array.from(page.root.querySelectorAll('verdocs-button')) as any[];
       return buttons.find(button => button.getAttribute('label') === 'Done').hasAttribute('disabled');
     };
@@ -90,8 +82,8 @@ describe('verdocs-contact-picker', () => {
     expect(detail.dob).toEqual('1982-01-13');
   });
 
-  it("doesn't require matching for recipients without KBA or an ID check", async () => {
-    const detail = await submit({ ...ROLE, auth_methods: ['email'], delegator: true }, true);
+  it.each(['email', 'id'])("doesn't require matching for %s recipients", async method => {
+    const detail = await submit({ ...ROLE, auth_methods: [method], delegator: true }, true);
 
     expect(detail.match_identifiers).toBe(false);
     expect(detail.delegator).toBe(true);
@@ -106,8 +98,8 @@ describe('verdocs-contact-picker', () => {
     expect((await submit({ ...ROLE, match_identifiers: true, delegator: true })).delegator).toBe(false);
   });
 
-  it("turns matching off when there's no KBA or ID check, since nothing would check it", async () => {
-    const detail = await submit({ ...ROLE, auth_methods: ['email'], match_identifiers: true });
+  it.each(['email', 'id'])("turns matching off when there's only %s, since nothing would check it", async method => {
+    const detail = await submit({ ...ROLE, auth_methods: [method], match_identifiers: true });
 
     expect(detail.match_identifiers).toBe(false);
     expect(detail.dob).toEqual('');
