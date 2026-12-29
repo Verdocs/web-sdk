@@ -1353,7 +1353,9 @@ export class VerdocsSign {
   handleAuthenticateSigner(params: TAuthenticateRecipientRequest) {
     if (this.authenticating) return;
     this.authenticating = true;
-    verifySigner(this.endpoint, params)
+    // Tells the API we can show challenge questions and let the signer try again. Without it, they get one attempt and neither.
+    const request = params.auth_method === 'kba' ? {...params, supports_retries: true} : params;
+    verifySigner(this.endpoint, request)
       .then(r => {
         console.log('[SIGN] Verification successful', r);
         this.kbaChoices = [];

@@ -475,7 +475,6 @@ export class VerdocsSend {
       return;
     }
 
-    console.log('[SEND] Sending', e);
     e.preventDefault();
     e.stopPropagation();
 
@@ -516,7 +515,6 @@ export class VerdocsSend {
     console.log('[SEND] Creating envelope', details);
     createEnvelope(this.endpoint, details)
       .then(r => {
-        console.log('[SEND] Send envelope', r);
         this.reset().catch((e: any) => console.log('Unknown Error', e));
         this.sending = false;
         this.send?.emit({...details, name: details.name!, envelope_id: r.id, envelope: r});

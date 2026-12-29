@@ -423,6 +423,23 @@ describe('verdocs-sign', () => {
       expect(VerdocsToast).not.toHaveBeenCalled();
     });
 
+    it('tells the API it supports retries with every KBA request, and no other kind', async () => {
+      const {instance} = await loadKBA('');
+      respondWith('questions');
+
+      const requests = [IDENTITY, {auth_method: 'kba', responses: []}, {auth_method: 'passcode', code: '1234'}] as any[];
+      for (const request of requests) {
+        instance.handleAuthenticateSigner(request);
+        await settle();
+      }
+
+      expect((verifySigner as jest.Mock).mock.calls.map(([, request]) => request)).toEqual([
+        {...requests[0], supports_retries: true},
+        {...requests[1], supports_retries: true},
+        requests[2],
+      ]);
+    });
+
     it('sends one attempt when the signer submits twice, and allows another once it settles', async () => {
       const {instance} = await loadKBA('');
       respondWith('');

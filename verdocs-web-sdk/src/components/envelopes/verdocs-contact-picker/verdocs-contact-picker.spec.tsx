@@ -69,7 +69,7 @@ describe('verdocs-contact-picker', () => {
 
   it('only takes digits for the SSN last 4', async () => {
     const page = await load({ ...ROLE, match_identifiers: true });
-    const input = page.root.querySelector('input[type="password"]') as HTMLInputElement;
+    const input = page.root.querySelector('input[inputmode="numeric"]') as HTMLInputElement;
 
     input.value = '56a';
     input.dispatchEvent(new Event('input'));

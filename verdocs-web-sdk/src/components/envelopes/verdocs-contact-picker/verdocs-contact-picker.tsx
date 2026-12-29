@@ -9,9 +9,6 @@ const lockIcon = `<svg focusable="false" aria-hidden="true" viewBox="0 0 24 24" 
 
 type TSigningOption = 'none' | 'delegator' | 'name_locked';
 
-// TODO: Drop once the published js-sdk's IRecipient includes match_identifiers
-type TMatchableRole = Partial<IRecipient> & {match_identifiers?: boolean};
-
 export interface IContactSearchEvent {
   query: string;
 }
@@ -153,10 +150,9 @@ export class VerdocsContactPicker {
       this.showMessage = this.message !== '';
       this.auth_methods = this.templateRole.auth_methods || [];
       this.passcode = this.templateRole.passcode || '';
-      // We do not want these values to persist
       this.dob = this.templateRole.dob || '';
       this.ssn_last_4 = this.templateRole.ssn_last_4 || '';
-      this.match_identifiers = !!(this.templateRole as TMatchableRole).match_identifiers;
+      this.match_identifiers = !!this.templateRole.match_identifiers;
     }
 
     // Entitlements only gate optional methods like KBA. We need error handling here in case the getActiveEntitlements
@@ -320,7 +316,7 @@ export class VerdocsContactPicker {
       {label: 'Passcode', value: 'passcode'},
       {label: 'SMS OTP', value: 'sms', locked: !hasSMSAuth},
       {label: 'KBA', value: 'kba', locked: !this.activeEntitlements.kba_auth},
-      {label: 'ID check', value: 'id', locked: !this.activeEntitlements.id_auth}, // TODO: Uncomment with ID Verification
+      {label: 'ID check', value: 'id', locked: !this.activeEntitlements.id_auth},
     ];
 
     const signingOption: TSigningOption = this.delegator && !matching ? 'delegator' : this.name_locked ? 'name_locked' : 'none';
@@ -451,7 +447,7 @@ export class VerdocsContactPicker {
             {this.hasMatchMethod() && (
               <div class="identification-data">
                 <div class="group">
-                  <div class="group-label">Identification Data</div>
+                  <div class="group-label">Identification data</div>
                   <verdocs-checkbox
                     name="match-identifiers"
                     label={this.requireMatch ? 'Recipient must match (required by your organization)' : 'Recipient must match'}
@@ -479,11 +475,11 @@ export class VerdocsContactPicker {
                   )}
                   {matching && (
                     <div class="field">
-                      <label htmlFor={this.ssnLast4FieldId}>SSN Last Four</label>
+                      <label htmlFor={this.ssnLast4FieldId}>SSN last four</label>
                       <input
                         id={this.ssnLast4FieldId}
                         name={this.ssnLast4FieldId}
-                        type="password"
+                        type="text"
                         inputMode="numeric"
                         data-lpignore="true"
                         autoComplete="blocked"
@@ -491,7 +487,6 @@ export class VerdocsContactPicker {
                         value={this.ssn_last_4}
                         onFocus={() => (this.showSuggestions = false)}
                         onInput={(e: any) => this.handleSsnLast4Change(e)}
-                        maxLength={4}
                       />
                     </div>
                   )}
