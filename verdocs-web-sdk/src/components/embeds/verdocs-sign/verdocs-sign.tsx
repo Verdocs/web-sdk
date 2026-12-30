@@ -1345,9 +1345,7 @@ export class VerdocsSign {
 
   // The sender's DOB and SSN last 4 describe this recipient, so nobody they delegate to could match them
   canDelegate() {
-    // TODO: Drop the cast once the published js-sdk's IRecipient includes match_identifiers
-    const recipient = this.recipient as IRecipient & {match_identifiers?: boolean};
-    return !!recipient.delegator && !recipient.match_identifiers;
+    return !!this.recipient.delegator && !this.recipient.match_identifiers;
   }
 
   handleAuthenticateSigner(params: TAuthenticateRecipientRequest) {
@@ -1357,7 +1355,7 @@ export class VerdocsSign {
     const request = params.auth_method === 'kba' ? {...params, supports_retries: true} : params;
     verifySigner(this.endpoint, request)
       .then(r => {
-        console.log('[SIGN] Verification successful', r);
+        console.log('[SIGN] Verification step accepted', params.auth_method);
         this.kbaChoices = [];
         this.processAuthResponse(r);
 
@@ -1368,7 +1366,7 @@ export class VerdocsSign {
       })
       .catch(e => {
         this.kbaChoices = [];
-        console.log('[SIGN] Error submitting authentication step', e);
+        console.log('[SIGN] Error submitting authentication step', e.response?.status, e.message);
         if (e.response?.data?.error?.includes('failed')) {
           this.fatalErrorHeader = 'Recipient Verification Failed';
           this.fatalErrorMessage = 'We were unable to verify your identity. The sender has been notified.';
@@ -1729,7 +1727,6 @@ export class VerdocsSign {
                     this.kbaChoices = [...this.kbaChoices, answer];
                     if (this.kbaChoices.length >= this.kbaQuestions.length) {
                       const responses = this.kbaQuestions.map((q, i) => ({type: q.type, answer: this.kbaChoices[i]}));
-                      console.log('Submitting KBA responses', this.kbaChoices, responses);
                       this.handleAuthenticateSigner({auth_method: 'kba', responses});
                     }
                   }}

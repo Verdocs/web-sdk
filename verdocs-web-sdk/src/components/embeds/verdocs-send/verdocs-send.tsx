@@ -507,12 +507,12 @@ export class VerdocsSend {
 
     const beforeSendResult = this.beforeSend.emit({...details, name: details.name!, template: this.template});
     if (beforeSendResult.defaultPrevented) {
-      console.log('[SEND] Send cancelled by parent', details);
+      console.log('[SEND] Send cancelled by parent');
       this.sending = false;
       return;
     }
 
-    console.log('[SEND] Creating envelope', details);
+    console.log('[SEND] Creating envelope', details.template_id);
     createEnvelope(this.endpoint, details)
       .then(r => {
         this.reset().catch((e: any) => console.log('Unknown Error', e));
@@ -520,7 +520,7 @@ export class VerdocsSend {
         this.send?.emit({...details, name: details.name!, envelope_id: r.id, envelope: r});
       })
       .catch(e => {
-        console.log('[SEND] Send error', e);
+        console.log('[SEND] Send error', e.response?.status, e.message);
         VerdocsToast(e.response?.data?.error || 'Error creating envelope, please try again later.');
         this.sending = false;
         this.sdkError?.emit(e);

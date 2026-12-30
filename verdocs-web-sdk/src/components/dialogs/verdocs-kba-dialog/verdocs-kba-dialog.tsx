@@ -271,13 +271,7 @@ export class VerdocsKbaDialog {
 
             <div class="choices">
               {this.choices.map(choice => (
-                <div
-                  class={`choice ${choice === this.response ? 'selected' : ''}`}
-                  onClick={() => {
-                    console.log('Selected', choice);
-                    this.response = choice;
-                  }}
-                >
+                <div class={`choice ${choice === this.response ? 'selected' : ''}`} onClick={() => (this.response = choice)}>
                   {choice}
                 </div>
               ))}
