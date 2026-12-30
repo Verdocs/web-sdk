@@ -229,7 +229,11 @@ export class VerdocsTemplateFieldProperties {
         if (updatedField.type === 'radio' && updatedField.default === 'true' && updatedField.group) {
           const siblings = newTemplate.fields.filter(
             field =>
-              field.type === 'radio' && field.group === updatedField.group && field.role_name === updatedField.role_name && field.name !== updatedField.name && field.default === 'true',
+              field.type === 'radio' &&
+              field.group === updatedField.group &&
+              field.role_name === updatedField.role_name &&
+              field.name !== updatedField.name &&
+              field.default === 'true',
           );
           for (const sibling of siblings) {
             const cleared = await updateField(this.endpoint, this.templateId, sibling.name, {default: 'false'});
@@ -507,6 +511,7 @@ export class VerdocsTemplateFieldProperties {
                   <button
                     innerHTML={TrashIcon}
                     class="remove-button"
+                    type="button"
                     onClick={() => {
                       this.options = this.options.filter(opt => opt.id !== option.id);
                       this.dirty = true;
@@ -519,7 +524,7 @@ export class VerdocsTemplateFieldProperties {
           )}
 
           <div class="buttons">
-            <button class="delete-button" disabled={this.dirty} onClick={e => this.handleDelete(e)} innerHTML={TrashIcon} />
+            <button class="delete-button" type="button" disabled={this.dirty} onClick={e => this.handleDelete(e)} innerHTML={TrashIcon} />
             <div style={{flex: '1'}} />
             <verdocs-button size="small" variant="outline" label="Cancel" onClick={e => this.handleCancel(e)} />
             {/* verdocs-button only disables its inner <button>, so the click guard has to match the disabled state. */}

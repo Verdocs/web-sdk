@@ -215,7 +215,9 @@ verdocs-signature-dialog {
       justify-content: center;
 
       &.cancel {
-        background-color: $verdocs-button-purple;
+        background-color: transparent;
+        border: var(--verdocs-button-secondary-border, 1px solid #d1d5db);
+        color: var(--verdocs-button-secondary-color, #374151);
       }
 
       &.proceed {

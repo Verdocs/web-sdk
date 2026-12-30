@@ -313,7 +313,7 @@ export class VerdocsTemplateRoleProperties {
           {/*</div>*/}
 
           <div class="buttons">
-            <button class="delete-button" disabled={this.dirty} onClick={e => this.handleDelete(e)} innerHTML={TrashIcon} />
+            <button class="delete-button" disabled={this.dirty} type="button" onClick={e => this.handleDelete(e)} innerHTML={TrashIcon} />
 
             <div style={{flex: '1'}} />
 

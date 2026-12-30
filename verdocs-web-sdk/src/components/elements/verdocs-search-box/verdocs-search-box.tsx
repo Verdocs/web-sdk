@@ -101,7 +101,7 @@ export class VerdocsSearchBox {
       <form onSubmit={e => this.handleSearch(e)}>
         {this.type !== undefined && this.type !== 'all' && (
           <span class="type">
-            {this.type}s <button class="remove" innerHTML={CloseIcon} onClick={() => this.handleClearFilter()} />
+            {this.type}s <button class="remove" type="button" innerHTML={CloseIcon} onClick={() => this.handleClearFilter()} />
           </span>
         )}
         <input

@@ -126,7 +126,7 @@ export class VerdocsOtpDialog {
 
           <div slot="footer" class="buttons footer">
             <verdocs-button label="Cancel" variant="outline" onClick={() => this.handleCancel()} />
-            <verdocs-button label={'Resend'} onClick={() => this.handleResend()} disabled={this.resendDisabled} />
+            <verdocs-button label={'Resend'} variant="outline" onClick={() => this.handleResend()} disabled={this.resendDisabled} />
             <verdocs-button label={'Submit'} onClick={() => this.handleSubmit()} disabled={!this.response} />
           </div>
         </verdocs-dialog>
