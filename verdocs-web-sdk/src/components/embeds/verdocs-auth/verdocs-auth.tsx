@@ -322,10 +322,13 @@ export class VerdocsAuth {
   }
 
   async handleVerification() {
+    if (this.submitting) {
+      return;
+    }
+
     this.submitting = true;
 
     try {
-      this.submitting = false;
       const verificationResult = await verifyEmail(this.tempAuthEndpoint, {email: this.email, token: this.verificationCode});
       VerdocsToast('Thank you for verifying your email address.', {style: 'success'});
       this.completeLogin(verificationResult);
@@ -828,7 +831,12 @@ export class VerdocsAuth {
 
           {this.renderProviderButtons()}
 
-          <form onSubmit={() => this.handleSignup()}>
+          <form
+            onSubmit={(e: Event) => {
+              e.preventDefault();
+              this.handleSignup();
+            }}
+          >
             <div style={{display: 'flex', flexDirection: 'row', columnGap: '20px'}}>
               <verdocs-text-input
                 label="First Name"
@@ -920,7 +928,12 @@ export class VerdocsAuth {
     if (this.displayMode === 'verify') {
       return (
         <div class="form">
-          <form onSubmit={() => this.handleVerification()}>
+          <form
+            onSubmit={(e: Event) => {
+              e.preventDefault();
+              this.handleVerification();
+            }}
+          >
             <p>Please check your e-mail inbox for a verification code and enter it below.</p>
 
             <verdocs-text-input
@@ -957,7 +970,12 @@ export class VerdocsAuth {
             your spam folder if you do not receive the message.
           </p>
 
-          <form onSubmit={() => this.handleResetGetCode()}>
+          <form
+            onSubmit={(e: Event) => {
+              e.preventDefault();
+              this.handleResetGetCode();
+            }}
+          >
             <verdocs-text-input
               label="Email Address"
               autocomplete="email"
@@ -992,7 +1010,12 @@ export class VerdocsAuth {
             receive the message.
           </p>
 
-          <form onSubmit={() => this.handleResetPassword()}>
+          <form
+            onSubmit={(e: Event) => {
+              e.preventDefault();
+              this.handleResetPassword();
+            }}
+          >
             <verdocs-text-input
               label="Verification Code"
               required={true}
@@ -1044,7 +1067,12 @@ export class VerdocsAuth {
 
         {this.renderProviderButtons()}
 
-        <form onSubmit={() => this.loginAndCheckVerification()}>
+        <form
+          onSubmit={(e: Event) => {
+            e.preventDefault();
+            this.loginAndCheckVerification();
+          }}
+        >
           <verdocs-text-input label="Email" autocomplete="username" value={this.email} onInput={(e: any) => (this.email = e.target.value)} disabled={this.submitting} />
           <verdocs-text-input
             label="Password"

@@ -65,6 +65,7 @@ jest.mock('@verdocs/js-sdk', () => ({
   // Stub auth calls
   authenticate:                 jest.fn().mockResolvedValue({ access_token: 'ACCESS' }),
   getMyUser:                    jest.fn().mockResolvedValue({ email_verified: true }),
+  verifyEmail:                  jest.fn().mockResolvedValue({ access_token: 'ACCESS' }),
   isMFARequired:                jest.fn((e: any) => e?.response?.status === 403 && e?.response?.data?.error === 'mfa_required' && typeof e?.response?.data?.mfa_token === 'string'),
   getMFAChallenge:              jest.fn((e: any) => (e?.response?.status === 403 && e?.response?.data?.error === 'mfa_required' ? e.response.data : null)),
   getSocialProviders:           jest.fn().mockResolvedValue({ google: false, microsoft: false }),

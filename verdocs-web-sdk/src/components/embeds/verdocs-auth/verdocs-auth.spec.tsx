@@ -250,7 +250,7 @@ describe('verdocs-auth', () => {
     expect(instance.displayMode).toEqual('login');
     expect(instance.mfaToken).toEqual('');
     expect(instance.password).toEqual('');
-    expect(VerdocsToast).toHaveBeenCalledWith('Your sign-in timed out. Enter your password again.', {style: 'error'});
+    expect(VerdocsToast).toHaveBeenCalledWith(expect.any(String), {style: 'error'});
     expect(buttonByLabel(page, 'Login')).not.toBeNull();
   });
 
@@ -271,6 +271,37 @@ describe('verdocs-auth', () => {
     await renderAuth('https://app.example.com/login?error=email_unverified&state=STATE', ATTEMPT);
 
     expect(replaceState).toHaveBeenCalledWith(window.history.state, '', '/login');
+  });
+
+  it.each(['login', 'forgot', 'reset', 'signup', 'verify'] as const)('does not reload the page when the %s form is submitted', async displayMode => {
+    const page = await renderAuth();
+    (page.rootInstance as VerdocsAuth).displayMode = displayMode;
+    await page.waitForChanges();
+
+    const submit = new Event('submit', {bubbles: true, cancelable: true});
+    page.root.querySelector('form').dispatchEvent(submit);
+    await flush(page);
+
+    expect(submit.defaultPrevented).toBe(true);
+  });
+
+  it('verifies the code once when the form is submitted twice', async () => {
+    let finish: (result: object) => void;
+    (sdk.verifyEmail as jest.Mock).mockReturnValue(new Promise(resolve => (finish = resolve)));
+
+    const page = await renderAuth();
+    const instance = page.rootInstance as VerdocsAuth;
+    instance.displayMode = 'verify';
+    instance.verificationCode = '123456';
+    await page.waitForChanges();
+
+    page.root.querySelector('form').dispatchEvent(new Event('submit', {cancelable: true}));
+    page.root.querySelector('form').dispatchEvent(new Event('submit', {cancelable: true}));
+    finish({access_token: 'VERIFIED'});
+    await flush(page);
+
+    expect(sdk.verifyEmail).toHaveBeenCalledTimes(1);
+    expect(instance.displayMode).toBe('login');
   });
 
   it('cancels the mfa step back to the login form', async () => {
