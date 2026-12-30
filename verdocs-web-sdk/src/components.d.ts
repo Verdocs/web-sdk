@@ -399,6 +399,11 @@ export namespace Components {
          */
         "endpoint": VerdocsEndpoint;
         /**
+          * Whether the sender's organization requires recipient matching. If set, KBA and ID check recipients must match, and the sender can't turn it off.
+          * @default false
+         */
+        "requireMatch": boolean;
+        /**
           * Whether to show a Cancel button beside Done.
           * @default true
          */
@@ -5506,6 +5511,11 @@ declare namespace LocalJSX {
          */
         "onSearchContacts"?: (event: VerdocsContactPickerCustomEvent<IContactSearchEvent>) => void;
         /**
+          * Whether the sender's organization requires recipient matching. If set, KBA and ID check recipients must match, and the sender can't turn it off.
+          * @default false
+         */
+        "requireMatch"?: boolean;
+        /**
           * Whether to show a Cancel button beside Done.
           * @default true
          */
@@ -8523,6 +8533,7 @@ declare namespace LocalJSX {
         "message": string;
     }
     interface VerdocsContactPickerAttributes {
+        "requireMatch": boolean;
         "showCancel": boolean;
     }
     interface VerdocsDateInputAttributes {

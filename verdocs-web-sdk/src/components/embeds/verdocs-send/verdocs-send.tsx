@@ -475,7 +475,6 @@ export class VerdocsSend {
       return;
     }
 
-    console.log('[SEND] Sending', e);
     e.preventDefault();
     e.stopPropagation();
 
@@ -508,21 +507,20 @@ export class VerdocsSend {
 
     const beforeSendResult = this.beforeSend.emit({...details, name: details.name!, template: this.template});
     if (beforeSendResult.defaultPrevented) {
-      console.log('[SEND] Send cancelled by parent', details);
+      console.log('[SEND] Send cancelled by parent');
       this.sending = false;
       return;
     }
 
-    console.log('[SEND] Creating envelope', details);
+    console.log('[SEND] Creating envelope', details.template_id);
     createEnvelope(this.endpoint, details)
       .then(r => {
-        console.log('[SEND] Send envelope', r);
         this.reset().catch((e: any) => console.log('Unknown Error', e));
         this.sending = false;
         this.send?.emit({...details, name: details.name!, envelope_id: r.id, envelope: r});
       })
       .catch(e => {
-        console.log('[SEND] Send error', e);
+        console.log('[SEND] Send error', e.response?.status, e.message);
         VerdocsToast(e.response?.data?.error || 'Error creating envelope, please try again later.');
         this.sending = false;
         this.sdkError?.emit(e);
@@ -612,6 +610,7 @@ export class VerdocsSend {
           onNext={e => this.handleSelectContact(e, role)}
           contactSuggestions={this.sessionContacts}
           templateRole={(this.rolesCompleted[role.id] ?? role) as IRecipient}
+          requireMatch={!!this.organization?.require_recipient_match}
           onSearchContacts={e => this.searchContacts?.emit(e.detail)}
         />
         {this.rolesCompleted[role.id] && this.template?.roles?.find(templateRole => templateRole.name === role.role_name)?.required === false && (

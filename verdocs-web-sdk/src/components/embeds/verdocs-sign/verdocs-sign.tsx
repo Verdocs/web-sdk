@@ -168,6 +168,7 @@ export class VerdocsSign {
   private fieldSaves: Promise<void> = Promise.resolve();
   private fieldSaveVersions = new Map<string, number>();
   private failedFieldSaves = new Map<string, {value: string; prepared: boolean}>();
+  private authenticating = false;
 
   async componentDidLoad() {
     this.updateZoomFromWindow();
@@ -1342,16 +1343,30 @@ export class VerdocsSign {
     this.updateFlagsForPage(pageInfo);
   }
 
+  // The sender's DOB and SSN last 4 describe this recipient, so nobody they delegate to could match them
+  canDelegate() {
+    return !!this.recipient.delegator && !this.recipient.match_identifiers;
+  }
+
   handleAuthenticateSigner(params: TAuthenticateRecipientRequest) {
-    console.log('[SIGN] Submitting authentication step', params);
-    verifySigner(this.endpoint, params)
+    if (this.authenticating) return;
+    this.authenticating = true;
+    // Tells the API we can show challenge questions and let the signer try again. Without it, they get one attempt and neither.
+    const request = params.auth_method === 'kba' ? {...params, supports_retries: true} : params;
+    verifySigner(this.endpoint, request)
       .then(r => {
-        console.log('[SIGN] Verification successful', r);
+        console.log('[SIGN] Verification step accepted', params.auth_method);
+        this.kbaChoices = [];
         this.processAuthResponse(r);
+
+        // Back at the identity step after submitting KBA means that attempt failed and there's another one left
+        if (params.auth_method === 'kba' && this.authStep === 'kba' && !this.authMethodStates.kba) {
+          VerdocsToast("We couldn't verify your identity. Please check your details and try again.", {style: 'info'});
+        }
       })
       .catch(e => {
-        console.log('[SIGN] Error submitting authentication step', e);
-        console.log(e.response?.data);
+        this.kbaChoices = [];
+        console.log('[SIGN] Error submitting authentication step', e.response?.status, e.message);
         if (e.response?.data?.error?.includes('failed')) {
           this.fatalErrorHeader = 'Recipient Verification Failed';
           this.fatalErrorMessage = 'We were unable to verify your identity. The sender has been notified.';
@@ -1359,6 +1374,9 @@ export class VerdocsSign {
         } else {
           VerdocsToast(e.response?.data?.error || 'Unable to verify your identity. Please try again.', {style: 'error'});
         }
+      })
+      .finally(() => {
+        this.authenticating = false;
       });
   }
 
@@ -1586,7 +1604,7 @@ export class VerdocsSign {
 
           <verdocs-disclosure-dialog
             disclosures={this.disclosures}
-            delegator={this.recipient.delegator}
+            delegator={this.canDelegate()}
             onDelegate={() => (this.delegating = true)}
             onDecline={() => (this.declining = true)}
             onAccept={() => this.handleClickAgree()}
@@ -1645,6 +1663,7 @@ export class VerdocsSign {
             <div class="kba">
               <verdocs-kba-dialog
                 mode="identity"
+                steps={1}
                 helptitle="Document requires identity verification"
                 helptext="Please complete your contact details to proceed."
                 recipient={this.recipient}
@@ -1659,6 +1678,7 @@ export class VerdocsSign {
                     state: recipDetails.state,
                     zip: recipDetails.zip,
                     dob: recipDetails.dob,
+                    ssn_last_4: recipDetails.ssn_last_4,
                   });
                 }}
               />
@@ -1668,7 +1688,9 @@ export class VerdocsSign {
       );
     }
 
-    if (this.authStep === 'kba' && this.authMethodStates.kba === 'questions') {
+    const kbaState = this.authMethodStates.kba;
+
+    if (this.authStep === 'kba' && (kbaState === 'questions' || kbaState === 'challenge')) {
       const questionNumber = this.kbaChoices.length;
       const kbaQuestion = this.kbaQuestions[questionNumber];
       return (
@@ -1695,7 +1717,7 @@ export class VerdocsSign {
               ) : (
                 <verdocs-kba-dialog
                   mode="choice"
-                  helptitle="Your identity requires additional verification"
+                  helptitle={kbaState === 'challenge' ? 'Just a couple more questions' : 'Your identity requires additional verification'}
                   helptext={kbaQuestion?.prompt || 'Please select one of the options below.'}
                   choices={kbaQuestion?.answer || ['Skip Question']}
                   step={questionNumber + 1}
@@ -1705,7 +1727,6 @@ export class VerdocsSign {
                     this.kbaChoices = [...this.kbaChoices, answer];
                     if (this.kbaChoices.length >= this.kbaQuestions.length) {
                       const responses = this.kbaQuestions.map((q, i) => ({type: q.type, answer: this.kbaChoices[i]}));
-                      console.log('Submitting KBA responses', this.kbaChoices, responses);
                       this.handleAuthenticateSigner({auth_method: 'kba', responses});
                     }
                   }}
@@ -1730,7 +1751,7 @@ export class VerdocsSign {
       {id: 'download', label: 'Download'},
     ];
 
-    if (this.recipient.delegator) {
+    if (this.canDelegate()) {
       inProgressMenuOptions.unshift({id: 'delegate', label: 'Delegate'});
     }
 
