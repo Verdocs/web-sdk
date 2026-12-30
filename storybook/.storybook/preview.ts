@@ -16,6 +16,20 @@ if (API_URL) {
   console.log('[STORYBOOK] Using api', API_URL);
 }
 
+// Saved sessions are keyed by environment, not by API URL, so after switching APIs a session from the
+// previous one would be sent to the new one and rejected. Clear them whenever the API URL changes.
+if ((localStorage.getItem('sb-api-url') || '') !== (API_URL || '')) {
+  Object.keys(localStorage)
+    .filter(key => key.startsWith('verdocs-session-'))
+    .forEach(key => localStorage.removeItem(key));
+  localStorage.setItem('sb-api-url', API_URL || '');
+}
+
+// Must run before any component renders. verdocs-auth reads this when it builds its login endpoint.
+if (API_URL) {
+  VerdocsEndpoint.getDefault().setBaseURL(API_URL);
+}
+
 defineCustomElements();
 setCustomElementsManifest(customElements);
 

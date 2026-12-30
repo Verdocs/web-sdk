@@ -43,6 +43,7 @@ import { defineCustomElement as defineVerdocsFieldTimestamp } from '@verdocs/web
 import { defineCustomElement as defineVerdocsFileChooser } from '@verdocs/web-sdk/components/verdocs-file-chooser.js';
 import { defineCustomElement as defineVerdocsFlag } from '@verdocs/web-sdk/components/verdocs-flag.js';
 import { defineCustomElement as defineVerdocsHelpIcon } from '@verdocs/web-sdk/components/verdocs-help-icon.js';
+import { defineCustomElement as defineVerdocsIdScanDialog } from '@verdocs/web-sdk/components/verdocs-id-scan-dialog.js';
 import { defineCustomElement as defineVerdocsInitialDialog } from '@verdocs/web-sdk/components/verdocs-initial-dialog.js';
 import { defineCustomElement as defineVerdocsKbaDialog } from '@verdocs/web-sdk/components/verdocs-kba-dialog.js';
 import { defineCustomElement as defineVerdocsLoader } from '@verdocs/web-sdk/components/verdocs-loader.js';
@@ -1617,6 +1618,43 @@ export class VerdocsHelpIcon {
 
 
 export declare interface VerdocsHelpIcon extends Components.VerdocsHelpIcon {}
+
+
+@ProxyCmp({
+  defineCustomElementFn: defineVerdocsIdScanDialog,
+  inputs: ['endpoint', 'recipient']
+})
+@Component({
+  selector: 'verdocs-id-scan-dialog',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: '<ng-content></ng-content>',
+  // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
+  inputs: ['endpoint', 'recipient'],
+  outputs: ['next', 'exit', 'verificationFailed'],
+})
+export class VerdocsIdScanDialog {
+  protected el: HTMLVerdocsIdScanDialogElement;
+  @Output() next = new EventEmitter<VerdocsIdScanDialogCustomEvent<{response: IVerdocsIdScanDialogISignerTokenResponse}>>();
+  @Output() exit = new EventEmitter<VerdocsIdScanDialogCustomEvent<any>>();
+  @Output() verificationFailed = new EventEmitter<VerdocsIdScanDialogCustomEvent<{message: string}>>();
+  constructor(c: ChangeDetectorRef, r: ElementRef, protected z: NgZone) {
+    c.detach();
+    this.el = r.nativeElement;
+  }
+}
+
+
+import type { VerdocsIdScanDialogCustomEvent } from '@verdocs/web-sdk/components';
+import type { ISignerTokenResponse as IVerdocsIdScanDialogISignerTokenResponse } from '@verdocs/web-sdk/components';
+
+export declare interface VerdocsIdScanDialog extends Components.VerdocsIdScanDialog {
+
+  next: EventEmitter<VerdocsIdScanDialogCustomEvent<{response: IVerdocsIdScanDialogISignerTokenResponse}>>;
+
+  exit: EventEmitter<VerdocsIdScanDialogCustomEvent<any>>;
+
+  verificationFailed: EventEmitter<VerdocsIdScanDialogCustomEvent<{message: string}>>;
+}
 
 
 @ProxyCmp({

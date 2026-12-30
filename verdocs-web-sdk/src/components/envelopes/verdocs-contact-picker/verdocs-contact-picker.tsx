@@ -2,12 +2,17 @@ import {Component, Element, h, Event, EventEmitter, Listen, Prop, State} from '@
 import {formatFullName, getActiveEntitlements, IEntitlement, IProfile, IRecipient, isValidEmail, TEntitlement, TRecipientAuthMethod, VerdocsEndpoint} from '@verdocs/js-sdk';
 import {updateScrollFade} from '../../../utils/ScrollFade';
 import {convertToE164} from '../../../utils/utils';
+import {TRecipientIdVerificationLevel} from '@verdocs/js-sdk';
+import {capitalize} from '@verdocs/js-sdk';
 
 const addrBookIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-book-user"><path d="M15 13a3 3 0 1 0-6 0"/><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"/><circle cx="12" cy="8" r="2"/></svg>`;
 
 const lockIcon = `<svg focusable="false" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`;
 
 type TSigningOption = 'none' | 'delegator' | 'name_locked';
+
+// TODO: Drop once the published js-sdk's IRecipient includes match_identifiers
+type TMatchableRole = Partial<IRecipient> & {match_identifiers?: boolean};
 
 export interface IContactSearchEvent {
   query: string;
@@ -28,6 +33,7 @@ export interface IContactSelectEvent {
   dob: string;
   ssn_last_4: string;
   match_identifiers: boolean;
+  id_verification_level: TRecipientIdVerificationLevel;
 }
 
 export type TPickerContact = Partial<IProfile>;
@@ -119,6 +125,7 @@ export class VerdocsContactPicker {
   @State() dob: string;
   @State() ssn_last_4: string;
   @State() match_identifiers: boolean = false;
+  @State() id_verification_level: TRecipientIdVerificationLevel | null;
 
   @State() firstNameFieldId = `verdocs-contact-picker-firstname-${Math.random().toString(36).substring(2, 11)}`;
   @State() lastNameFieldId = `verdocs-contact-picker-lastname-${Math.random().toString(36).substring(2, 11)}`;
@@ -150,6 +157,7 @@ export class VerdocsContactPicker {
       this.showMessage = this.message !== '';
       this.auth_methods = this.templateRole.auth_methods || [];
       this.passcode = this.templateRole.passcode || '';
+      this.id_verification_level = this.templateRole.id_verification_level || null;
       this.dob = this.templateRole.dob || '';
       this.ssn_last_4 = this.templateRole.ssn_last_4 || '';
       this.match_identifiers = !!this.templateRole.match_identifiers;
@@ -180,6 +188,24 @@ export class VerdocsContactPicker {
     if (this.showSuggestions && !this.el.contains(e.target as Node)) {
       this.showSuggestions = false;
     }
+  }
+
+  handleResolveIdVerificationLevel() {
+    const idVerificationTypes: TRecipientIdVerificationLevel[] = [];
+    const hasIdVerification = !!this.activeEntitlements.id_verification;
+    const hasIdVerificationPlus = !!this.activeEntitlements.id_verification_plus;
+    const hasIdCheck = hasIdVerification || hasIdVerificationPlus;
+    if (hasIdVerification) idVerificationTypes.push('base');
+    if (hasIdVerificationPlus) idVerificationTypes.push('plus');
+
+    if (!hasIdCheck || idVerificationTypes.length === 0) {
+      this.id_verification_level = null;
+    }
+
+    if (idVerificationTypes.length <= 1) {
+      this.id_verification_level = idVerificationTypes[0];
+    }
+    return {idVerificationTypes, hasIdVerification, hasIdVerificationPlus, hasIdCheck};
   }
 
   handleFirstNameChange(e: any) {
@@ -224,6 +250,7 @@ export class VerdocsContactPicker {
       zip: this.zip,
       dob: matching ? this.dob : '',
       ssn_last_4: matching ? this.ssn_last_4 : '',
+      id_verification_level: this.id_verification_level,
       match_identifiers: matching,
     });
   }
@@ -302,13 +329,17 @@ export class VerdocsContactPicker {
           return !!this.email;
         case 'sms':
           return !!this.phone;
+        case 'id':
+          return !!this.first_name && !!this.last_name && !!this.dob && !!this.ssn_last_4;
         default:
           return true;
       }
     });
 
+    // const idVerificationTypes: TRecipientIdVerificationLevel[] = []
     const canSubmit = hasBasics && hasAuthRequirements;
     const hasSMSAuth = !!this.activeEntitlements.sms_auth;
+    const {idVerificationTypes, hasIdCheck} = this.handleResolveIdVerificationLevel();
 
     // TODO: We show non-entitled options disabled so folks know what's possible. We could alternatively hide them.
     const verificationOptions: {label: string; value: TRecipientAuthMethod; locked?: boolean}[] = [
@@ -316,10 +347,11 @@ export class VerdocsContactPicker {
       {label: 'Passcode', value: 'passcode'},
       {label: 'SMS OTP', value: 'sms', locked: !hasSMSAuth},
       {label: 'KBA', value: 'kba', locked: !this.activeEntitlements.kba_auth},
-      {label: 'ID check', value: 'id', locked: !this.activeEntitlements.id_auth},
+      {label: 'ID check', value: 'id', locked: !hasIdCheck},
     ];
 
     const signingOption: TSigningOption = this.delegator && !matching ? 'delegator' : this.name_locked ? 'name_locked' : 'none';
+    const idVerificationLevelOptions = idVerificationTypes.map(type => ({value: type, label: capitalize(type)}));
 
     return (
       <form onSubmit={e => e.preventDefault()} autocomplete="off">
@@ -444,10 +476,10 @@ export class VerdocsContactPicker {
               )}
             </div>
 
-            {this.hasMatchMethod() && (
+            {(this.auth_methods.includes('id') || this.auth_methods.includes('kba')) && (
               <div class="identification-data">
                 <div class="group">
-                  <div class="group-label">Identification data</div>
+                  <div class="group-label">Identification Data</div>
                   <verdocs-checkbox
                     name="match-identifiers"
                     label={this.requireMatch ? 'Recipient must match (required by your organization)' : 'Recipient must match'}
@@ -457,6 +489,19 @@ export class VerdocsContactPicker {
                     disabled={this.requireMatch}
                     onInput={(e: any) => (this.match_identifiers = e.target.checked)}
                   />
+                  {idVerificationLevelOptions.length > 1 && (
+                    <div class="field">
+                      <label htmlFor={this.id_verification_level}>ID Verification Level</label>
+                      <verdocs-select-input
+                        class="verification-select"
+                        value={this.id_verification_level}
+                        options={idVerificationLevelOptions}
+                        onInput={(e: any) => {
+                          this.id_verification_level = e.target.value;
+                        }}
+                      />
+                    </div>
+                  )}
                   {matching && (
                     <div class="field">
                       <label htmlFor={this.dobFieldId}>DOB</label>

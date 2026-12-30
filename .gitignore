@@ -4,4 +4,5 @@ dist/
 /docs
 
 *storybook.log
-.local
+.vscode/
+.local/
