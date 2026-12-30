@@ -399,6 +399,11 @@ export namespace Components {
          */
         "endpoint": VerdocsEndpoint;
         /**
+          * Whether the sender's organization requires recipient matching. If set, KBA and ID check recipients must match, and the sender can't turn it off.
+          * @default false
+         */
+        "requireMatch": boolean;
+        /**
           * Whether to show a Cancel button beside Done.
           * @default true
          */
@@ -865,6 +870,11 @@ export namespace Components {
          */
         "editable"?: boolean;
         /**
+          * The endpoint to use to communicate with Verdocs. If not set, the default endpoint will be used. This component self-manages its resize behavior when in edit-template mode, and uses this endpoint to save changes.
+          * @default VerdocsEndpoint.getDefault()
+         */
+        "endpoint": VerdocsEndpoint;
+        /**
           * If set, the field will be be scaled vertically by this factor.
          */
         "field"?: ITemplateField;
@@ -1002,6 +1012,11 @@ export namespace Components {
           * @default false
          */
         "editable"?: boolean;
+        /**
+          * The endpoint to use to communicate with Verdocs. If not set, the default endpoint will be used. This component self-manages its resize behavior when in edit-template mode, and uses this endpoint to save changes.
+          * @default VerdocsEndpoint.getDefault()
+         */
+        "endpoint": VerdocsEndpoint;
         /**
           * Override the field's settings. This is intended to be used during signing when fields are being mutated.
           * @default null
@@ -1244,6 +1259,11 @@ export namespace Components {
          */
         "editable"?: boolean;
         /**
+          * The endpoint to use to communicate with Verdocs. If not set, the default endpoint will be used. This component self-manages its resize behavior when in edit-template mode, and uses this endpoint to save changes.
+          * @default VerdocsEndpoint.getDefault()
+         */
+        "endpoint": VerdocsEndpoint;
+        /**
           * Override the field's settings. This is intended to be used during signing when fields are being mutated.
           * @default null
          */
@@ -1392,6 +1412,11 @@ export namespace Components {
           * @default false
          */
         "editable"?: boolean;
+        /**
+          * The endpoint to use to communicate with Verdocs. If not set, the default endpoint will be used. This component self-manages its resize behavior when in edit-template mode, and uses this endpoint to save changes.
+          * @default VerdocsEndpoint.getDefault()
+         */
+        "endpoint": VerdocsEndpoint;
         /**
           * Override the field's settings. This is intended to be used during signing when fields are being mutated.
           * @default null
@@ -2739,6 +2764,11 @@ export namespace Components {
      * ```
      */
     interface VerdocsView {
+        /**
+          * The envelope's brand, if any.
+          * @default null
+         */
+        "brand": Record<string, any> | null;
         /**
           * The endpoint to use to communicate with Verdocs. If not set, the default endpoint will be used.
           * @default null
@@ -5516,6 +5546,11 @@ declare namespace LocalJSX {
          */
         "onSearchContacts"?: (event: VerdocsContactPickerCustomEvent<IContactSearchEvent>) => void;
         /**
+          * Whether the sender's organization requires recipient matching. If set, KBA and ID check recipients must match, and the sender can't turn it off.
+          * @default false
+         */
+        "requireMatch"?: boolean;
+        /**
           * Whether to show a Cancel button beside Done.
           * @default true
          */
@@ -6111,6 +6146,11 @@ declare namespace LocalJSX {
          */
         "editable"?: boolean;
         /**
+          * The endpoint to use to communicate with Verdocs. If not set, the default endpoint will be used. This component self-manages its resize behavior when in edit-template mode, and uses this endpoint to save changes.
+          * @default VerdocsEndpoint.getDefault()
+         */
+        "endpoint"?: VerdocsEndpoint;
+        /**
           * If set, the field will be be scaled vertically by this factor.
          */
         "field"?: ITemplateField;
@@ -6266,6 +6306,11 @@ declare namespace LocalJSX {
           * @default false
          */
         "editable"?: boolean;
+        /**
+          * The endpoint to use to communicate with Verdocs. If not set, the default endpoint will be used. This component self-manages its resize behavior when in edit-template mode, and uses this endpoint to save changes.
+          * @default VerdocsEndpoint.getDefault()
+         */
+        "endpoint"?: VerdocsEndpoint;
         /**
           * Override the field's settings. This is intended to be used during signing when fields are being mutated.
           * @default null
@@ -6539,6 +6584,11 @@ declare namespace LocalJSX {
          */
         "editable"?: boolean;
         /**
+          * The endpoint to use to communicate with Verdocs. If not set, the default endpoint will be used. This component self-manages its resize behavior when in edit-template mode, and uses this endpoint to save changes.
+          * @default VerdocsEndpoint.getDefault()
+         */
+        "endpoint"?: VerdocsEndpoint;
+        /**
           * Override the field's settings. This is intended to be used during signing when fields are being mutated.
           * @default null
          */
@@ -6706,6 +6756,11 @@ declare namespace LocalJSX {
           * @default false
          */
         "editable"?: boolean;
+        /**
+          * The endpoint to use to communicate with Verdocs. If not set, the default endpoint will be used. This component self-manages its resize behavior when in edit-template mode, and uses this endpoint to save changes.
+          * @default VerdocsEndpoint.getDefault()
+         */
+        "endpoint"?: VerdocsEndpoint;
         /**
           * Override the field's settings. This is intended to be used during signing when fields are being mutated.
           * @default null
@@ -8429,6 +8484,11 @@ declare namespace LocalJSX {
      */
     interface VerdocsView {
         /**
+          * The envelope's brand, if any.
+          * @default null
+         */
+        "brand"?: Record<string, any> | null;
+        /**
           * The endpoint to use to communicate with Verdocs. If not set, the default endpoint will be used.
           * @default null
          */
@@ -8522,6 +8582,7 @@ declare namespace LocalJSX {
         "message": string;
     }
     interface VerdocsContactPickerAttributes {
+        "requireMatch": boolean;
         "showCancel": boolean;
     }
     interface VerdocsDateInputAttributes {

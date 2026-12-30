@@ -148,7 +148,7 @@ export class VerdocsKbaDialog {
   private dobMask?: InputMask<any>;
 
   componentWillLoad() {
-    this.updatedRecipient = {...(this.recipient || {})} as IRecipient;
+    this.updatedRecipient = {...(this.recipient || {}), dob: '', ssn_last_4: ''} as IRecipient;
   }
 
   disconnectedCallback() {
@@ -212,8 +212,16 @@ export class VerdocsKbaDialog {
     this.response = '';
   }
 
+  handleSsnLast4Change(e: any) {
+    // Extra digits stay visible instead of being cut off: the first 4 of a pasted full SSN would be the wrong ones
+    const ssn_last_4 = e.target.value.replace(/\D/g, '');
+    // Set the native input and verdocs-text-input too: when only a non-digit was typed, our state doesn't change, so nothing would remove it
+    e.target.value = ssn_last_4;
+    e.currentTarget.value = ssn_last_4;
+    this.updatedRecipient = {...this.updatedRecipient, ssn_last_4};
+  }
+
   handleConfirmID() {
-    console.log('Confirm ID', this.updatedRecipient);
     this.next.emit(this.updatedRecipient);
   }
 
@@ -263,13 +271,7 @@ export class VerdocsKbaDialog {
 
             <div class="choices">
               {this.choices.map(choice => (
-                <div
-                  class={`choice ${choice === this.response ? 'selected' : ''}`}
-                  onClick={() => {
-                    console.log('Selected', choice);
-                    this.response = choice;
-                  }}
-                >
+                <div class={`choice ${choice === this.response ? 'selected' : ''}`} onClick={() => (this.response = choice)}>
                   {choice}
                 </div>
               ))}
@@ -405,8 +407,10 @@ export class VerdocsKbaDialog {
               <verdocs-text-input
                 placeholder="Last 4 digits of your Social Security Number..."
                 required
+                type="tel" // For the number keypad on phones
+                autocomplete="off"
                 value={this.updatedRecipient?.ssn_last_4}
-                onInput={(e: any) => (this.updatedRecipient = {...this.updatedRecipient, ssn_last_4: e.target.value})}
+                onInput={(e: any) => this.handleSsnLast4Change(e)}
                 onClick={e => e.stopPropagation()}
               />
             </div>
@@ -450,7 +454,7 @@ export class VerdocsKbaDialog {
                   !this.updatedRecipient?.last_name ||
                   !this.updatedRecipient?.address ||
                   !this.updatedRecipient?.zip ||
-                  !this.updatedRecipient?.ssn_last_4 ||
+                  !/^\d{4}$/.test(this.updatedRecipient?.ssn_last_4) ||
                   !this.updatedRecipient?.dob
                 }
               />

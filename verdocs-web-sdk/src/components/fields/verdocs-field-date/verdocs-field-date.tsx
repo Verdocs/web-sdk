@@ -41,6 +41,13 @@ export class VerdocsFieldDate {
   private inputEl: HTMLInputElement;
 
   /**
+   * The endpoint to use to communicate with Verdocs. If not set, the default endpoint will be used.
+   * This component self-manages its resize behavior when in edit-template mode, and uses this endpoint
+   * to save changes.
+   */
+  @Prop() endpoint: VerdocsEndpoint = VerdocsEndpoint.getDefault();
+
+  /**
    * Fields may be attached to templates or envelopes, but only template fields may be edited.
    */
   @Prop({reflect: true}) source: 'template' | 'envelope' = 'template';
@@ -243,14 +250,14 @@ export class VerdocsFieldDate {
     const originalBottom = parseFloat(e.target.dataset.originalBottom);
     const newLeft = parseFloat(e.target.style.left);
     const originalLeft = parseFloat(e.target.dataset.originalLeft);
-    const template = await Store.getTemplate(VerdocsEndpoint.getDefault(), this.sourceid);
+    const template = await Store.getTemplate(this.endpoint, this.sourceid);
     const oldField = template.fields.find(f => f.name === fieldname);
     const y = newBottom !== originalBottom ? Math.round(newBottom / this.yscale) : oldField?.y;
     const x = newLeft !== originalLeft ? Math.round(newLeft / this.xscale) : oldField?.x;
 
-    updateField(VerdocsEndpoint.getDefault(), sourceid, fieldname, {width, height, x, y})
+    updateField(this.endpoint, sourceid, fieldname, {width, height, x, y})
       .then(async updatedField => {
-        const template = await Store.getTemplate(VerdocsEndpoint.getDefault(), this.sourceid);
+        const template = await Store.getTemplate(this.endpoint, this.sourceid);
         const newTemplate = JSON.parse(JSON.stringify(template)) as ITemplate;
         const fieldIndex = newTemplate.fields.findIndex(field => field.name === fieldname);
         if (fieldIndex > -1) {

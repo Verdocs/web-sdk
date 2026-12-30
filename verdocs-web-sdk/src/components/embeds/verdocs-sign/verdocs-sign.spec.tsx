@@ -64,11 +64,13 @@ jest.mock('@verdocs/js-sdk', () => {
     envelopeRecipientSubmit: jest.fn(),
     envelopeRecipientAgree: jest.fn(),
     envelopeRecipientDecline: jest.fn(),
+    verifySigner: jest.fn(),
   };
 });
 
 import {newSpecPage} from '@stencil/core/testing';
-import {envelopeRecipientAgree, envelopeRecipientDecline, envelopeRecipientSubmit, getEnvelope, ISignerTokenResponse, startSigningSession} from '@verdocs/js-sdk';
+import {envelopeRecipientAgree, envelopeRecipientDecline, envelopeRecipientSubmit, getEnvelope, ISignerTokenResponse, startSigningSession, verifySigner} from '@verdocs/js-sdk';
+import {VerdocsToast} from '../../../utils/Toast';
 import {VerdocsSign} from './verdocs-sign';
 
 const mockRecipient = {
@@ -287,6 +289,21 @@ describe('verdocs-sign', () => {
       expect(instance.showDone).toBe(expected.showDone);
       expect(page.root.querySelector('verdocs-view')).toBeTruthy();
     });
+
+    it('keeps the envelope brand in the done view', async () => {
+      const page = await createPage();
+      const instance = page.rootInstance as VerdocsSign;
+      const expected = {key: 'acme', powered_by_label: 'Acme'};
+
+      instance.processAuthResponse({
+        ...mockSessionResponse,
+        brand: expected,
+        recipient: {...mockRecipient, status: 'submitted'} as ISignerTokenResponse['recipient'],
+      } as unknown as ISignerTokenResponse);
+      await page.waitForChanges();
+
+      expect((page.root.querySelector('verdocs-view') as any).brand).toEqual(expected);
+    });
   });
 
   describe('handleSubmitSuccess', () => {
@@ -340,6 +357,124 @@ describe('verdocs-sign', () => {
 
       expect(envelopeRecipientDecline).toHaveBeenCalledTimes(1);
       expect(envelopeUpdatedSpy.mock.calls[0][0].event).toBe('declined');
+    });
+  });
+
+  describe('KBA', () => {
+    const QUESTIONS = [{type: 'street', prompt: 'Which street have you lived on?', answer: ['Elm', 'Oak']}];
+    const IDENTITY = {auth_method: 'kba', first_name: 'Pat', last_name: 'Signer'} as any;
+
+    const loadKBA = (kba: string) => loadInstance({agreed: true, auth_step: 'kba', auth_method_states: {kba}, kba_questions: kba ? QUESTIONS : null} as any);
+
+    const respondWith = (kba: string) =>
+      (verifySigner as jest.Mock).mockResolvedValue({
+        ...mockSessionResponse,
+        recipient: {...mockRecipient, agreed: true, auth_step: 'kba', auth_method_states: {kba}, kba_questions: kba ? QUESTIONS : null},
+      });
+
+    const settle = () => new Promise(resolve => setTimeout(resolve, 0));
+
+    it('asks challenge questions from the first one after the main questions', async () => {
+      const {page, instance} = await loadKBA('questions');
+      instance.kbaChoices = ['Elm'];
+      respondWith('challenge');
+
+      instance.handleAuthenticateSigner({auth_method: 'kba', responses: []} as any);
+      await settle();
+      await page.waitForChanges();
+
+      const dialog = page.root.querySelector('verdocs-kba-dialog') as any;
+      expect(instance.kbaChoices).toEqual([]);
+      expect(dialog.getAttribute('helptitle')).toEqual('Just a couple more questions');
+      expect(page.root.querySelector('verdocs-spinner')).toBeNull();
+    });
+
+    // With retries, a count here would read as "attempt 1 of 3"
+    it('counts steps on the questions but not on the identity step', async () => {
+      const identity = await loadKBA('');
+      await identity.page.waitForChanges();
+      expect(identity.page.root.querySelector('verdocs-kba-dialog').getAttribute('steps')).toEqual('1');
+
+      const questions = await loadKBA('questions');
+      await questions.page.waitForChanges();
+      expect(questions.page.root.querySelector('verdocs-kba-dialog').getAttribute('steps')).toEqual(String(QUESTIONS.length));
+    });
+
+    it('returns the signer to the identity step with a message when they have another attempt', async () => {
+      const {page, instance} = await loadKBA('questions');
+      respondWith('');
+
+      instance.handleAuthenticateSigner({auth_method: 'kba', responses: []} as any);
+      await settle();
+      await page.waitForChanges();
+
+      expect(page.root.querySelector('verdocs-kba-dialog').getAttribute('mode')).toEqual('identity');
+      expect(VerdocsToast).toHaveBeenCalledWith(expect.stringContaining('check your details and try again'), {style: 'info'});
+      expect(instance.isDone).toBe(false);
+    });
+
+    it("doesn't show the retry message when the signer moves on to questions", async () => {
+      const {instance} = await loadKBA('');
+      respondWith('questions');
+
+      instance.handleAuthenticateSigner(IDENTITY);
+      await settle();
+
+      expect(VerdocsToast).not.toHaveBeenCalled();
+    });
+
+    it('tells the API it supports retries with every KBA request, and no other kind', async () => {
+      const {instance} = await loadKBA('');
+      respondWith('questions');
+
+      const requests = [IDENTITY, {auth_method: 'kba', responses: []}, {auth_method: 'passcode', code: '1234'}] as any[];
+      for (const request of requests) {
+        instance.handleAuthenticateSigner(request);
+        await settle();
+      }
+
+      expect((verifySigner as jest.Mock).mock.calls.map(([, request]) => request)).toEqual([
+        {...requests[0], supports_retries: true},
+        {...requests[1], supports_retries: true},
+        requests[2],
+      ]);
+    });
+
+    it('sends one attempt when the signer submits twice, and allows another once it settles', async () => {
+      const {instance} = await loadKBA('');
+      respondWith('');
+
+      instance.handleAuthenticateSigner(IDENTITY);
+      instance.handleAuthenticateSigner(IDENTITY);
+      expect(verifySigner).toHaveBeenCalledTimes(1);
+
+      await settle();
+      instance.handleAuthenticateSigner(IDENTITY);
+      expect(verifySigner).toHaveBeenCalledTimes(2);
+      await settle();
+    });
+
+    it('shows the questions again after an error, instead of a spinner', async () => {
+      const {page, instance} = await loadKBA('questions');
+      instance.kbaChoices = ['Elm'];
+      (verifySigner as jest.Mock).mockRejectedValue(new Error('Network Error'));
+
+      instance.handleAuthenticateSigner({auth_method: 'kba', responses: []} as any);
+      await settle();
+      await page.waitForChanges();
+
+      expect(page.root.querySelector('verdocs-kba-dialog')).toBeTruthy();
+      expect(page.root.querySelector('verdocs-spinner')).toBeNull();
+    });
+  });
+
+  describe('delegating', () => {
+    it.each([
+      [false, true],
+      [true, false],
+    ])('when the recipient must match is %s, offers delegation: %s', async (match_identifiers, expected) => {
+      const {instance} = await loadInstance({delegator: true, match_identifiers} as any);
+      expect(instance.canDelegate()).toBe(expected);
     });
   });
 
@@ -551,7 +686,144 @@ describe('verdocs-sign', () => {
     });
   });
 
+  describe('saveFieldChange', () => {
+    const putFor = (instance: VerdocsSign) => (instance.endpoint as any).api.put as jest.Mock;
+    const savedValues = (instance: VerdocsSign) => putFor(instance).mock.calls.map(call => call[1].value);
+    const httpError = (status: number) => Object.assign(new Error(`Request failed with status code ${status}`), {response: {status, data: {}}});
+
+    // Backoff waits run at once, and we keep their lengths
+    const skipWaits = () => {
+      const waits: number[] = [];
+      const spy = jest.spyOn(globalThis, 'setTimeout').mockImplementation(((fn: () => void, ms: number) => {
+        waits.push(ms);
+        fn();
+        return 0;
+      }) as any);
+      return {waits, restore: () => spy.mockRestore()};
+    };
+
+    it('retries a dropped connection quietly and saves', async () => {
+      const {instance} = await loadInstance();
+      putFor(instance)
+        .mockRejectedValueOnce(new Error('Network Error'))
+        .mockResolvedValueOnce({data: {value: 'abc'}});
+      const timers = skipWaits();
+
+      await instance.saveFieldChange('text-1', 'abc', false);
+      timers.restore();
+
+      const expected = {values: ['abc', 'abc'], waits: [1000], toasts: 0};
+
+      expect(savedValues(instance)).toEqual(expected.values);
+      expect(timers.waits).toEqual(expected.waits);
+      expect(VerdocsToast).toHaveBeenCalledTimes(expected.toasts);
+    });
+
+    it('alerts once, only after every attempt fails', async () => {
+      const {instance} = await loadInstance();
+      putFor(instance).mockRejectedValue(httpError(503));
+      const timers = skipWaits();
+
+      await instance.saveFieldChange('text-1', 'abc', false);
+      timers.restore();
+
+      const expected = {attempts: 4, waits: [1000, 2000, 4000], toasts: 1};
+
+      expect(putFor(instance)).toHaveBeenCalledTimes(expected.attempts);
+      expect(timers.waits).toEqual(expected.waits);
+      expect(VerdocsToast).toHaveBeenCalledTimes(expected.toasts);
+    });
+
+    it('does not retry a value the server rejected', async () => {
+      const {instance} = await loadInstance();
+      putFor(instance).mockRejectedValue(httpError(400));
+
+      await instance.saveFieldChange('text-1', 'abc', false);
+
+      const expected = {attempts: 1, toasts: 1};
+
+      expect(putFor(instance)).toHaveBeenCalledTimes(expected.attempts);
+      expect(VerdocsToast).toHaveBeenCalledTimes(expected.toasts);
+    });
+
+    it('shows the expired session screen for any 401', async () => {
+      const {instance} = await loadInstance();
+      putFor(instance).mockRejectedValue(Object.assign(httpError(401), {response: {status: 401, data: {error: 'Invalid or expired token'}}}));
+
+      await instance.saveFieldChange('text-1', 'abc', false);
+
+      const expected = {attempts: 1, toasts: 0};
+
+      expect(putFor(instance)).toHaveBeenCalledTimes(expected.attempts);
+      expect(instance.fatalErrorHeader).toBeTruthy();
+      expect(VerdocsToast).toHaveBeenCalledTimes(expected.toasts);
+    });
+
+    it('sends saves one at a time and skips a value replaced while it waited', async () => {
+      const {instance} = await loadInstance();
+      let finishFirst: (value: unknown) => void;
+      putFor(instance)
+        .mockImplementationOnce(() => new Promise(resolve => (finishFirst = resolve)))
+        .mockResolvedValue({data: {}});
+
+      const first = instance.saveFieldChange('text-1', 'x', false);
+      instance.saveFieldChange('text-2', 'a', false);
+      const last = instance.saveFieldChange('text-2', 'ab', false);
+      await Promise.resolve();
+      const sentWhileFirstPending = putFor(instance).mock.calls.length;
+
+      finishFirst({data: {}});
+      await Promise.all([first, last]);
+
+      const expected = {sentWhileFirstPending: 1, values: ['x', 'ab']};
+
+      expect(sentWhileFirstPending).toBe(expected.sentWhileFirstPending);
+      expect(savedValues(instance)).toEqual(expected.values);
+    });
+
+    it('ignores a text field losing focus without a value', async () => {
+      const {instance} = await loadInstance();
+      const field = {name: 'text-1', type: 'textbox', role_name: 'Recipient 1'} as any;
+
+      await instance.handleFieldChange(field, {target: {}});
+      await instance.handleFieldChange(field, {target: {value: 'abc'}});
+
+      const expected = ['abc'];
+
+      expect(savedValues(instance)).toEqual(expected);
+    });
+  });
+
   describe('handleNext', () => {
+    it('does not submit while an entry is unsaved', async () => {
+      const {instance} = await loadInstance();
+      (instance.endpoint as any).api.put.mockRejectedValue(Object.assign(new Error('Bad request'), {response: {status: 400, data: {}}}));
+      await instance.saveFieldChange('text-1', 'abc', false);
+
+      instance.nextSubmits = true;
+      await instance.handleNext();
+
+      const expected = {submitCallCount: 0, saveAttempts: 2, submitting: false};
+
+      expect(envelopeRecipientSubmit).toHaveBeenCalledTimes(expected.submitCallCount);
+      expect((instance.endpoint as any).api.put).toHaveBeenCalledTimes(expected.saveAttempts);
+      expect(instance.submitting).toBe(expected.submitting);
+    });
+
+    it('saves a failed entry again before submitting', async () => {
+      const {instance} = await loadInstance();
+      (instance.endpoint as any).api.put.mockRejectedValueOnce(Object.assign(new Error('Bad request'), {response: {status: 400, data: {}}})).mockResolvedValue({data: {}});
+      await instance.saveFieldChange('text-1', 'abc', false);
+
+      instance.nextSubmits = true;
+      await instance.handleNext();
+
+      const expected = {submitCallCount: 1, saveAttempts: 2};
+
+      expect(envelopeRecipientSubmit).toHaveBeenCalledTimes(expected.submitCallCount);
+      expect((instance.endpoint as any).api.put).toHaveBeenCalledTimes(expected.saveAttempts);
+    });
+
     it('does not submit again when the recipient is already submitted', async () => {
       const {instance} = await loadInstance();
 

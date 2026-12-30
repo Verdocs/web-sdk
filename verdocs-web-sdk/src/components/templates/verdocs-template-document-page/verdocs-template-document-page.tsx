@@ -228,6 +228,7 @@ export class VerdocsTemplateDocumentPage {
                       case 'textbox':
                         return (
                           <verdocs-field-textbox
+                            endpoint={this.endpoint}
                             id={id}
                             fieldname={name}
                             source="template"
@@ -246,6 +247,7 @@ export class VerdocsTemplateDocumentPage {
                       case 'textarea':
                         return (
                           <verdocs-field-textarea
+                            endpoint={this.endpoint}
                             id={id}
                             fieldname={name}
                             source="template"
@@ -263,6 +265,7 @@ export class VerdocsTemplateDocumentPage {
                       case 'date':
                         return (
                           <verdocs-field-date
+                            endpoint={this.endpoint}
                             id={id}
                             fieldname={name}
                             source="template"
@@ -314,6 +317,7 @@ export class VerdocsTemplateDocumentPage {
                       case 'initial':
                         return (
                           <verdocs-field-initial
+                            endpoint={this.endpoint}
                             id={id}
                             fieldname={name}
                             source="template"
@@ -331,6 +335,7 @@ export class VerdocsTemplateDocumentPage {
                       case 'signature':
                         return (
                           <verdocs-field-signature
+                            endpoint={this.endpoint}
                             id={id}
                             fieldname={name}
                             source="template"
