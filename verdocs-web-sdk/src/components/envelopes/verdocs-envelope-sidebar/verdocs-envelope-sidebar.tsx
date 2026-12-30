@@ -627,7 +627,7 @@ export class VerdocsEnvelopeSidebar {
             {isEnvelopeOwner && (
               <verdocs-button
                 class="manage-recipients-button"
-                variant="standard"
+                variant="outline"
                 label="Cancel Envelope"
                 onClick={() => (this.showCancelDialog = !functionsDisabled)}
                 disabled={functionsDisabled}

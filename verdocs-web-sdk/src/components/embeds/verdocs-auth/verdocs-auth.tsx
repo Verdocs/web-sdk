@@ -832,6 +832,8 @@ export class VerdocsAuth {
           {this.renderProviderButtons()}
 
           <form
+            // Phone is marked required but signup works without it, so skip the browser's own checks
+            noValidate
             onSubmit={(e: Event) => {
               e.preventDefault();
               this.handleSignup();
@@ -916,8 +918,8 @@ export class VerdocsAuth {
 
             <verdocs-button
               label="Next"
+              type="submit"
               disabled={invalid}
-              onClick={invalid ? () => {} : () => this.handleSignup()}
               style={{display: 'flex', justifyContent: 'center', margin: '30px auto 0'}}
             />
           </form>
@@ -1046,7 +1048,7 @@ export class VerdocsAuth {
 
             <div class="buttons">
               <verdocs-button label="Cancel" variant="outline" disabled={this.submitting} onClick={() => (this.displayMode = 'login')} />
-              <verdocs-button label="Reset" disabled={this.submitting} onClick={() => this.handleResetPassword()} />
+              <verdocs-button label="Reset" type="submit" disabled={this.submitting} />
             </div>
 
             <div class="buttons">
@@ -1092,12 +1094,7 @@ export class VerdocsAuth {
             style={{display: 'flex', justifyContent: 'flex-end', margin: '-6px 0 20px'}}
           />
 
-          <verdocs-button
-            label="Login"
-            disabled={this.submitting}
-            onClick={() => this.loginAndCheckVerification()}
-            style={{display: 'flex', justifyContent: 'center', margin: '10px auto 0'}}
-          />
+          <verdocs-button label="Login" disabled={this.submitting} style={{display: 'flex', justifyContent: 'center', margin: '10px auto 0'}} type="submit" />
 
           <verdocs-button
             label="Sign Up"

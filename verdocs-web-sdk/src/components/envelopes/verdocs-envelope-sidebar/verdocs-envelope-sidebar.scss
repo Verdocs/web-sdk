@@ -113,6 +113,12 @@ verdocs-envelope-sidebar {
 
     button {
       width: 100%;
+
+      // The default outline color is too dark to read on the sidebar
+      &.outline:not(:disabled) {
+        color: #ffffff;
+        border-color: rgba(255, 255, 255, 0.54);
+      }
     }
   }
 
